@@ -1,0 +1,12 @@
+# Jordan states a result with no part recorded yet, and reports that his manager confirms it.
+# Valid: the graph's person reports confirmations of outcomes they state.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-guide a wfo:Outcome ; schema:description "Wrote the team's onboarding guide" ; wfo:statedBy ex:me .
+ex:k-guide a wfo:Confirmation ; wfo:about ex:o-guide ; wfo:standing wfo:standing-manager ;
+  wfo:stance wfo:stance-confirms ; wfo:confirmedBy ex:x-manager ; wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-01-12T10:00:00Z"^^xsd:dateTime .

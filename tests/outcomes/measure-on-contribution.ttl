@@ -1,0 +1,6 @@
+# A measure on a contribution: the person's part has a role, not a figure.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:c-foodbank wfo:measure [ a schema:QuantitativeValue ; schema:value 30 ; schema:unitCode "P1" ] .

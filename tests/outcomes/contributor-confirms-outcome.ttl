@@ -1,0 +1,16 @@
+# Jordan confirms the depot rollout he contributed to, and the food bank result he states.
+# Neither counts.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:k-x a wfo:Confirmation ; wfo:about ex:o-depots ; wfo:standing wfo:standing-organisation ;
+  wfo:stance wfo:stance-confirms ; wfo:confirmedBy ex:me ; wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-02-01T10:00:00Z"^^xsd:dateTime .
+ex:k-y a wfo:Confirmation ; wfo:about ex:o-foodbank ; wfo:standing wfo:standing-manager ;
+  wfo:stance wfo:stance-confirms ; wfo:confirmedBy ex:me ; wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-02-01T10:00:00Z"^^xsd:dateTime .

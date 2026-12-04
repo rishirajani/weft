@@ -1,0 +1,11 @@
+# A contribution through a role that isn't Jordan's.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:r-other a schema:OrganizationRole ; schema:name "Someone else's role" ; schema:startDate "2022-01" ; <https://w3id.org/weft#at> ex:o-lumen .
+ex:o-other a wfo:Outcome ; schema:description "Not Jordan's" ; wfo:statedBy ex:me .
+ex:c-other a wfo:Contribution ; wfo:towards ex:o-other ; wfo:by ex:me ; wfo:as wfo:role-led ;
+  wfo:through ex:r-other ; wfo:statedBy ex:me .

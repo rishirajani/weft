@@ -1,0 +1,13 @@
+# A confirmation attributed to the manager, though Jordan typed it in. In version 0.1 the
+# person reports confirmations; one stated by the confirmer needs a signature (0.2).
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:k-x a wfo:Confirmation ; wfo:about ex:c-foodbank ; wfo:standing wfo:standing-manager ;
+  wfo:stance wfo:stance-confirms ; wfo:confirmedBy ex:x-manager ; wfo:statedBy ex:x-manager ;
+  prov:generatedAtTime "2024-02-01T10:00:00Z"^^xsd:dateTime .

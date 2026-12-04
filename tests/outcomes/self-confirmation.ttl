@@ -1,0 +1,10 @@
+# Jordan confirms his own food bank work, posing as a manager.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:k-self a wfo:Confirmation ; wfo:about ex:c-foodbank ; wfo:standing wfo:standing-manager ;
+  wfo:stance wfo:stance-confirms ; wfo:confirmedBy ex:me ; wfo:statedBy ex:me ;
+  prov:generatedAtTime "2027-01-14T10:00:00Z"^^xsd:dateTime .

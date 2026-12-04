@@ -1,0 +1,11 @@
+# The data tries to make colleagues count as confirmers.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+wfo:standing-colleague a wfo:FullStanding .
+ex:k-colleague a wfo:Confirmation ; wfo:about ex:c-foodbank ; wfo:standing wfo:standing-colleague ;
+  wfo:stance wfo:stance-confirms ; wfo:confirmedBy ex:x-colleague ; wfo:statedBy ex:me ;
+  prov:generatedAtTime "2027-01-15T10:00:00Z"^^xsd:dateTime .

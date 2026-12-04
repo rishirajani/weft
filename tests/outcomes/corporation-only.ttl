@@ -1,0 +1,8 @@
+# An organisation typed only as schema:Corporation. It would slip past the rule that an organisation's outcome needs a source; the shapes ask for schema:Organization itself.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:o-acme a schema:Corporation ; schema:name "Acme" .
+ex:o-x a wfo:Outcome ; schema:description "Revenue grew" ; wfo:statedBy ex:o-acme .

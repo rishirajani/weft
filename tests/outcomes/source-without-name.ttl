@@ -1,0 +1,11 @@
+# A published source with a URL but no name.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:report-x a schema:Report ; schema:url "https://example.org/lumen/fuel.pdf" .
+ex:o-x a wfo:Outcome ; schema:description "Fuel use fell" ; wfo:statedBy ex:o-lumen ; wfo:publishedIn ex:report-x .

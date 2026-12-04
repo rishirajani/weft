@@ -1,0 +1,26 @@
+# Another person in the graph: a colleague with their own part in the food bank result, stated
+# by them, a manager confirmation they report, and a result and figures of their own. Valid;
+# the questions about Jordan must answer exactly as before.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:x-colleague weft:built ex:p-rota .
+ex:p-rota a schema:CreativeWork ; schema:name "Food bank rota" ; weft:kind "Project" .
+ex:c-col a wfo:Contribution ; wfo:towards ex:o-foodbank ; wfo:by ex:x-colleague ;
+  wfo:as wfo:role-contributed ; wfo:through ex:p-rota ; wfo:statedBy ex:x-colleague .
+ex:k-col a wfo:Confirmation ; wfo:about ex:c-col ; wfo:standing wfo:standing-manager ;
+  wfo:stance wfo:stance-confirms ; wfo:confirmedBy ex:x-manager ; wfo:statedBy ex:x-colleague ;
+  prov:generatedAtTime "2024-02-01T10:00:00Z"^^xsd:dateTime .
+
+# The colleague's own result and figures, in the same graph.
+ex:o-rota a wfo:Outcome ; schema:description "Gaps in the volunteer rota fell" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 20 ; schema:unitCode "P1" ] ;
+  wfo:baseline [ a schema:QuantitativeValue ; schema:value 15 ; schema:unitCode "C62" ] ;
+  wfo:statedBy ex:x-colleague .
+ex:c-rota a wfo:Contribution ; wfo:towards ex:o-rota ; wfo:by ex:x-colleague ;
+  wfo:as wfo:role-led ; wfo:through ex:p-rota ; wfo:statedBy ex:x-colleague .

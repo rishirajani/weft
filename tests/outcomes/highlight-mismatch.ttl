@@ -1,0 +1,11 @@
+# A highlight that doesn't match the role's highlight (the full stop is missing).
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-depot-delays a wfo:Outcome ; schema:description "Depot delays analysed" ;
+  wfo:fromHighlight "Leads the delivery-delay analysis for three regional depots" ; wfo:statedBy ex:me .
+ex:c-depot-delays a wfo:Contribution ; wfo:towards ex:o-depot-delays ; wfo:by ex:me ; wfo:as wfo:role-led ;
+  wfo:through ex:r-senior ; wfo:statedBy ex:me .

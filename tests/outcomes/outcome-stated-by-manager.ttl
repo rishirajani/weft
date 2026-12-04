@@ -1,0 +1,13 @@
+# An outcome attributed to Jordan's manager, with no source: the graph would be putting words in
+# the manager's mouth.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-x a wfo:Outcome ; schema:description "Cost per parcel fell" ; wfo:statedBy ex:x-manager .
+ex:c-x a wfo:Contribution ; wfo:towards ex:o-x ; wfo:by ex:me ; wfo:as wfo:role-led ;
+  wfo:through ex:p-dashboard ; wfo:statedBy ex:me .

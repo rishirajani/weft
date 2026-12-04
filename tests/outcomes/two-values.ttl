@@ -1,0 +1,8 @@
+# Two values for one measure.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:o-x a wfo:Outcome ; schema:description "Processing time fell" ; wfo:statedBy ex:me ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 18 , 21 ; schema:unitCode "P1" ] .

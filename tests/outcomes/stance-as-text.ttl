@@ -1,0 +1,10 @@
+# A stance written as text instead of a concept.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:k-text a wfo:Confirmation ; wfo:about ex:c-report ; wfo:standing wfo:standing-manager ;
+  wfo:stance "confirmed" ; wfo:confirmedBy ex:x-manager ; wfo:statedBy ex:me ;
+  prov:generatedAtTime "2027-01-16T10:00:00Z"^^xsd:dateTime .

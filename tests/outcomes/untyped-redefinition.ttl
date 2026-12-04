@@ -1,0 +1,9 @@
+# Redefines a standing without typing anything: makes colleagues narrower than managers and
+# gives them a code. The shapes catch this without the checker's help.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+wfo:standing-colleague skos:broader wfo:standing-manager ; skos:notation "confirms" .
