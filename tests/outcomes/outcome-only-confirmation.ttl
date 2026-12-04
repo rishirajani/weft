@@ -1,0 +1,9 @@
+# A manager confirms the food bank result itself. That says the result happened, not what Jordan did: the outcome becomes confirmed, Jordan's part stays stated.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:k-food-outcome a wfo:Confirmation ; wfo:about ex:o-foodbank ; wfo:standing wfo:standing-manager ;
+  wfo:stance wfo:stance-confirms ; wfo:confirmedBy ex:x-manager ; wfo:statedBy ex:me ;
+  prov:generatedAtTime "2027-01-15T10:00:00Z"^^xsd:dateTime .

@@ -1,0 +1,9 @@
+# A colleague disputes Jordan's part in the depot rollout, which Lumen confirmed. One dispute outweighs any confirmation.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:k-depots-dispute a wfo:Confirmation ; wfo:about ex:c-depots ; wfo:standing wfo:standing-colleague ;
+  wfo:stance wfo:stance-disputes ; wfo:confirmedBy ex:x-colleague ; wfo:statedBy ex:me ;
+  prov:generatedAtTime "2027-01-16T10:00:00Z"^^xsd:dateTime .

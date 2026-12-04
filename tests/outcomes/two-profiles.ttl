@@ -1,0 +1,8 @@
+# A second profile page naming someone else: whose graph is it?
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:profile-2 a schema:ProfilePage ; schema:mainEntity ex:x-colleague .

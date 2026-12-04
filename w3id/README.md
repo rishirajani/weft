@@ -14,6 +14,8 @@ w3id.org repository. They send:
 | `https://w3id.org/weft/1.0` | the same, for version 1.0 |
 | `https://w3id.org/weft/context.jsonld` | the JSON-LD context |
 | `https://w3id.org/weft/shapes` | the SHACL shapes |
+| `https://w3id.org/weft/outcomes` (and `/outcomes/0.1`) | the Weft Outcomes module, the same way: its page, or `outcomes.ttl`, `.jsonld`, `.rdf`, `.nt` |
+| `https://w3id.org/weft/outcomes/shapes`, `/outcomes/shapes-private` | the Weft Outcomes SHACL shapes, and the extra shapes for a graph's private copy (also per version, e.g. `/outcomes/0.1/shapes`) |
 
 Term IRIs such as `https://w3id.org/weft#used` work through the first rule: the browser
 requests `https://w3id.org/weft` and keeps `#used`, so it opens that term's section.
@@ -46,6 +48,14 @@ A maintainer reviews and merges it, usually within days. After that, these shoul
 curl -sIL https://w3id.org/weft | grep -i location
 curl -sIL -H 'Accept: text/turtle' https://w3id.org/weft | grep -i location
 ```
+
+## Adding Weft Outcomes
+
+If `/weft/` is already registered without the Outcomes rules, update it as described below
+with the title `weft: add the Weft Outcomes module` and a one-line description: adds
+`/weft/outcomes` (and versions such as `/weft/outcomes/0.1`) for the Weft Outcomes module,
+same hosting and content negotiation as `/weft`. Do this only after the module is live on
+GitHub Pages.
 
 ## Changing the rules later
 

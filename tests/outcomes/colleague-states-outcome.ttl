@@ -1,0 +1,11 @@
+# A colleague with Weft items of their own states a big result, with no source and no part in
+# it. Holding Weft items doesn't make them the graph's person: the profile page says who is.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:x-colleague weft:built ex:p-rota .
+ex:p-rota a schema:CreativeWork ; schema:name "Food bank rota" ; weft:kind "Project" .
+ex:o-big a wfo:Outcome ; schema:description "Revenue doubled" ; wfo:statedBy ex:x-colleague .

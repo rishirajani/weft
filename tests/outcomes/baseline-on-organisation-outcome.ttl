@@ -1,0 +1,11 @@
+# A baseline on Lumen's published outcome. The graph can't show who added it, so it is listed
+# for a confidentiality check like any baseline.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-delays-lumen wfo:baseline [ a schema:QuantitativeValue ; schema:value 41000 ; schema:unitCode "C62" ] .

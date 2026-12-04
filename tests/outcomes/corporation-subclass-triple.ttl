@@ -1,0 +1,13 @@
+# Makes schema:Corporation a subclass of schema:Organization in the data, so a Corporation-only
+# node would pass a type check that follows subclasses.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+schema:Corporation rdfs:subClassOf schema:Organization .
+ex:acme a schema:Corporation ; schema:name "Acme" .
+ex:o-x a wfo:Outcome ; schema:description "Acme revenue grew" ; wfo:statedBy ex:acme .

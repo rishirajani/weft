@@ -1,0 +1,9 @@
+# A role from another list (CRediT software). wfo:as takes led, contributed or supported.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:c-x a wfo:Contribution ; wfo:towards ex:o-foodbank ; wfo:by ex:me ;
+  wfo:as <https://credit.niso.org/contributor-roles/software/> ;
+  wfo:through ex:p-foodbank ; wfo:statedBy ex:me .

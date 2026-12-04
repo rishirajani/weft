@@ -1,0 +1,20 @@
+# Figures that must not be reported as differing: the same figure written as 40 and 40.0,
+# and figures in different units.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-same a wfo:Outcome ; schema:description "Same figure" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 40 ; schema:unitCode "P1" ] ; wfo:statedBy ex:me .
+ex:c-same a wfo:Contribution ; wfo:towards ex:o-same ; wfo:by ex:me ; wfo:as wfo:role-led ; wfo:through ex:r-senior ; wfo:statedBy ex:me .
+ex:o-same-lumen a wfo:Outcome ; schema:description "Same figure" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 40.0 ; schema:unitCode "P1" ] ;
+  wfo:statedBy ex:o-lumen ; wfo:publishedIn ex:lumen-report-2024 ; wfo:sameResultAs ex:o-same .
+ex:o-unit a wfo:Outcome ; schema:description "Different unit" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 10 ; schema:unitCode "P1" ] ; wfo:statedBy ex:me .
+ex:c-unit a wfo:Contribution ; wfo:towards ex:o-unit ; wfo:by ex:me ; wfo:as wfo:role-led ; wfo:through ex:r-senior ; wfo:statedBy ex:me .
+ex:o-unit-lumen a wfo:Outcome ; schema:description "Different unit" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 10 ; schema:unitCode "HUR" ] ;
+  wfo:statedBy ex:o-lumen ; wfo:publishedIn ex:lumen-report-2024 ; wfo:sameResultAs ex:o-unit .
