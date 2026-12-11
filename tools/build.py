@@ -53,6 +53,8 @@ USED_BY = [
      "Rishi Rajani's résumé as an interactive knowledge graph, published as Turtle and JSON-LD.",
      "https://rishirajani.github.io/Graph-Resume/resume.ttl"),
 ]
+# The DOI Zenodo gave each GitHub release (from 1.1 on), shown on that version's page.
+DOIS = {"1.1": "10.5281/zenodo.25082987"}
 CONTEXT_PREFIXES = {"weft": str(WEFT), "schema": str(SCHEMA), "skos": str(SKOS), "xsd": str(XSD)}
 
 
@@ -228,7 +230,9 @@ def docs(vocab, example, version_dir=None):
     jsonld = vocab.serialize(format="json-ld", context={"weft": str(WEFT), "owl": str(OWL), "rdfs": str(RDFS), "schema": str(SCHEMA), "xsd": str(XSD), "dcterms": str(DCTERMS)}, indent=1)
     version = lit(ONTOLOGY, OWL.versionInfo)
     version_iri = lit(ONTOLOGY, OWL.versionIRI)
-    issued = lit(ONTOLOGY, DCTERMS.issued)
+    issued = lit(ONTOLOGY, DCTERMS.modified) or lit(ONTOLOGY, DCTERMS.issued)  # when this version came out
+    doi = DOIS.get(lit(ONTOLOGY, OWL.versionInfo), "")
+    doi_link = f' · DOI <a href="https://doi.org/{e(doi)}">{e(doi)}</a>' if doi else ""
     creator = lit(ONTOLOGY, DCTERMS.creator)
     title = lit(ONTOLOGY, DCTERMS.title)
     description = "".join(f"<p>{e(' '.join(par.split()))}</p>" for par in lit(ONTOLOGY, DCTERMS.description).split("\n\n"))
@@ -306,7 +310,7 @@ SELECT ?skill ?evidence WHERE {
 <p>The name comes from weaving: the warp is the timeline of roles, studies and projects, and the weft is the skills threaded through them.</p></div>
 <dl class="meta">
   <dt>IRI</dt><dd><code>{e(str(ONTOLOGY))}</code></dd>
-  <dt>This version</dt><dd><code>{e(version_iri)}</code> (version {e(version)}, published {e(issued)})</dd>
+  <dt>This version</dt><dd><code>{e(version_iri)}</code> (version {e(version)}, published {e(issued)}){doi_link}</dd>
   <dt>Namespace</dt><dd><code>{e(str(WEFT))}</code>, prefix <code>weft:</code></dd>
   <dt>Author</dt><dd>{e(creator)}</dd>
   <dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>: free to use and adapt, including commercially, with credit. Data you describe with Weft is yours.</dd>
@@ -363,7 +367,7 @@ SELECT ?skill ?evidence WHERE {
 <p>Using Weft somewhere? <a href="{REPO}/issues">Open an issue</a> to be listed.</p>
 
 <h2 id="cite"><a href="#cite">Citing</a></h2>
-<p>{e(creator)} ({e(year)}). <em>Weft: a vocabulary for evidence-backed career graphs</em>, version {e(version)}. <code>{e(version_iri)}</code></p>
+<p>{e(creator)} ({e(year)}). <em>Weft: a vocabulary for evidence-backed career graphs</em>, version {e(version)}. <code>{e(version_iri)}</code>{f'. <a href="https://doi.org/{e(doi)}">https://doi.org/{e(doi)}</a>' if doi else ""}</p>
 
 <footer>Generated from <a href="weft.ttl">weft.ttl</a>. Term IRIs such as <code>{e(str(WEFT))}used</code> open their section on this page.<br>
 {e(lit(ONTOLOGY, DCTERMS.rights))}</footer>
