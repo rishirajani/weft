@@ -100,6 +100,8 @@ RewriteRule ^([0-9]+(\.[0-9]+)*)/weft\.(ttl|jsonld|rdf|nt)$ https://rishirajani.
 # The JSON-LD context (fetched by JSON-LD processors) and the SHACL shapes.
 RewriteRule ^context(\.jsonld)?$ https://rishirajani.github.io/weft/context.jsonld [R=303,L]
 RewriteRule ^shapes(\.ttl)?$ https://rishirajani.github.io/weft/shapes.ttl [R=303,L]
+RewriteRule ^([0-9]+(\.[0-9]+)*)/shapes(\.ttl)?$ https://rishirajani.github.io/weft/$1/shapes.ttl [R=303,L]
 
 # The example.
 RewriteRule ^examples/([a-z0-9-]+\.ttl)$ https://rishirajani.github.io/weft/examples/$1 [R=303,L]
+RewriteRule ^([0-9]+(\.[0-9]+)*)/examples/([a-z0-9-]+\.ttl)$ https://rishirajani.github.io/weft/$1/examples/$3 [R=303,L]

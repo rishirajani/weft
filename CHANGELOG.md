@@ -9,6 +9,8 @@ Every version stays available at `https://w3id.org/weft/<version>`.
 From using 0.1 on a real career graph (Graph Resume's eleven outcomes). Published at
 `https://w3id.org/weft/outcomes/0.2`; 0.1 stays at `https://w3id.org/weft/outcomes/0.1`, kept
 whole in `releases/outcomes/0.1/`. Now imports Weft 1.1.
+Archived on Zenodo as release `outcomes-v0.2`: DOI
+[10.5281/zenodo.25088928](https://doi.org/10.5281/zenodo.25088928).
 
 - **Level or change.** New `wfo:change`, narrower than `wfo:measure`: how much something moved,
   signed, so a fall is negative. `wfo:measure` written on its own is now read as the level
