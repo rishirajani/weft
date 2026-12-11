@@ -55,6 +55,7 @@ USED_BY = [
 ]
 # The DOI Zenodo gave each GitHub release (from 1.1 on), shown on that version's page.
 DOIS = {"1.1": "10.5281/zenodo.25082987"}
+OUTCOMES_DOIS = {"0.2": "10.5281/zenodo.25088928"}  # Weft Outcomes, per version
 CONTEXT_PREFIXES = {"weft": str(WEFT), "schema": str(SCHEMA), "skos": str(SKOS), "xsd": str(XSD)}
 
 
@@ -574,7 +575,7 @@ def outcomes_docs(vocab, example, version_dir=None):
 <div class="lede">{description}</div>
 <dl class="meta">
   <dt>IRI</dt><dd><code>{e(str(OUTCOMES))}</code></dd>
-  <dt>This version</dt><dd><code>{e(version_iri)}</code> (version {e(version)}, {e(created)})</dd>
+  <dt>This version</dt><dd><code>{e(version_iri)}</code> (version {e(version)}, {e(created)}){f' · DOI <a href="https://doi.org/{e(OUTCOMES_DOIS[version])}">{e(OUTCOMES_DOIS[version])}</a>' if version in OUTCOMES_DOIS else ''}</dd>
   <dt>Namespace</dt><dd><code>{e(str(WFO))}</code>, prefix <code>wfo:</code></dd>
   <dt>Builds on</dt><dd><a href="{weft_home}">Weft</a>, which it imports; Weft doesn't need it</dd>
   <dt>Author</dt><dd>{e(creator)}</dd>

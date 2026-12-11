@@ -77,7 +77,8 @@ The full [example](examples/jordan.ttl) is a made-up person that uses every term
 
 ## Weft Outcomes (draft module)
 
-[Weft Outcomes](https://w3id.org/weft/outcomes) (prefix `wfo:`, version 0.2, draft) adds the
+[Weft Outcomes](https://w3id.org/weft/outcomes) (prefix `wfo:`, version 0.2, draft, DOI
+[10.5281/zenodo.25088928](https://doi.org/10.5281/zenodo.25088928)) adds the
 results work led to: who says the result happened, the person's part in it (led, contributed
 or supported, through one of their Weft roles or projects), and who confirms or disputes that.
 Status (disputed, confirmed, corroborated, stated) is worked out by query, never stored, and a
@@ -157,3 +158,7 @@ To cite Weft without a particular version, use
 latest version. From 1.1 on, each GitHub release is archived on [Zenodo](https://zenodo.org/)
 with a DOI of its own;
 [`CITATION.cff`](CITATION.cff) has the details GitHub shows under "Cite this repository".
+
+To cite Weft Outcomes: Rishi Rajani (2026). *Weft Outcomes*, version 0.2.
+https://w3id.org/weft/outcomes/0.2. [doi:10.5281/zenodo.25088928](https://doi.org/10.5281/zenodo.25088928)
+(the archived release covers the whole repository, Weft core 1.1 included).
