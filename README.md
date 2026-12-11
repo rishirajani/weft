@@ -19,6 +19,8 @@ schema.org doesn't have. Skills can be matched to [ESCO](https://esco.ec.europa.
   `text/turtle`, `application/ld+json`, `application/rdf+xml` or
   `application/n-triples` get that format
 - **Namespace:** `https://w3id.org/weft#`, prefix `weft:`
+- **DOI:** [10.5281/zenodo.25082986](https://doi.org/10.5281/zenodo.25082986) for Weft in general
+  (always the latest version)
 - **Version:** 1.1 (`https://w3id.org/weft/1.1`, DOI [10.5281/zenodo.25082987](https://doi.org/10.5281/zenodo.25082987)), see the [changelog](CHANGELOG.md); 1.0
   stays available at `https://w3id.org/weft/1.0`
 - **Licence:** [CC BY 4.0](LICENSE). Data you describe with Weft is yours.
@@ -146,5 +148,8 @@ Using Weft? Open an issue to be listed, or to suggest a change to the vocabulary
 Rishi Rajani (2026). *Weft: a vocabulary for evidence-backed career graphs*, version 1.1.
 https://w3id.org/weft/1.1. [doi:10.5281/zenodo.25082987](https://doi.org/10.5281/zenodo.25082987)
 
-From 1.1 on, each GitHub release is archived on [Zenodo](https://zenodo.org/) with a DOI;
+To cite Weft without a particular version, use
+[doi:10.5281/zenodo.25082986](https://doi.org/10.5281/zenodo.25082986), which always opens the
+latest version. From 1.1 on, each GitHub release is archived on [Zenodo](https://zenodo.org/)
+with a DOI of its own;
 [`CITATION.cff`](CITATION.cff) has the details GitHub shows under "Cite this repository".

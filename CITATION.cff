@@ -7,7 +7,14 @@ authors:
     given-names: Rishi
 version: "1.1"
 date-released: "2026-12-11"
-doi: "10.5281/zenodo.25082987"
+doi: "10.5281/zenodo.25082986"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25082986"
+    description: "Weft, all versions (resolves to the latest)"
+  - type: doi
+    value: "10.5281/zenodo.25082987"
+    description: "Weft 1.1"
 license: CC-BY-4.0
 url: "https://w3id.org/weft"
 repository-code: "https://github.com/rishirajani/weft"
