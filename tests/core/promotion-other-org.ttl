@@ -1,0 +1,11 @@
+# A promotion from a role at another organisation.
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-other a schema:Organization ; schema:name "Other Logistics" ; weft:kind "Organization" .
+ex:r-intern a schema:OrganizationRole ; schema:name "Intern" ; weft:kind "Role" ;
+  schema:startDate "2019-06" ; schema:endDate "2019-08" ; weft:at ex:o-other .
+ex:r-analyst weft:promotedFrom ex:r-intern .

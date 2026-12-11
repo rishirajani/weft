@@ -1,0 +1,9 @@
+# Highlights and locations may carry a language tag.
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:r-senior weft:highlight "Leitet die Analyse der Lieferverzögerungen für drei Regionaldepots."@de ;
+  weft:location "Hamburg, Deutschland"@de .

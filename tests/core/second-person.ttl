@@ -1,0 +1,15 @@
+# A colleague in the same graph, with her own roles, language, award and skills: Jordan's answers don't change.
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:sam a schema:Person ; schema:name "Sam Colleague" ; weft:kind "Person" ;
+  weft:worksAs ex:r-sam ; weft:workedAs ex:r-sam-old ; weft:speaks ex:l-sam-english ; weft:focusOn ex:g-data ; weft:received ex:a-sam .
+ex:r-sam a schema:OrganizationRole ; schema:name "Operations Lead" ; weft:kind "Role" ; schema:startDate "2019-01" ;
+  weft:at ex:o-lumen ; weft:promotedFrom ex:r-sam-old ; weft:used ex:s-sql , ex:s-sheets .
+ex:r-sam-old a schema:OrganizationRole ; schema:name "Operations Analyst" ; weft:kind "Role" ;
+  schema:startDate "2016-01" ; schema:endDate "2018-12" ; weft:at ex:o-lumen .
+ex:l-sam-english a schema:Language ; schema:name "English" ; weft:kind "Language" ; weft:proficiency "C1" .
+ex:a-sam a weft:Award ; schema:name "Operations award" ; weft:kind "Award" ; weft:awardedBy ex:o-lumen ; weft:used ex:s-sheets .

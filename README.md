@@ -19,7 +19,8 @@ schema.org doesn't have. Skills can be matched to [ESCO](https://esco.ec.europa.
   `text/turtle`, `application/ld+json`, `application/rdf+xml` or
   `application/n-triples` get that format
 - **Namespace:** `https://w3id.org/weft#`, prefix `weft:`
-- **Version:** 1.0 (`https://w3id.org/weft/1.0`), see the [changelog](CHANGELOG.md)
+- **Version:** 1.1 (`https://w3id.org/weft/1.1`), see the [changelog](CHANGELOG.md); 1.0
+  stays available at `https://w3id.org/weft/1.0`
 - **Licence:** [CC BY 4.0](LICENSE). Data you describe with Weft is yours.
 
 The name comes from weaving: the warp is the timeline of roles, studies and projects, and the
@@ -45,6 +46,33 @@ ex:r-senior a schema:OrganizationRole ;
 
 The full [example](examples/jordan.ttl) is a made-up person that uses every term.
 
+## What Weft records, and what it doesn't
+
+- **Evidence-backed means traceable, not verified.** Every skill points to the roles,
+  studies, certifications, projects, breaks or awards it comes from, so a reader can follow
+  and check it. The graph is still the person's own account: Weft doesn't verify anything.
+- **Soft and hard signals.** A claim only the person makes is a soft signal. A credential, a
+  public record (a merged pull request, a published paper) or a confirmation from someone else
+  is a harder one. Weft keeps them apart instead of blending them into one score; confirmations
+  and results others published live in [Weft Outcomes](https://w3id.org/weft/outcomes). This
+  matters more now that AI-written applications make text alone a weaker signal: see Arjun
+  Ramani and Whitney Zhang, *Adversarial Hiring* (MIT job market paper, 2026), via
+  [Whitney Zhang's page](https://economics.mit.edu/people/phd-students/whitney-zhang).
+- **Skills count when they're backed by the person's own experience**: something the person
+  held, studied, holds, built, wrote, received or took, a project within it, or something done
+  during a break. The shapes warn about a skill nothing of the person's backs.
+- **Credentials stand for study.** A degree in progress is the credential the person
+  `studied` but doesn't `holds` yet; Weft has no separate class for a programme.
+- **Language nodes belong to the person**, since each carries that person's level; link them
+  to a shared concept with `skos:exactMatch`.
+- **`weft:kind` is a display hint** for applications, not a type. Query by `rdf:type` and the
+  Weft relations.
+- **`weft:heldRole` covers current and finished roles**; `workedAs` and `worksAs` say which.
+- **Dates are checked for format and order only** (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`, end not
+  before start), not for being true.
+- **The competency questions take the person as a parameter** (`VALUES ?p { ex:me }`), so a
+  graph that also describes colleagues answers for the right person.
+
 ## Weft Outcomes (draft module)
 
 [Weft Outcomes](https://w3id.org/weft/outcomes) (prefix `wfo:`, version 0.1, draft) adds the
@@ -62,14 +90,16 @@ own report, so the queries return any status but stated as "(claimed)", for exam
 | Path | |
 | --- | --- |
 | [`ontology/weft.ttl`](ontology/weft.ttl) | The ontology: 2 classes, 22 relations, 4 value properties. |
+| [`CITATION.cff`](CITATION.cff), [`.zenodo.json`](.zenodo.json) | How to cite Weft, and the record Zenodo archives each release with. |
 | [`shapes/weft.shacl.ttl`](shapes/weft.shacl.ttl) | SHACL shapes for Weft data, including a warning for skills nothing backs up. |
 | [`examples/jordan.ttl`](examples/jordan.ttl) | The example. |
 | [`competency-questions.md`](competency-questions.md) | The questions Weft is built to answer, each with a SPARQL query and its answer on the example. |
 | [`ontology/outcomes.ttl`](ontology/outcomes.ttl), [`shapes/outcomes.shacl.ttl`](shapes/outcomes.shacl.ttl), [`shapes/outcomes-private.shacl.ttl`](shapes/outcomes-private.shacl.ttl), [`examples/jordan-outcomes.ttl`](examples/jordan-outcomes.ttl), [`competency-questions-outcomes.md`](competency-questions-outcomes.md) | Weft Outcomes: the module, its shapes (for published data, plus the extra ones for the private copy, which require every confirmer to be named), its example (load it with `jordan.ttl`) and its questions. |
-| [`tests/outcomes/`](tests/outcomes/), [`tools/test_outcomes.py`](tools/test_outcomes.py) | Cases Weft Outcomes must catch (and realistic data it must accept), and the test that runs them with the competency questions. |
+| [`tests/core/`](tests/core/), [`tools/test_core.py`](tools/test_core.py) | Cases Weft core must catch (and realistic data it must accept), and the test that runs them and checks every competency question's answer exactly. |
+| [`tests/outcomes/`](tests/outcomes/), [`tools/test_outcomes.py`](tools/test_outcomes.py) | The same for Weft Outcomes. |
 | [`tools/check.py`](tools/check.py) | Checks that data uses Weft's terms with the right domains and ranges. |
 | [`tools/build.py`](tools/build.py) | Runs all checks and builds the website (documentation, Turtle, JSON-LD, RDF/XML, N-Triples, JSON-LD context). |
-| [`releases/`](releases/) | Earlier versions, kept so their version IRIs keep resolving. |
+| [`releases/`](releases/) | Earlier versions, each kept whole (ontology, shapes, example, competency questions and its page), so their version IRIs keep resolving. |
 | [`w3id/`](w3id/) | The redirect rules for w3id.org and how to register them. |
 
 ## Checking your own data
@@ -113,5 +143,8 @@ Using Weft? Open an issue to be listed, or to suggest a change to the vocabulary
 
 ## Citing
 
-Rishi Rajani (2026). *Weft: a vocabulary for evidence-backed career graphs*, version 1.0.
-https://w3id.org/weft/1.0
+Rishi Rajani (2026). *Weft: a vocabulary for evidence-backed career graphs*, version 1.1.
+https://w3id.org/weft/1.1
+
+From 1.1 on, each GitHub release is archived on [Zenodo](https://zenodo.org/) with a DOI;
+[`CITATION.cff`](CITATION.cff) has the details GitHub shows under "Cite this repository".

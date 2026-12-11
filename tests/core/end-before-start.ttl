@@ -1,0 +1,11 @@
+# A role that ends before it starts.
+# remove: <https://example.org/jordan#r-analyst>
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:r-analyst a schema:OrganizationRole ; schema:name "Data Analyst" ; weft:kind "Role" ;
+  schema:startDate "2020-09" ; schema:endDate "2019-01" ;
+  weft:at ex:o-lumen ; weft:used ex:s-sql , ex:s-python , ex:l-german .

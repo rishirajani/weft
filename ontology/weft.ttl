@@ -30,14 +30,23 @@ Weft builds on schema.org for the kinds of things (people, organisations, roles,
 creative works, defined terms) and adds the relations that schema.org doesn't have, or only
 has as plain text. Skills can be matched to shared concepts such as ESCO or Wikidata with
 SKOS mappings. CV and portfolio sites, talent tools and research datasets can all use it;
-Graph Resume is the first application."""@en ;
+Graph Resume is the first application.
+
+Evidence-backed means traceable, not verified: every skill points to the role, study, project
+or certification it comes from, so a reader can follow and check it, but the graph is the
+person's own account and Weft doesn't verify anything in it. A claim the person alone makes is
+a soft signal; a credential, a public record or a confirmation from someone else (see the Weft
+Outcomes module) is a harder one, and Weft keeps the two apart rather than mixing them."""@en ;
   dcterms:creator "Rishi Rajani" ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   dcterms:rights "© 2026 Rishi Rajani. Weft and its documentation are licensed under CC BY 4.0. Data described with Weft belongs to whoever publishes it."@en ;
   dcterms:created "2026-10"^^xsd:gYearMonth ;
   dcterms:issued "2026-11-05"^^xsd:date ;
-  owl:versionInfo "1.0" ;
-  owl:versionIRI <https://w3id.org/weft/1.0> ;
+  dcterms:modified "2026-12-11"^^xsd:date ;
+  owl:versionInfo "1.1" ;
+  owl:versionIRI <https://w3id.org/weft/1.1> ;
+  owl:priorVersion <https://w3id.org/weft/1.0> ;
+  owl:backwardCompatibleWith <https://w3id.org/weft/1.0> ;
   vann:preferredNamespacePrefix "weft" ;
   vann:preferredNamespaceUri "https://w3id.org/weft#" ;
   dcterms:source <https://github.com/rishirajani/weft> ;
@@ -68,7 +77,7 @@ weft:CareerBreak a owl:Class ;
 weft:heldRole a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft> ;
   rdfs:label "held role"@en ;
-  rdfs:comment "The person held this role. Use the more specific worked as (finished) or works as (current)."@en ;
+  rdfs:comment "The person holds or held this role: it covers current and finished roles alike. Use the more specific worked as (finished) or works as (current) when you know which."@en ;
   rdfs:domain schema:Person ;
   rdfs:range schema:OrganizationRole ;
   rdfs:seeAlso schema:hasOccupation .
@@ -92,7 +101,7 @@ weft:worksAs a owl:ObjectProperty ;
 weft:studied a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft> ;
   rdfs:label "studied"@en ;
-  rdfs:comment "The person studied for this degree or certificate, finished or still in progress. (schema:hasCredential would claim the credential is already held.)"@en ;
+  rdfs:comment "The person studied for this degree or certificate, finished or still in progress. Weft describes a programme of study by the credential it leads to, so a degree in progress is a credential the person studies for but doesn't hold yet. (schema:hasCredential would claim the credential is already held; use weft:holds for that.)"@en ;
   rdfs:domain schema:Person ;
   rdfs:range schema:EducationalOccupationalCredential ;
   rdfs:seeAlso schema:hasCredential , schema:alumniOf .
@@ -116,15 +125,15 @@ weft:built a owl:ObjectProperty ;
 weft:wrote a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft> ;
   rdfs:label "wrote"@en ;
-  rdfs:comment "The person is an author of this publication."@en ;
-  owl:inverseOf schema:author ;
+  rdfs:comment "The person is an author of this publication. Every weft:wrote implies schema:author the other way round, but not the reverse: a work with a schema:author isn't thereby a publication the person wrote, nor a scholarly article."@en ;
+  rdfs:subPropertyOf [ owl:inverseOf schema:author ] ;
   rdfs:domain schema:Person ;
   rdfs:range schema:ScholarlyArticle .
 
 weft:speaks a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft> ;
   rdfs:label "speaks"@en ;
-  rdfs:comment "The person speaks this language; how well is given by proficiency on the language."@en ;
+  rdfs:comment "The person speaks this language; how well is given by proficiency on the language. The language node belongs to this person (it carries their level), so each person has their own node for a language; link it to a shared concept with skos:exactMatch."@en ;
   rdfs:subPropertyOf schema:knowsLanguage ;
   rdfs:domain schema:Person ;
   rdfs:range schema:Language .
@@ -250,20 +259,20 @@ weft:inGroup a owl:ObjectProperty ;
 weft:kind a owl:DatatypeProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft> ;
   rdfs:label "kind"@en ;
-  rdfs:comment "An application's own label for what kind of item this is (for example Role, Education, Certification, Project, Skill). Several kinds can share a schema.org type: a degree and a certification are both schema:EducationalOccupationalCredential, and kind keeps them apart without new classes."@en ;
+  rdfs:comment "An application's own label for what kind of item this is (for example Role, Education, Certification, Project, Skill). Several kinds can share a schema.org type: a degree and a certification are both schema:EducationalOccupationalCredential, and kind keeps them apart without new classes. It is a display hint, not a type: queries should rely on rdf:type and the Weft relations, since the labels are the application's own."@en ;
   rdfs:range xsd:string .
 
 weft:highlight a owl:DatatypeProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft> ;
   rdfs:label "highlight"@en ;
-  rdfs:comment "One achievement or responsibility in a role, degree or project, as one short statement (like a bullet point on a CV). Order is not significant."@en ;
-  rdfs:range xsd:string .
+  rdfs:comment "One achievement or responsibility in a role, degree or project, as one short statement (like a bullet point on a CV). Order is not significant. Plain text, with or without a language tag."@en ;
+  rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:string rdf:langString ) ] .
 
 weft:location a owl:DatatypeProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft> ;
   rdfs:label "location"@en ;
-  rdfs:comment "Where it took place, as free text (city and country, or remote). Use schema:location for a structured place."@en ;
-  rdfs:range xsd:string ;
+  rdfs:comment "Where it took place, as free text (city and country, or remote). Use schema:location for a structured place. Plain text, with or without a language tag."@en ;
+  rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:string rdf:langString ) ] ;
   rdfs:seeAlso schema:location .
 
 weft:proficiency a owl:DatatypeProperty ;

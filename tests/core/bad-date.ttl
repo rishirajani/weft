@@ -1,0 +1,10 @@
+# A date in the wrong format.
+# remove: <https://example.org/jordan#p-dashboard>
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:p-dashboard a schema:CreativeWork ; schema:name "Delivery delay dashboard" ; weft:kind "Project" ;
+  schema:startDate "05/2023" ; weft:used ex:s-sql , ex:s-dbt .

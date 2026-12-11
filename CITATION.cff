@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Weft, please cite it as below."
+title: "Weft: a vocabulary for evidence-backed career graphs"
+type: dataset
+authors:
+  - family-names: Rajani
+    given-names: Rishi
+version: "1.1"
+date-released: "2026-12-11"
+license: CC-BY-4.0
+url: "https://w3id.org/weft"
+repository-code: "https://github.com/rishirajani/weft"
+keywords:
+  - ontology
+  - knowledge graph
+  - career
+  - resume
+  - schema.org
+  - SHACL
