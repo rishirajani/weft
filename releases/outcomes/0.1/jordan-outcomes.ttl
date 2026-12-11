@@ -1,0 +1,137 @@
+# Outcomes for Jordan Example, the made-up person in jordan.ttl. Load the two files together.
+# Every Weft Outcomes term appears at least once. The organisations, reports, people and
+# figures are fictional.
+#
+# Every confirmation here is claimed: Jordan reports it, so it is stated by Jordan, and any
+# status other than stated is shown as "(claimed)". The confirmers (ex:x-manager,
+# ex:x-colleague, and Lumen confirming as itself) are named, as the private copy requires; in
+# real data they are left out of anything published.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:x-manager a schema:Person ; schema:name "A manager at Lumen Freight" .
+ex:x-colleague a schema:Person ; schema:name "A colleague at Lumen Freight" .
+
+# --- Whose graph it is --------------------------------------------------------
+# The shapes need to know who the person is; a graph can also hold colleagues and confirmers.
+ex:profile a schema:ProfilePage ;
+  schema:mainEntity ex:me .
+
+# --- Delivery delays: Jordan's figure and Lumen's published one ---------------
+# A manager confirms Jordan's part, so the contribution is confirmed (claimed). A colleague
+# disputes Jordan's 18% figure, so that outcome is disputed: Jordan led the work, but how big
+# the result was is contested. Lumen published 12%.
+
+ex:o-delays a wfo:Outcome ;
+  schema:description "Average delivery delay fell after the dashboard launched" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 18 ; schema:unitCode "P1" ] ;
+  schema:startDate "2023-10" ;
+  schema:endDate "2023-12" ;
+  wfo:statedBy ex:me .
+
+ex:c-delays a wfo:Contribution ;
+  wfo:towards ex:o-delays ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-led ;
+  wfo:through ex:p-dashboard ;
+  wfo:statedBy ex:me .
+
+ex:lumen-report-2024 a schema:Report ;
+  schema:name "Lumen Freight annual report 2024" ;
+  schema:url "https://example.org/lumen/annual-report-2024.pdf" .
+
+ex:o-delays-lumen a wfo:Outcome ;
+  schema:description "Average delivery delay fell" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 12.0 ; schema:unitCode "P1" ] ;
+  schema:startDate "2023-10" ;
+  schema:endDate "2023-12" ;
+  wfo:statedBy ex:o-lumen ;
+  wfo:publishedIn ex:lumen-report-2024 ;
+  wfo:sameResultAs ex:o-delays .
+
+ex:k-delays-manager a wfo:Confirmation ;
+  wfo:about ex:c-delays ;
+  wfo:standing wfo:standing-manager ;
+  wfo:stance wfo:stance-confirms ;
+  wfo:confirmedBy ex:x-manager ;
+  wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-01-10T10:00:00Z"^^xsd:dateTime .
+
+ex:k-delays-colleague a wfo:Confirmation ;
+  wfo:about ex:o-delays ;
+  wfo:standing wfo:standing-colleague ;
+  wfo:stance wfo:stance-disputes ;
+  wfo:confirmedBy ex:x-colleague ;
+  wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-01-12T10:00:00Z"^^xsd:dateTime .
+
+# --- The weekly report: taken from the analyst role's highlight ------------------
+# Only a colleague confirms, so it shows as corroborated.
+
+ex:o-report a wfo:Outcome ;
+  schema:description "The weekly spreadsheet report was replaced by a daily dashboard" ;
+  wfo:fromHighlight "Replaced a weekly spreadsheet report with a SQL model and a dashboard the operations team checks every morning." ;
+  wfo:statedBy ex:me .
+
+ex:c-report a wfo:Contribution ;
+  wfo:towards ex:o-report ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-led ;
+  wfo:through ex:r-analyst ;
+  wfo:statedBy ex:me .
+
+ex:k-report a wfo:Confirmation ;
+  wfo:about ex:c-report ;
+  wfo:standing wfo:standing-colleague ;
+  wfo:stance wfo:stance-confirms ;
+  wfo:confirmedBy ex:x-colleague ;
+  wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-01-11T10:00:00Z"^^xsd:dateTime .
+
+# --- The depot rollout: stated and published by Lumen ----------------------------
+# Jordan's part goes through the team award; Lumen confirms it as an organisation.
+
+ex:lumen-news-2024 a schema:NewsArticle ;
+  schema:name "Lumen Freight news, January 2024" ;
+  schema:url "https://example.org/lumen/news/2024-01-depots" .
+
+ex:o-depots a wfo:Outcome ;
+  schema:description "Depot analytics rolled out to three regional depots" ;
+  wfo:statedBy ex:o-lumen ;
+  wfo:publishedIn ex:lumen-news-2024 .
+
+ex:c-depots a wfo:Contribution ;
+  wfo:towards ex:o-depots ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-contributed ;
+  wfo:through ex:a-team ;
+  wfo:statedBy ex:me .
+
+ex:k-depots a wfo:Confirmation ;
+  wfo:about ex:c-depots ;
+  wfo:standing wfo:standing-organisation ;
+  wfo:stance wfo:stance-confirms ;
+  wfo:confirmedBy ex:o-lumen ;
+  wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-01-13T10:00:00Z"^^xsd:dateTime .
+
+# --- Food bank waste, during the gap year ------------------------------------------
+# Nobody else has confirmed it, so it shows as stated. The baseline in kilograms, together
+# with the percentage, reveals an absolute figure: the publishing check flags it.
+
+ex:o-foodbank a wfo:Outcome ;
+  schema:description "Food waste at the food bank fell" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 30 ; schema:unitCode "P1" ] ;
+  wfo:baseline [ a schema:QuantitativeValue ; schema:value 120 ; schema:unitCode "KGM" ;
+                 schema:description "per month" ] ;
+  wfo:statedBy ex:me .
+
+ex:c-foodbank a wfo:Contribution ;
+  wfo:towards ex:o-foodbank ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-supported ;
+  wfo:through ex:p-foodbank ;
+  wfo:statedBy ex:me .

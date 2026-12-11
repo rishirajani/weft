@@ -1,0 +1,59 @@
+# Extra SHACL shapes for the copy of a graph that gets published. Use them together with
+# outcomes.shacl.ttl (and Weft core's shapes) on exactly what will be published, after
+# confirmers and confidential outcomes have been taken out.
+#
+# The private copy is checked with outcomes-private.shacl.ttl instead, which needs the
+# opposite: every confirmer named, and every outcome kept.
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix wfos:   <https://w3id.org/weft/outcomes/shapes#> .
+
+<https://w3id.org/weft/outcomes/shapes-public> a owl:Ontology ;
+  rdfs:label "Weft Outcomes shapes for the published copy"@en ;
+  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+  owl:versionInfo "0.2" ;
+  owl:imports <https://w3id.org/weft/outcomes/shapes> .
+
+# Confirmers are personal data about someone else: never published.
+wfos:PublicConfirmation a sh:NodeShape ;
+  sh:targetClass wfo:Confirmation ;
+  sh:property [ sh:path wfo:confirmedBy ; sh:maxCount 0 ;
+                sh:message "A published graph never names a confirmer (wfo:confirmedBy): that is personal data about someone else, kept in the private copy." ] .
+
+# The person's visibility decisions are kept.
+wfos:PublicVisibility a sh:NodeShape ;
+  sh:targetClass wfo:Outcome ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "This outcome is confidential (wfo:visibility-confidential): it stays in the private copy, so leave it, its contributions and its confirmations out of anything published." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this WHERE { $this wfo:visibility wfo:visibility-confidential }""" ] ,
+    [ a sh:SPARQLConstraint ;
+      sh:message "This outcome is internal (wfo:visibility-internal): it may be published, but not its figures. Leave out its measure, change and baseline." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:visibility wfo:visibility-internal ; wfo:measure|wfo:change|wfo:baseline ?value .
+      }""" ] ;
+  sh:property [ sh:path <https://schema.org/description> ; sh:severity sh:Warning ;
+      sh:sparql [ a sh:SPARQLConstraint ;
+          sh:message "This outcome is internal, but its description has a digit in it: check that it doesn't give the figure away." ;
+          sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+          sh:select """SELECT $this ?value WHERE {
+            $this wfo:visibility wfo:visibility-internal ; $PATH ?value .
+            FILTER (REGEX(STR(?value), "[0-9]"))
+          }""" ] ] .
+
+# Figures nobody has decided on yet: published only if the person means to.
+wfos:PublicUndecided a sh:NodeShape ;
+  sh:targetClass wfo:Outcome ;
+  sh:severity sh:Warning ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "This outcome's figures are being published without a visibility decision (wfo:visibility). Most employment contracts cover business figures that aren't public: decide public, internal or confidential first." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this WHERE {
+        $this wfo:measure|wfo:change|wfo:baseline ?q .
+        FILTER NOT EXISTS { $this wfo:visibility ?v }
+        FILTER NOT EXISTS { $this wfo:publishedIn ?source }
+      }""" ] .

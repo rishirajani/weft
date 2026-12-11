@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weft Outcomes: results of work, people's parts in them, and who says so</title>
+<meta name="description" content="Weft Outcomes is a module of the Weft vocabulary for linking a career graph to the results work led to: who says the result happened, the person's part in it, and who confirms or disputes it.">
+<link rel="canonical" href="https://w3id.org/weft/outcomes/0.1">
+<link rel="alternate" type="text/turtle" href="outcomes.ttl">
+<link rel="alternate" type="application/ld+json" href="outcomes.jsonld">
+<link rel="alternate" type="application/rdf+xml" href="outcomes.rdf">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&family=Newsreader:opsz,wght@6..72,300..600&display=swap" rel="stylesheet">
+<style>
+:root { --paper:#EEF1F4; --surface:#fff; --ink:#17202D; --ink-2:#3A4456; --muted:#5F687A; --rule:#D3D9E1; --accent:#0D7776;
+  --sans:"Schibsted Grotesk",system-ui,sans-serif; --serif:"Newsreader",Georgia,serif; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 var(--sans) }
+main { max-width:880px; margin:0 auto; padding:48px 24px 96px }
+a { color:var(--ink); text-underline-offset:3px }
+code { font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; background:#E3E8EE; padding:1px 5px; border-radius:4px }
+.weave { display:block; width:72px; height:36px; margin:0 0 18px }
+h1 { font-size:52px; letter-spacing:-.025em; line-height:1; margin:0 0 8px }
+.sub { font:400 22px/1.4 var(--serif); color:var(--ink-2); margin:0 0 28px }
+.lede p { font:400 18.5px/1.55 var(--serif); color:var(--ink-2); margin:0 0 12px; max-width:68ch }
+h2 { font-size:24px; margin:56px 0 14px; padding-top:12px; border-top:1px solid var(--rule) }
+h2 a { text-decoration:none }
+.meta { display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; margin:24px 0; font-size:15px }
+.meta dt { color:var(--muted) } .meta dd { margin:0; word-break:break-word }
+.downloads a { display:inline-block; margin:0 8px 8px 0; padding:6px 14px; border:1px solid var(--rule); border-radius:999px; background:var(--surface); text-decoration:none; font-size:14.5px }
+.downloads a:hover { border-color:var(--ink) }
+.banner { background:#FFF6CC; border:1px solid #E9D77A; border-radius:10px; padding:10px 14px }
+table { width:100%; border-collapse:collapse; font-size:15px; background:var(--surface); border:1px solid var(--rule); border-radius:10px; overflow:hidden }
+th, td { text-align:left; padding:8px 12px; border-top:1px solid var(--rule); vertical-align:top }
+th { font-size:13px; color:var(--muted); font-weight:600; border-top:0; background:#F6F8FA }
+.term { background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px 14px; margin:14px 0; scroll-margin-top:16px }
+.term:target { outline:3px solid #F6DE3D; outline-offset:2px }
+.term h3 { margin:0; font-size:20px; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap }
+.term h3 .anchor { text-decoration:none }
+.curie { font-size:13px }
+.def { font:400 17px/1.5 var(--serif); color:var(--ink-2); margin:8px 0 12px }
+.term dl { display:grid; grid-template-columns:120px 1fr; gap:4px 14px; margin:0; font-size:14.5px }
+.term dt { color:var(--muted) } .term dd { margin:0; word-break:break-word }
+.ex { margin:10px 0 0; padding:10px 14px; list-style:none; background:#F6F8FA; border-radius:8px; font-size:14.5px }
+.ex li { margin:2px 0 } .ex .rel { color:var(--muted); font-style:italic; margin:0 4px }
+.note { margin:10px 0 0; font-size:14.5px; color:var(--muted) }
+.related { display:grid; gap:12px }
+.related div { background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px 18px }
+.related h3 { margin:0 0 4px; font-size:17px }
+.related p { margin:0; font-size:15px; color:var(--ink-2) }
+pre { background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow:auto; font-size:13px }
+pre code { background:none; padding:0 }
+ul.plain { padding-left:20px }
+footer { margin-top:64px; color:var(--muted); font-size:14px }
+@media (max-width:640px) { h1 { font-size:38px } .term dl, .meta { grid-template-columns:1fr } .term dt, .meta dt { margin-top:6px } }
+.scheme { margin:28px 0 4px; font-size:19px; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap }
+.scheme .anchor { text-decoration:none }
+.crumb { font-size:14.5px; margin:0 0 18px }
+</style>
+</head>
+<body>
+<main>
+<p class="crumb"><a href="../../">Weft</a> / Outcomes</p>
+<p class="banner">This is version 0.1. <a href="../">The current version</a> may be newer.</p>
+<h1>Weft Outcomes</h1>
+<p class="sub">Results of work, people's parts in them, and who says so.</p>
+<div class="lede"><p>Weft Outcomes adds results to a Weft career graph. An outcome is a result of work as someone states it, with a measure and a period. A contribution is one person&#x27;s part in an outcome, with the role they played (led, contributed, supported) and the Weft role, project, credential, career break or award the work was done in. A confirmation says that someone else confirms or disputes a contribution or an outcome, with their standing (manager, client, assessor, organisation or colleague).</p><p>Every statement records who makes it. In a graph the person holds, that includes &quot;my manager confirmed this&quot;, so in version 0.1 every confirmation is claimed: it is attributed to the person, and the confirmer&#x27;s name stays in the private copy. Status is worked out from the statements by query, never stored: a dispute outweighs any number of confirmations, and a colleague&#x27;s word corroborates but doesn&#x27;t confirm. Because every confirmation is the person&#x27;s own report, a status other than stated is shown with &quot;(claimed)&quot; in version 0.1, for example &quot;confirmed (claimed)&quot;.</p><p>Where a term means exactly what a term of the Open Professional Data Model (OPDM) means, it takes OPDM&#x27;s name (measure, baseline) and points to it with rdfs:seeAlso.</p></div>
+<dl class="meta">
+  <dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes</code></dd>
+  <dt>This version</dt><dd><code>https://w3id.org/weft/outcomes/0.1</code> (version 0.1, 2026-12)</dd>
+  <dt>Namespace</dt><dd><code>https://w3id.org/weft/outcomes#</code>, prefix <code>wfo:</code></dd>
+  <dt>Builds on</dt><dd><a href="../../">Weft</a>, which it imports; Weft doesn't need it</dd>
+  <dt>Author</dt><dd>Rishi Rajani</dd>
+  <dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Data described with it belongs to whoever publishes it.</dd>
+  <dt>Terms</dt><dd>3 classes, 13 relations, 1 value property, 3 concept lists</dd>
+  <dt>Source</dt><dd><a href="https://github.com/rishirajani/weft">github.com/rishirajani/weft</a> · <a href="competency-questions.md">Questions it answers</a> · <a href="https://github.com/rishirajani/weft/issues">Suggest a change</a></dd>
+</dl>
+<p class="downloads"><a href="outcomes.ttl">Turtle</a><a href="outcomes.jsonld">JSON-LD</a><a href="outcomes.rdf">RDF/XML</a><a href="outcomes.nt">N-Triples</a><a href="shapes.ttl">SHACL shapes</a><a href="shapes-private.ttl">Private-copy shapes</a><a href="examples/jordan-outcomes.ttl">Example</a></p>
+
+<h2 id="why"><a href="#why">Why</a></h2>
+<div class="lede"><p>Being on a project that saved €2 million isn't saving €2 million. Weft Outcomes keeps three things apart that a CV runs together: the result, one person's part in it, and who says so. Several people can share a result without splitting it into percentages, and when the person's figure and the organisation's differ, both are kept, each with its author.</p></div>
+
+<h2 id="example"><a href="#example">A worked example</a></h2>
+<pre><code>@prefix wfo:    &lt;https://w3id.org/weft/outcomes#&gt; .
+@prefix schema: &lt;https://schema.org/&gt; .
+@prefix prov:   &lt;http://www.w3.org/ns/prov#&gt; .
+@prefix xsd:    &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+@prefix ex:     &lt;https://example.org/jordan#&gt; .
+
+# Whose graph it is
+ex:profile a schema:ProfilePage ; schema:mainEntity ex:me .
+
+# The result, as Jordan states it
+ex:o-delays a wfo:Outcome ;
+  schema:description &quot;Average delivery delay fell after the dashboard launched&quot; ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 18 ; schema:unitCode &quot;P1&quot; ] ;
+  schema:startDate &quot;2023-10&quot; ; schema:endDate &quot;2023-12&quot; ;
+  wfo:statedBy ex:me .
+
+# Jordan&#x27;s part in it, done in one of Jordan&#x27;s Weft projects
+ex:c-delays a wfo:Contribution ;
+  wfo:towards ex:o-delays ; wfo:by ex:me ; wfo:as wfo:role-led ;
+  wfo:through ex:p-dashboard ; wfo:statedBy ex:me .
+
+# Jordan reports that their manager confirms the part: confirmed (claimed)
+ex:k-delays-manager a wfo:Confirmation ;
+  wfo:about ex:c-delays ;
+  wfo:standing wfo:standing-manager ; wfo:stance wfo:stance-confirms ;
+  wfo:confirmedBy ex:x-manager ;        # private copy only
+  wfo:statedBy ex:me ;
+  prov:generatedAtTime &quot;2024-01-10T10:00:00Z&quot;^^xsd:dateTime .</code></pre>
+<p>The <a href="examples/jordan-outcomes.ttl">full example</a> adds Lumen Freight's published 12% for the same result, a colleague disputing the 18%, and outcomes with no figure at all.</p>
+
+<h2 id="status"><a href="#status">How status is worked out</a></h2>
+<p>Status is never stored. It is worked out at query time, separately for each contribution and each outcome, from the confirmations about it: a confirmation of the result says nothing about anyone's part in it, and the reverse. A confirmation of one's own work never counts. Because every confirmation in version 0.1 is the person's own report, any status but stated is shown with “(claimed)”.</p>
+<table><thead><tr><th>Shown as</th><th>When</th></tr></thead><tbody><tr><td><b>disputed (claimed)</b></td><td>Someone is reported to dispute it: an unresolved disagreement, not proof that it&#x27;s false. One dispute outweighs any number of confirmations.</td></tr><tr><td><b>confirmed (claimed)</b></td><td>A manager, client, assessor or the organisation is reported to confirm it.</td></tr><tr><td><b>corroborated (claimed)</b></td><td>Only colleagues are reported to confirm it.</td></tr><tr><td><b>stated</b></td><td>Only the person says so. Still shown, with a stated badge.</td></tr></tbody></table>
+<p>Which standings confirm and which only corroborate is this module's default evaluation policy. It suits employment and client work; in open source or research a peer may know the work best, and an application may apply its own policy if it says so. The policy is written into the queries, so data can't change it, but data can still claim a standing that isn't true. Status is defined for graphs that pass the shapes, and adding a dispute can change it: it is an evaluation, not something a reasoner infers.</p>
+
+<h2 id="not-verified"><a href="#not-verified">What version 0.1 doesn't verify</a></h2>
+<ul class="plain">
+<li><b>That a confirmation happened.</b> The person enters it. Signed confirmations are planned for 0.2.</li>
+<li><b>That a confirmer has the standing given.</b> The standing is the person's description.</li>
+<li><b>That a figure is true, or what exactly it measures.</b> Only who states it. What was measured is in the description; two percentages in the same unit can measure different things.</li>
+<li><b>That a published source says what the outcome says.</b> A source names the claimed origin of an outcome; it doesn't establish that every field was checked against it. A source needs a name and should have a URL, so a reader can check.</li>
+<li><b>That a unit code is a real one.</b> The shapes check the UN/CEFACT format (two or three capitals or digits), not that the code is in the list.</li>
+<li><b>In published data, that a confirmation isn't the person's own.</b> Confirmers stay in the private copy, where <a href="shapes-private.ttl">the private-copy shapes</a> require them and the check is made. Leaving them out is data minimisation, not anonymity: a standing, an employer and a date can still point to one person.</li>
+</ul>
+
+<h2 id="overview"><a href="#overview">All relations at a glance</a></h2>
+<table><thead><tr><th>From</th><th>Relation</th><th>To</th></tr></thead><tbody>
+<tr><td><a href="#Outcome"><code>wfo:Outcome</code></a> or <a href="#Contribution"><code>wfo:Contribution</code></a> or <a href="#Confirmation"><code>wfo:Confirmation</code></a></td><td><a href='#statedBy'>stated by</a></td><td><a href="https://schema.org/Person"><code>schema:Person</code></a> or <a href="https://schema.org/Organization"><code>schema:Organization</code></a></td></tr><tr><td><a href="#Outcome"><code>wfo:Outcome</code></a></td><td><a href='#measure'>measure</a></td><td><a href="https://schema.org/QuantitativeValue"><code>schema:QuantitativeValue</code></a></td></tr><tr><td><a href="#Outcome"><code>wfo:Outcome</code></a></td><td><a href='#baseline'>baseline</a></td><td><a href="https://schema.org/QuantitativeValue"><code>schema:QuantitativeValue</code></a></td></tr><tr><td><a href="#Outcome"><code>wfo:Outcome</code></a></td><td><a href='#publishedIn'>published in</a></td><td><a href="https://schema.org/CreativeWork"><code>schema:CreativeWork</code></a></td></tr><tr><td><a href="#Contribution"><code>wfo:Contribution</code></a></td><td><a href='#towards'>towards</a></td><td><a href="#Outcome"><code>wfo:Outcome</code></a></td></tr><tr><td><a href="#Contribution"><code>wfo:Contribution</code></a></td><td><a href='#by'>by</a></td><td><a href="https://schema.org/Person"><code>schema:Person</code></a></td></tr><tr><td><a href="#Contribution"><code>wfo:Contribution</code></a></td><td><a href='#as'>as</a></td><td><a href="http://www.w3.org/2004/02/skos/core#Concept"><code>skos:Concept</code></a></td></tr><tr><td><a href="#Contribution"><code>wfo:Contribution</code></a></td><td><a href='#through'>through</a></td><td><a href="https://schema.org/OrganizationRole"><code>schema:OrganizationRole</code></a> or <a href="https://schema.org/CreativeWork"><code>schema:CreativeWork</code></a> or <a href="https://schema.org/EducationalOccupationalCredential"><code>schema:EducationalOccupationalCredential</code></a> or <a href="../../#CareerBreak"><code>weft:CareerBreak</code></a> or <a href="../../#Award"><code>weft:Award</code></a></td></tr><tr><td><a href="#Confirmation"><code>wfo:Confirmation</code></a></td><td><a href='#about'>about</a></td><td><a href="#Contribution"><code>wfo:Contribution</code></a> or <a href="#Outcome"><code>wfo:Outcome</code></a></td></tr><tr><td><a href="#Confirmation"><code>wfo:Confirmation</code></a></td><td><a href='#standing'>standing</a></td><td><a href="http://www.w3.org/2004/02/skos/core#Concept"><code>skos:Concept</code></a></td></tr><tr><td><a href="#Confirmation"><code>wfo:Confirmation</code></a></td><td><a href='#stance'>stance</a></td><td><a href="http://www.w3.org/2004/02/skos/core#Concept"><code>skos:Concept</code></a></td></tr><tr><td><a href="#Confirmation"><code>wfo:Confirmation</code></a></td><td><a href='#confirmedBy'>confirmed by</a></td><td><a href="https://schema.org/Person"><code>schema:Person</code></a> or <a href="https://schema.org/Organization"><code>schema:Organization</code></a></td></tr><tr><td><a href="#Outcome"><code>wfo:Outcome</code></a></td><td><a href='#sameResultAs'>same result as</a></td><td><a href="#Outcome"><code>wfo:Outcome</code></a></td></tr><tr><td><a href="#Outcome"><code>wfo:Outcome</code></a></td><td><a href='#fromHighlight'>from highlight</a></td><td><a href="http://www.w3.org/2001/XMLSchema#string"><code>xsd:string</code></a></td></tr>
+</tbody></table>
+
+<h2 id="classes"><a href="#classes">Classes</a></h2>
+<p>Examples are from <a href="examples/jordan-outcomes.ttl">the example</a>, which adds outcomes to Weft's made-up <a href="../../examples/jordan.ttl">Jordan</a>.</p>
+<section class="term" id="Outcome">
+  <h3><a class="anchor" href="#Outcome">Outcome</a> <code class="curie">wfo:Outcome</code></h3>
+  <p class="def">An attributed statement of a result of work: a description, and where there is one, a measure, a baseline and a period (schema:startDate, schema:endDate). It is a statement about the result, not the result itself, so the same result stated by two parties is two outcomes, linked with same result as.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#Outcome</code></dd><dt>Subclass of</dt><dd><a href="http://www.w3.org/ns/prov#Entity"><code>prov:Entity</code></a></dd><dt>Compare</dt><dd><a href="https://w3id.org/opdm/Outcome"><code>https://w3id.org/opdm/Outcome</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>Average delivery delay fell after the dashboard launched</span></li><li><span class='n'>Average delivery delay fell</span></li></ul>
+</section><section class="term" id="Contribution">
+  <h3><a class="anchor" href="#Contribution">Contribution</a> <code class="curie">wfo:Contribution</code></h3>
+  <p class="def">One person&#x27;s part in one outcome: the role they played and the Weft item the work was done in. It is the person&#x27;s claim, stated by them. Several people can each have a part in the same outcome; the outcome itself stays as its author stated it.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#Contribution</code></dd><dt>Subclass of</dt><dd><a href="http://www.w3.org/ns/prov#Entity"><code>prov:Entity</code></a></dd><dt>Compare</dt><dd><a href="https://schema.org/Role"><code>schema:Role</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>part in “Average delivery delay fell after the dashboar…”</span></li><li><span class='n'>part in “Depot analytics rolled out to three regional d…”</span></li></ul>
+</section><section class="term" id="Confirmation">
+  <h3><a class="anchor" href="#Confirmation">Confirmation</a> <code class="curie">wfo:Confirmation</code></h3>
+  <p class="def">A statement that someone else confirms or disputes a contribution or an outcome, with their standing and when they gave it (as the person reports it; when it was recorded isn&#x27;t modelled in version 0.1). It is stated by (attributed to) whoever vouches for it in this graph; in a graph the person holds, that is the person, even when they copy in a real letter, so in version 0.1 every confirmation is claimed. A dispute is a confirmation with the stance disputes.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#Confirmation</code></dd><dt>Subclass of</dt><dd><a href="http://www.w3.org/ns/prov#Entity"><code>prov:Entity</code></a></dd><dt>Compare</dt><dd><a href="https://schema.org/Review"><code>schema:Review</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the Average delivery delay fell after the dashboard launched</span></li><li><span class='n'>confirmation of the part in “Average delivery delay fell after the dashboar…”</span></li></ul>
+</section>
+
+<h2 id="relations"><a href="#relations">Relations</a></h2>
+<section class="term" id="statedBy">
+  <h3><a class="anchor" href="#statedBy">stated by</a> <code class="curie">wfo:statedBy</code></h3>
+  <p class="def">Who the statement is attributable to: who vouches for it, not who typed it in. For an outcome, who says the result happened; for a contribution, the person claiming the part; for a confirmation in a graph the person holds, the person reporting it, which is what makes it claimed.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#statedBy</code></dd><dt>From</dt><dd><a href="#Outcome"><code>wfo:Outcome</code></a> or <a href="#Contribution"><code>wfo:Contribution</code></a> or <a href="#Confirmation"><code>wfo:Confirmation</code></a></dd><dt>To</dt><dd><a href="https://schema.org/Person"><code>schema:Person</code></a> or <a href="https://schema.org/Organization"><code>schema:Organization</code></a></dd><dt>Narrower than</dt><dd><a href="http://www.w3.org/ns/prov#wasAttributedTo"><code>prov:wasAttributedTo</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>stated by</span> <span class='n'>Jordan Example</span></li><li><span class='n'>part in “Depot analytics rolled out to three regional d…”</span> <span class='rel'>stated by</span> <span class='n'>Jordan Example</span></li></ul>
+</section><section class="term" id="measure">
+  <h3><a class="anchor" href="#measure">measure</a> <code class="curie">wfo:measure</code></h3>
+  <p class="def">The result as a quantity: a number, or a minimum, a maximum or both, with a UN/CEFACT unit code (P1 is percent; the shapes check the code&#x27;s format, not that it is in the list). What was measured, and in which direction, is said in the outcome&#x27;s description. Percentages are kept as stated, never recalculated. Same meaning as OPDM&#x27;s measure.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#measure</code></dd><dt>From</dt><dd><a href="#Outcome"><code>wfo:Outcome</code></a></dd><dt>To</dt><dd><a href="https://schema.org/QuantitativeValue"><code>schema:QuantitativeValue</code></a></dd><dt>Compare</dt><dd><a href="https://w3id.org/opdm/measure"><code>https://w3id.org/opdm/measure</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>Average delivery delay fell after the dashboard launched</span> <span class='rel'>measure</span> <span class='n'>18%</span></li><li><span class='n'>Average delivery delay fell</span> <span class='rel'>measure</span> <span class='n'>12.0%</span></li></ul>
+</section><section class="term" id="baseline">
+  <h3><a class="anchor" href="#baseline">baseline</a> <code class="curie">wfo:baseline</code></h3>
+  <p class="def">The quantity the outcome is compared with, when known. A baseline together with a percentage reveals an absolute figure, which may be confidential. Same meaning as OPDM&#x27;s baseline.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#baseline</code></dd><dt>From</dt><dd><a href="#Outcome"><code>wfo:Outcome</code></a></dd><dt>To</dt><dd><a href="https://schema.org/QuantitativeValue"><code>schema:QuantitativeValue</code></a></dd><dt>Compare</dt><dd><a href="https://w3id.org/opdm/baseline"><code>https://w3id.org/opdm/baseline</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>Food waste at the food bank fell</span> <span class='rel'>baseline</span> <span class='n'>120 kg per month</span></li></ul>
+</section><section class="term" id="publishedIn">
+  <h3><a class="anchor" href="#publishedIn">published in</a> <code class="curie">wfo:publishedIn</code></h3>
+  <p class="def">The report, page or article in which an organisation published the outcome. Required when an organisation states an outcome, so a published figure can be told apart from one the person attributes to the organisation. Give the source a schema:url where there is one. This names the claimed origin of the outcome; it doesn&#x27;t establish that every field (the measure, the baseline, the period) was checked against the source.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#publishedIn</code></dd><dt>From</dt><dd><a href="#Outcome"><code>wfo:Outcome</code></a></dd><dt>To</dt><dd><a href="https://schema.org/CreativeWork"><code>schema:CreativeWork</code></a></dd><dt>Narrower than</dt><dd><a href="http://www.w3.org/ns/prov#hadPrimarySource"><code>prov:hadPrimarySource</code></a></dd><dt>Compare</dt><dd><a href="https://schema.org/isBasedOn"><code>schema:isBasedOn</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>Average delivery delay fell</span> <span class='rel'>published in</span> <span class='n'>Lumen Freight annual report 2024</span></li><li><span class='n'>Depot analytics rolled out to three regional depots</span> <span class='rel'>published in</span> <span class='n'>Lumen Freight news, January 2024</span></li></ul>
+</section><section class="term" id="towards">
+  <h3><a class="anchor" href="#towards">towards</a> <code class="curie">wfo:towards</code></h3>
+  <p class="def">The outcome this contribution went towards.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#towards</code></dd><dt>From</dt><dd><a href="#Contribution"><code>wfo:Contribution</code></a></dd><dt>To</dt><dd><a href="#Outcome"><code>wfo:Outcome</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>towards</span> <span class='n'>Average delivery delay fell after the dashboard launched</span></li><li><span class='n'>part in “Depot analytics rolled out to three regional d…”</span> <span class='rel'>towards</span> <span class='n'>Depot analytics rolled out to three regional depots</span></li></ul>
+</section><section class="term" id="by">
+  <h3><a class="anchor" href="#by">by</a> <code class="curie">wfo:by</code></h3>
+  <p class="def">The person whose part this is.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#by</code></dd><dt>From</dt><dd><a href="#Contribution"><code>wfo:Contribution</code></a></dd><dt>To</dt><dd><a href="https://schema.org/Person"><code>schema:Person</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>by</span> <span class='n'>Jordan Example</span></li><li><span class='n'>part in “Depot analytics rolled out to three regional d…”</span> <span class='rel'>by</span> <span class='n'>Jordan Example</span></li></ul>
+</section><section class="term" id="as">
+  <h3><a class="anchor" href="#as">as</a> <code class="curie">wfo:as</code></h3>
+  <p class="def">How much of the work the person carried: led, contributed or supported, from the roles list. Credit is shared by role, never split into percentages. This is the degree of involvement, like CRediT&#x27;s lead, equal and supporting; what kind of work it was (CRediT&#x27;s roles such as software or data curation) isn&#x27;t modelled in version 0.1.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#as</code></dd><dt>From</dt><dd><a href="#Contribution"><code>wfo:Contribution</code></a></dd><dt>To</dt><dd><a href="http://www.w3.org/2004/02/skos/core#Concept"><code>skos:Concept</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>as</span> <span class='n'>led</span></li><li><span class='n'>part in “Depot analytics rolled out to three regional d…”</span> <span class='rel'>as</span> <span class='n'>contributed</span></li></ul>
+</section><section class="term" id="through">
+  <h3><a class="anchor" href="#through">through</a> <code class="curie">wfo:through</code></h3>
+  <p class="def">The Weft role, project, credential, career break or award the work was done in. It must belong to the same person, which ties the outcome to the timeline and skills Weft core already records.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#through</code></dd><dt>From</dt><dd><a href="#Contribution"><code>wfo:Contribution</code></a></dd><dt>To</dt><dd><a href="https://schema.org/OrganizationRole"><code>schema:OrganizationRole</code></a> or <a href="https://schema.org/CreativeWork"><code>schema:CreativeWork</code></a> or <a href="https://schema.org/EducationalOccupationalCredential"><code>schema:EducationalOccupationalCredential</code></a> or <a href="../../#CareerBreak"><code>weft:CareerBreak</code></a> or <a href="../../#Award"><code>weft:Award</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>through</span> <span class='n'>Delivery delay dashboard</span></li><li><span class='n'>part in “Depot analytics rolled out to three regional d…”</span> <span class='rel'>through</span> <span class='n'>Team award for the depot analytics rollout</span></li></ul>
+</section><section class="term" id="about">
+  <h3><a class="anchor" href="#about">about</a> <code class="curie">wfo:about</code></h3>
+  <p class="def">The contribution or outcome this confirmation is about, whether it confirms or disputes it. A confirmation of an outcome says the result happened as stated; it says nothing about anyone&#x27;s part in it, and the reverse.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#about</code></dd><dt>From</dt><dd><a href="#Confirmation"><code>wfo:Confirmation</code></a></dd><dt>To</dt><dd><a href="#Contribution"><code>wfo:Contribution</code></a> or <a href="#Outcome"><code>wfo:Outcome</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the Average delivery delay fell after the dashboard launched</span> <span class='rel'>about</span> <span class='n'>Average delivery delay fell after the dashboard launched</span></li><li><span class='n'>confirmation of the part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>about</span> <span class='n'>part in “Average delivery delay fell after the dashboar…”</span></li></ul>
+</section><section class="term" id="standing">
+  <h3><a class="anchor" href="#standing">standing</a> <code class="curie">wfo:standing</code></h3>
+  <p class="def">The confirmer&#x27;s relation to the work, from the standings list. The standing is a description; which standings confirm and which only corroborate is this module&#x27;s default evaluation policy, applied by the queries and never read from the data.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#standing</code></dd><dt>From</dt><dd><a href="#Confirmation"><code>wfo:Confirmation</code></a></dd><dt>To</dt><dd><a href="http://www.w3.org/2004/02/skos/core#Concept"><code>skos:Concept</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the Average delivery delay fell after the dashboard launched</span> <span class='rel'>standing</span> <span class='n'>colleague</span></li><li><span class='n'>confirmation of the part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>standing</span> <span class='n'>manager</span></li></ul>
+</section><section class="term" id="stance">
+  <h3><a class="anchor" href="#stance">stance</a> <code class="curie">wfo:stance</code></h3>
+  <p class="def">Whether the confirmer confirms or disputes, from the stances scheme. Named apart from OPDM&#x27;s verdict on purpose: that is given in a review activity, can come from the person themselves and includes applied corrections, none of which holds here.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#stance</code></dd><dt>From</dt><dd><a href="#Confirmation"><code>wfo:Confirmation</code></a></dd><dt>To</dt><dd><a href="http://www.w3.org/2004/02/skos/core#Concept"><code>skos:Concept</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the Average delivery delay fell after the dashboard launched</span> <span class='rel'>stance</span> <span class='n'>disputes</span></li><li><span class='n'>confirmation of the part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>stance</span> <span class='n'>confirms</span></li></ul>
+</section><section class="term" id="confirmedBy">
+  <h3><a class="anchor" href="#confirmedBy">confirmed by</a> <code class="curie">wfo:confirmedBy</code></h3>
+  <p class="def">Who the confirmer is: a person, or an organisation confirming as itself. Required in the private copy of the graph (the private shapes check it), because a confirmation by the contribution&#x27;s own person never counts. Personal data about someone else: leave it out of anything published. That is data minimisation, not anonymity: a standing, an employer and a date can still point to one person.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#confirmedBy</code></dd><dt>From</dt><dd><a href="#Confirmation"><code>wfo:Confirmation</code></a></dd><dt>To</dt><dd><a href="https://schema.org/Person"><code>schema:Person</code></a> or <a href="https://schema.org/Organization"><code>schema:Organization</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the Average delivery delay fell after the dashboard launched</span> <span class='rel'>confirmed by</span> <span class='n'>A colleague at Lumen Freight</span></li><li><span class='n'>confirmation of the part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>confirmed by</span> <span class='n'>A manager at Lumen Freight</span></li></ul>
+</section><section class="term" id="sameResultAs">
+  <h3><a class="anchor" href="#sameResultAs">same result as</a> <code class="curie">wfo:sameResultAs</code></h3>
+  <p class="def">Two statements of the same result, for example the person&#x27;s figure and the organisation&#x27;s published one. Both are kept side by side, each with its own author; neither replaces the other. The link is asserted by whoever&#x27;s graph it is in, not established independently: it isn&#x27;t transitive, and confirmations of one outcome don&#x27;t carry over to the other.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#sameResultAs</code></dd><dt>From</dt><dd><a href="#Outcome"><code>wfo:Outcome</code></a></dd><dt>To</dt><dd><a href="#Outcome"><code>wfo:Outcome</code></a></dd><dt>Narrower than</dt><dd><a href="http://www.w3.org/ns/prov#alternateOf"><code>prov:alternateOf</code></a></dd><dt>Symmetric</dt><dd>yes: stating it one way states it both ways</dd></dl>
+  <ul class='ex'><li><span class='n'>Average delivery delay fell</span> <span class='rel'>same result as</span> <span class='n'>Average delivery delay fell after the dashboard launched</span></li></ul>
+</section>
+
+<h2 id="values"><a href="#values">Value properties</a></h2>
+<section class="term" id="fromHighlight">
+  <h3><a class="anchor" href="#fromHighlight">from highlight</a> <code class="curie">wfo:fromHighlight</code></h3>
+  <p class="def">A snapshot of the exact weft:highlight text of the role or project this outcome was taken from. Not a lasting reference: if the highlight is edited, the shapes warn that the two no longer match.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#fromHighlight</code></dd><dt>From</dt><dd><a href="#Outcome"><code>wfo:Outcome</code></a></dd><dt>To</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string"><code>xsd:string</code></a></dd><dt>Compare</dt><dd><a href="../../#highlight"><code>weft:highlight</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>The weekly spreadsheet report was replaced by a daily dash…</span> <span class='rel'>from highlight</span> “Replaced a weekly spreadsheet report with a SQL model and a dashboard the operations team checks every morning.”</li></ul>
+</section>
+
+<h2 id="concepts"><a href="#concepts">Concept lists</a></h2>
+<h3 class="scheme" id="roles"><a class="anchor" href="#roles">Roles</a> <code class="curie">wfo:roles</code></h3><p>How much of the work a person carried: led, contributed or supported. In version 0.1 a contribution takes one of these three; another list&#x27;s roles can&#x27;t stand in for them. CRediT&#x27;s roles say what kind of work it was, a different and complementary question, left for a later version.</p><section class="term" id="role-led">
+  <h3><a class="anchor" href="#role-led">led</a> <code class="curie">wfo:role-led</code></h3>
+  <p class="def">Drove the work and answered for it. More than one person can lead the same outcome.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#role-led</code></dd><dt>In</dt><dd><a href="#roles"><code>wfo:roles</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>is</span> led</li><li><span class='n'>part in “The weekly spreadsheet report was replaced by…”</span> <span class='rel'>is</span> led</li></ul>
+</section><section class="term" id="role-contributed">
+  <h3><a class="anchor" href="#role-contributed">contributed</a> <code class="curie">wfo:role-contributed</code></h3>
+  <p class="def">Did a substantial part of the work, without leading it.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#role-contributed</code></dd><dt>In</dt><dd><a href="#roles"><code>wfo:roles</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>part in “Depot analytics rolled out to three regional d…”</span> <span class='rel'>is</span> contributed</li></ul>
+</section><section class="term" id="role-supported">
+  <h3><a class="anchor" href="#role-supported">supported</a> <code class="curie">wfo:role-supported</code></h3>
+  <p class="def">Helped the people doing the work, with a smaller or occasional part.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#role-supported</code></dd><dt>In</dt><dd><a href="#roles"><code>wfo:roles</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>part in “Food waste at the food bank fell”</span> <span class='rel'>is</span> supported</li></ul>
+</section><h3 class="scheme" id="standings"><a class="anchor" href="#standings">Standings</a> <code class="curie">wfo:standings</code></h3><p>A confirmer&#x27;s relation to the work. Standing describes; trust is a judgement. This module&#x27;s default policy: manager, client, assessor and organisation confirm, colleague corroborates. It suits employment and client work; elsewhere (open source, research) a peer may know the work best, and an application may apply its own policy if it says so. Modelled on OPDM&#x27;s reviewer roles.</p><section class="term" id="standing-manager">
+  <h3><a class="anchor" href="#standing-manager">manager</a> <code class="curie">wfo:standing-manager</code></h3>
+  <p class="def">The person&#x27;s manager at the time, or someone else who directed the work. Confirms.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#standing-manager</code></dd><dt>In</dt><dd><a href="#standings"><code>wfo:standings</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>is</span> manager</li></ul>
+</section><section class="term" id="standing-client">
+  <h3><a class="anchor" href="#standing-client">client</a> <code class="curie">wfo:standing-client</code></h3>
+  <p class="def">The person or organisation the work was done for. Confirms.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#standing-client</code></dd><dt>In</dt><dd><a href="#standings"><code>wfo:standings</code></a></dd></dl>
+  
+</section><section class="term" id="standing-assessor">
+  <h3><a class="anchor" href="#standing-assessor">assessor</a> <code class="curie">wfo:standing-assessor</code></h3>
+  <p class="def">An outside expert who checked the work. Confirms.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#standing-assessor</code></dd><dt>In</dt><dd><a href="#standings"><code>wfo:standings</code></a></dd></dl>
+  
+</section><section class="term" id="standing-organisation">
+  <h3><a class="anchor" href="#standing-organisation">organisation</a> <code class="curie">wfo:standing-organisation</code></h3>
+  <p class="def">Someone speaking for the organisation the work was done in, such as HR. Confirms.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#standing-organisation</code></dd><dt>In</dt><dd><a href="#standings"><code>wfo:standings</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the part in “Depot analytics rolled out to three regional d…”</span> <span class='rel'>is</span> organisation</li></ul>
+</section><section class="term" id="standing-colleague">
+  <h3><a class="anchor" href="#standing-colleague">colleague</a> <code class="curie">wfo:standing-colleague</code></h3>
+  <p class="def">Someone who worked alongside the person. Corroborates, but doesn&#x27;t confirm.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#standing-colleague</code></dd><dt>In</dt><dd><a href="#standings"><code>wfo:standings</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the Average delivery delay fell after the dashboard launched</span> <span class='rel'>is</span> colleague</li><li><span class='n'>confirmation of the part in “The weekly spreadsheet report was replaced by…”</span> <span class='rel'>is</span> colleague</li></ul>
+</section><h3 class="scheme" id="stances"><a class="anchor" href="#stances">Stances</a> <code class="curie">wfo:stances</code></h3><p>What a confirmation says about the contribution or outcome.</p><section class="term" id="stance-confirms">
+  <h3><a class="anchor" href="#stance-confirms">confirms</a> <code class="curie">wfo:stance-confirms</code></h3>
+  <p class="def">The confirmer agrees with the contribution or outcome as stated.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#stance-confirms</code></dd><dt>In</dt><dd><a href="#stances"><code>wfo:stances</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the part in “Average delivery delay fell after the dashboar…”</span> <span class='rel'>is</span> confirms</li><li><span class='n'>confirmation of the part in “Depot analytics rolled out to three regional d…”</span> <span class='rel'>is</span> confirms</li></ul>
+</section><section class="term" id="stance-disputes">
+  <h3><a class="anchor" href="#stance-disputes">disputes</a> <code class="curie">wfo:stance-disputes</code></h3>
+  <p class="def">The confirmer disagrees: with the role, the part, or the figure. Disputed means an unresolved disagreement exists, not that the claim is false. One dispute outweighs any number of confirmations.</p>
+  <dl><dt>IRI</dt><dd><code>https://w3id.org/weft/outcomes#stance-disputes</code></dd><dt>In</dt><dd><a href="#stances"><code>wfo:stances</code></a></dd></dl>
+  <ul class='ex'><li><span class='n'>confirmation of the Average delivery delay fell after the dashboard launched</span> <span class='rel'>is</span> disputes</li></ul>
+</section>
+
+<h2 id="later"><a href="#later">Later: signed confirmations (0.2)</a></h2>
+<p>In a graph the person holds, “my manager confirmed this” is typed in by the person, so version 0.1 counts every confirmation as claimed. Version 0.2 plans confirmations the confirmer signs (W3C Verifiable Credentials), and with them withdrawals, corrections and recorded state changes, reusing OPDM's names where they fit.</p>
+
+<h2 id="credits"><a href="#credits">Credits</a></h2>
+<div class="related">
+<div><h3><a href="https://docs.opdm.org/model/">Open Professional Data Model (OPDM)</a></h3><p>Weft Outcomes takes OPDM's names where the meaning is the same (<code>measure</code>, <code>baseline</code>), points to OPDM's terms with <code>rdfs:seeAlso</code>, and follows its concept naming. The standings are modelled on OPDM's reviewer roles, and the planned withdrawals and state changes reuse OPDM's names too.</p></div>
+<div><h3><a href="https://www.w3.org/TR/prov-o/">PROV-O</a></h3><p>Every outcome, contribution and confirmation is a <code>prov:Entity</code> attributed to whoever states it.</p></div>
+<div><h3><a href="https://credit.niso.org/">CRediT</a></h3><p>The contributor-role taxonomy for research outputs. Its degrees of contribution (lead, equal, supporting) are the closest thing to led, contributed and supported; its roles, such as software or data curation, say what kind of work it was, which version 0.1 doesn't model.</p></div>
+<div><h3><a href="https://schema.org/">schema.org</a></h3><p>Quantities are <code>schema:QuantitativeValue</code> with UN/CEFACT unit codes; reports and articles are schema.org creative works.</p></div>
+</div>
+
+<h2 id="cite"><a href="#cite">Citing</a></h2>
+<p>Rishi Rajani (2026). <em>Weft Outcomes</em>, version 0.1. <code>https://w3id.org/weft/outcomes/0.1</code></p>
+
+<footer>Generated from <a href="outcomes.ttl">outcomes.ttl</a>. Term IRIs such as <code>https://w3id.org/weft/outcomes#towards</code> open their section on this page.<br>
+© 2026 Rishi Rajani. Weft Outcomes and its documentation are licensed under CC BY 4.0. Data described with it belongs to whoever publishes it.</footer>
+</main>
+</body>
+</html>

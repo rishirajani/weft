@@ -1,0 +1,7 @@
+# A published copy that kept an internal outcome's figure.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:o-ontime wfo:change [ a schema:QuantitativeValue ; schema:value 3 ; schema:unitCode wfo:unit-percentage-point ] .

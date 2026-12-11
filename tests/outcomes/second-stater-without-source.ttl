@@ -1,0 +1,7 @@
+# Jordan adds their manager as a second author of an outcome without anything the manager published: words put in the manager's mouth.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:o-report wfo:statedBy ex:x-manager .

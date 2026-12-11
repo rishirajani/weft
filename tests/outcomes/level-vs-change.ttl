@@ -1,0 +1,12 @@
+# A change and a level for the same result, in the same unit: not compared (question 4 stays the same).
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:o-lv a wfo:Outcome ; schema:description "Failed deliveries" ; wfo:statedBy ex:me ; wfo:visibility wfo:visibility-public ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -10 ; schema:unitCode "P1" ] .
+ex:c-lv a wfo:Contribution ; wfo:towards ex:o-lv ; wfo:by ex:me ; wfo:as wfo:role-led ; wfo:through ex:r-senior ; wfo:statedBy ex:me .
+ex:o-lv-lumen a wfo:Outcome ; schema:description "Failed deliveries" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 4 ; schema:unitCode "P1" ] ;
+  wfo:statedBy ex:o-lumen ; wfo:publishedIn ex:lumen-report-2024 ; wfo:sameResultAs ex:o-lv .

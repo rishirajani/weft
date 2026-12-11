@@ -3,8 +3,10 @@
 # that are allowed but usually a mistake. Validate the person's Weft graph and their outcomes
 # together, with the Weft core shapes alongside.
 #
-# These are the shapes for published data, where confirmers may be left out. The private copy
-# of a graph is checked with outcomes-private.shacl.ttl as well, which requires them.
+# These shapes apply to every copy of a graph. The private copy is checked with
+# outcomes-private.shacl.ttl as well, which requires every confirmer to be named; the copy
+# that gets published is checked with outcomes-public.shacl.ttl as well, which requires that
+# no confirmer is named and that the person's visibility decisions are kept.
 #
 # Types are matched as written: a node needs schema:Person or schema:Organization itself, not
 # only a subclass such as schema:Corporation. The check is a SPARQL test of rdf:type, so
@@ -28,6 +30,7 @@
   rdfs:label "Weft Outcomes shapes"@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   owl:imports <https://w3id.org/weft/outcomes> ;
+  owl:versionInfo "0.2" ;
   sh:declare [ sh:prefix "wfo" ; sh:namespace "https://w3id.org/weft/outcomes#"^^xsd:anyURI ] ,
              [ sh:prefix "weft" ; sh:namespace "https://w3id.org/weft#"^^xsd:anyURI ] ,
              [ sh:prefix "schema" ; sh:namespace "https://schema.org/"^^xsd:anyURI ] ,
@@ -118,9 +121,14 @@ wfos:Disjoint a sh:NodeShape ;
 # --- What each relation is used on (the ontology's domains, so SHACL alone enforces them) ---
 
 wfos:OutcomeDomain a sh:NodeShape ;
-  sh:targetSubjectsOf wfo:measure , wfo:baseline , wfo:publishedIn , wfo:sameResultAs , wfo:fromHighlight ;
+  sh:targetSubjectsOf wfo:measure , wfo:change , wfo:baseline , wfo:publishedIn , wfo:sameResultAs , wfo:fromHighlight , wfo:visibility ;
   sh:class wfo:Outcome ;
-  sh:message "Only an outcome has a measure, a baseline, a published source, a same result or a highlight." .
+  sh:message "Only an outcome has a measure, a change, a baseline, a published source, a same result, a highlight or a visibility." .
+
+wfos:QualifierDomain a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:qualifier ;
+  sh:class schema:QuantitativeValue ;
+  sh:message "Only a quantity (a measure, change or baseline) has a qualifier." .
 
 wfos:ContributionDomain a sh:NodeShape ;
   sh:targetSubjectsOf wfo:towards , wfo:by , wfo:as , wfo:through ;
@@ -143,16 +151,23 @@ wfos:Outcome a sh:NodeShape ;
   sh:targetClass wfo:Outcome ;
   sh:property [ sh:path schema:description ; sh:minCount 1 ; sh:maxCount 1 ;
                 sh:message "An outcome has exactly one description." ] ;
-  sh:property [ sh:path wfo:statedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:node wfos:PersonOrOrganization ;
-                sh:message "An outcome is stated by exactly one person or organisation." ] ;
+  sh:property [ sh:path wfo:statedBy ; sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:node wfos:PersonOrOrganization ;
+                sh:message "An outcome is stated by one or more people or organisations." ] ;
+  sh:property [ sh:path wfo:visibility ; sh:maxCount 1 ;
+                sh:in ( wfo:visibility-public wfo:visibility-internal wfo:visibility-confidential ) ;
+                sh:message "An outcome has at most one visibility: wfo:visibility-public, -internal or -confidential." ] ;
   sh:property [ sh:path wfo:publishedIn ; sh:nodeKind sh:IRI ;
                 sh:message "wfo:publishedIn points to a report, page or article node." ] ;
   sh:property [ sh:path wfo:sameResultAs ; sh:class wfo:Outcome ;
                 sh:message "wfo:sameResultAs links two outcomes." ] ;
   sh:property [ sh:path wfo:measure ; sh:maxCount 1 ;
-                sh:message "An outcome has at most one measure." ] ;
+                sh:message "An outcome has at most one measure (the level reached)." ] ;
   sh:property [ sh:path wfo:measure ; sh:node wfos:Quantity ;
                 sh:message "The measure isn't a valid quantity; the quantity's own results say why." ] ;
+  sh:property [ sh:path wfo:change ; sh:maxCount 1 ;
+                sh:message "An outcome has at most one change." ] ;
+  sh:property [ sh:path wfo:change ; sh:node wfos:Quantity ;
+                sh:message "The change isn't a valid quantity; the quantity's own results say why." ] ;
   sh:property [ sh:path wfo:baseline ; sh:maxCount 1 ;
                 sh:message "An outcome has at most one baseline." ] ;
   sh:property [ sh:path wfo:baseline ; sh:node wfos:Quantity ;
@@ -162,9 +177,13 @@ wfos:Outcome a sh:NodeShape ;
 
 wfos:Quantity a sh:NodeShape ;
   sh:class schema:QuantitativeValue ;
-  sh:property [ sh:path schema:unitCode ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
-                sh:pattern "^[A-Z0-9]{2,3}$" ;
-                sh:message "A measure or baseline has exactly one unit code in the UN/CEFACT format (two or three capitals or digits), such as \"P1\" for percent. Only the format is checked, not that the code is in the UN/CEFACT list." ] ;
+  sh:property [ sh:path schema:unitCode ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:or ( [ sh:datatype xsd:string ; sh:pattern "^[A-Z0-9]{2,3}$" ]
+                        [ sh:in ( wfo:unit-basis-point wfo:unit-percentage-point wfo:unit-times ) ] ) ;
+                sh:message "A figure has exactly one unit code: one in the UN/CEFACT format (two or three capitals or digits), such as \"P1\" for percent, or one of Weft's own units (wfo:unit-basis-point, wfo:unit-percentage-point, wfo:unit-times). Only the format of a UN/CEFACT code is checked, not that it is in the list." ] ;
+  sh:property [ sh:path wfo:qualifier ; sh:maxCount 1 ;
+                sh:in ( wfo:qualifier-about wfo:qualifier-at-least wfo:qualifier-at-most wfo:qualifier-exactly ) ;
+                sh:message "A figure has at most one qualifier: about, at least, at most or exactly (wfo:qualifiers)." ] ;
   sh:property [ sh:path schema:value ; sh:maxCount 1 ;
                 sh:message "A quantity has at most one value." ] ;
   sh:property [ sh:path schema:minValue ; sh:maxCount 1 ;
@@ -172,7 +191,7 @@ wfos:Quantity a sh:NodeShape ;
   sh:property [ sh:path schema:maxValue ; sh:maxCount 1 ;
                 sh:message "A quantity has at most one maximum." ] ;
   sh:or ( [ sh:path schema:value ; sh:minCount 1 ] [ sh:path schema:minValue ; sh:minCount 1 ] [ sh:path schema:maxValue ; sh:minCount 1 ] ) ;
-  sh:message "A measure or baseline is a schema:QuantitativeValue with a value, or a minimum, a maximum or both, and a unit code." ;
+  sh:message "A measure, change or baseline is a schema:QuantitativeValue with a value, or a minimum, a maximum or both, and a unit code." ;
   sh:sparql [ a sh:SPARQLConstraint ;
       sh:message "A quantity is either a value or a range (minimum, maximum or both), not both at once." ;
       sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
@@ -198,6 +217,14 @@ wfos:Quantity a sh:NodeShape ;
                 || (DATATYPE(?value) = xsd:decimal && REGEX(STR(?value), "[eE]")))
       }""" ] ,
     [ a sh:SPARQLConstraint ;
+      sh:message "At least, at most and exactly qualify a single value (schema:value), not a range; only about can qualify a range." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:qualifier ?value .
+        FILTER (?value IN (wfo:qualifier-at-least, wfo:qualifier-at-most, wfo:qualifier-exactly))
+        FILTER NOT EXISTS { $this schema:value ?v }
+      }""" ] ,
+    [ a sh:SPARQLConstraint ;
       sh:message "The minimum is greater than the maximum." ;
       sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
       sh:select """SELECT $this WHERE {
@@ -219,6 +246,28 @@ wfos:PublishedOutcome a sh:NodeShape ;
         FILTER NOT EXISTS { ?c wfo:towards $this ; wfo:by ?value }
         FILTER NOT EXISTS { ?page a schema:ProfilePage ; schema:mainEntity ?value }
         FILTER NOT EXISTS { $this wfo:publishedIn ?where }
+      }""" ] .
+
+# A change in times is the level after divided by the level before, so it is above zero.
+wfos:Multiplier a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:change ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "A change in times (wfo:unit-times) is the level after divided by the level before, so it is above zero: a fall to half is 0.5 times. For a fall in percent, use a negative change in P1." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:change ?q . ?q schema:unitCode wfo:unit-times ; schema:value|schema:minValue|schema:maxValue ?value .
+        FILTER (isNumeric(?value) && ?value <= 0)
+      }""" ] .
+
+# Percentage points are a difference between two rates: a change, not a level.
+wfos:PercentagePoints a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:measure , wfo:baseline ;
+  sh:severity sh:Warning ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "Percentage points are the difference between two rates, so they belong on a change (wfo:change); a level or a baseline that is a rate is in percent (P1)." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:measure|wfo:baseline ?value . ?value schema:unitCode wfo:unit-percentage-point .
       }""" ] .
 
 # A published source can be found: it has a URL. Optional (some reports exist only on paper),
@@ -310,9 +359,9 @@ wfos:Confirmation a sh:NodeShape ;
   sh:property [ sh:path prov:generatedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
                 sh:message "A confirmation has exactly one prov:generatedAtTime: when the confirmer gave it, as reported." ] .
 
-# In version 0.1 the person vouches for their own claims: a contribution is stated by its
-# person, and a confirmation by the person whose work it is about. A statement attributed to
-# anyone else needs their signature, which comes in 0.2.
+# The person vouches for their own claims: a contribution is stated by its person, and a
+# confirmation by the person whose work it is about. A confirmation attributed to anyone else
+# needs their signature, which a later version adds.
 wfos:ContributionStatedByPerson a sh:NodeShape ;
   sh:targetClass wfo:Contribution ;
   sh:sparql [ a sh:SPARQLConstraint ;
@@ -326,7 +375,7 @@ wfos:ContributionStatedByPerson a sh:NodeShape ;
 wfos:ConfirmationStatedByPerson a sh:NodeShape ;
   sh:targetClass wfo:Confirmation ;
   sh:sparql [ a sh:SPARQLConstraint ;
-      sh:message "In version 0.1 a confirmation is stated by the person whose work it is about (the contribution's person, someone who contributed to the outcome, or the graph's person for an outcome they state): they report it. A confirmation stated by the confirmer needs a signature, which comes in 0.2." ;
+      sh:message "A confirmation is stated by the person whose work it is about (the contribution's person, someone who contributed to the outcome, or the graph's person for an outcome they state): they report it. A confirmation stated by the confirmer needs a signature, which a later version adds." ;
       sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
       sh:select """SELECT $this ?value WHERE {
         $this wfo:statedBy ?value ; wfo:about ?x .

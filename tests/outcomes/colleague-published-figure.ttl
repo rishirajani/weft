@@ -1,0 +1,10 @@
+# A colleague published a different figure for a result of Jordan's, on their blog: question 4 finds it, not only an organisation's report.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:colleague-post a schema:WebPage ; schema:name "How we cut route planning time" ; schema:url "https://example.org/blog/route-planning" .
+ex:o-routes-colleague a wfo:Outcome ; schema:description "Routes planned per hour rose" ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value 1.5 ; schema:unitCode wfo:unit-times ] ;
+  wfo:statedBy ex:x-colleague ; wfo:publishedIn ex:colleague-post ; wfo:sameResultAs ex:o-routes .

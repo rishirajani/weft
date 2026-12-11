@@ -1,0 +1,23 @@
+# Extra SHACL shapes for the private copy of a graph using Weft Outcomes. Use them together
+# with outcomes.shacl.ttl (and Weft core's shapes) before publishing anything.
+#
+# A published graph may leave confirmers out, so no one outside can check that a confirmation
+# isn't the person's own. The private copy keeps them, and these shapes make sure it does:
+# without a confirmer, the rule that a confirmation of one's own work never counts can't be
+# applied, and an unnamed confirmation would count.
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix wfos:   <https://w3id.org/weft/outcomes/shapes#> .
+
+<https://w3id.org/weft/outcomes/shapes-private> a owl:Ontology ;
+  rdfs:label "Weft Outcomes shapes for the private copy"@en ;
+  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+  owl:imports <https://w3id.org/weft/outcomes/shapes> .
+
+wfos:PrivateConfirmation a sh:NodeShape ;
+  sh:targetClass wfo:Confirmation ;
+  sh:property [ sh:path wfo:confirmedBy ; sh:minCount 1 ;
+                sh:message "In the private copy, a confirmation names its confirmer (wfo:confirmedBy), so a confirmation of one's own work can be told apart and left out." ] .
