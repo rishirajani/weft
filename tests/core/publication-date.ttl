@@ -1,0 +1,10 @@
+# A publication with a publication date and a start date: the publication date is used.
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:me weft:wrote ex:pub-paper .
+ex:pub-paper a schema:ScholarlyArticle ; schema:name "Delay patterns in regional parcel networks" ; weft:kind "Publication" ;
+  schema:author ex:me ; schema:startDate "2024-01" ; schema:datePublished "2024-06" .

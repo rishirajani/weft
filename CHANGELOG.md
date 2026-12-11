@@ -4,10 +4,44 @@ Weft follows [semantic versioning](https://semver.org/) for its terms: a minor v
 terms or loosens constraints; a major version removes or changes the meaning of a term.
 Every version stays available at `https://w3id.org/weft/<version>`.
 
-## Weft Outcomes 0.1 (draft module): frozen 2026-12-04, not yet published
+## 1.1 — 2026-12-11
 
-Feature-frozen after three outside reviews and two independent release reviews. Until it is
-published, only release blockers change it; everything else waits for real use or 0.2.
+Compatible with 1.0: no term is removed or changes meaning, and data that was correct stays
+correct. From an outside review of 1.0 and use on real data (Graph Resume's graph passes the 1.1
+shapes with no warnings).
+
+- **`weft:wrote`** is now narrower than the inverse of `schema:author`
+  (`rdfs:subPropertyOf [ owl:inverseOf schema:author ]`) instead of its inverse. Before, any
+  `schema:author` statement implied `weft:wrote`, and with its range, typed every authored work as
+  a `schema:ScholarlyArticle`. Now `weft:wrote` implies `schema:author`, not the reverse.
+- **Value datatypes:** `weft:kind` and `weft:proficiency` stay plain strings; `weft:highlight` and
+  `weft:location` now accept a language tag too (`xsd:string` or `rdf:langString`). The shapes
+  check all four.
+- **Shapes:** `weft:promotedFrom` and `weft:partOf` can't go round in a circle; a skill counts
+  as backed only by the person's own experience (their roles, studies, credentials, projects,
+  publications, awards and breaks, a project within one of them, or something done during a
+  break), not by any item in the graph.
+- **Competency questions:** every query takes the person as a parameter
+  (`VALUES ?p { ex:me }`) and follows only that person's links. Fixed: question 6 listed a
+  credential both studied and held twice; 9, 10, 12, 14 and 15 counted items that weren't the
+  person's; 13 merged areas with the same name and could count a skill twice; 17 merged awards
+  with the same name; 18 ignored `schema:datePublished`. Reworded 10, 12 and 14 to say what the
+  graph records ("recorded", "the earliest dated experience"), not what the person can do.
+- **Tests:** `tools/test_core.py` checks all 18 questions' answers on the example exactly and
+  runs 19 cases in `tests/core/` (10 mistakes the shapes must catch, 2 warnings, 7 cases of
+  realistic data that must pass and answer for the right person). The build runs it.
+- **Documentation:** what "evidence-backed" means (traceable, not verified), soft and hard
+  signals, credentials as the stand-in for study, language nodes that belong to the person,
+  `weft:kind` as a display hint, `weft:heldRole` covering current roles, and dates checked for
+  format only.
+- **1.0 frozen whole** in `releases/1.0/` (ontology, shapes, example, questions and its page),
+  published at `https://w3id.org/weft/1.0` with its own shapes and example.
+- **Citing:** `CITATION.cff`, and `.zenodo.json` for archiving each release on Zenodo with a DOI.
+
+## Weft Outcomes 0.1 (draft module): frozen 2026-12-04, published 2026-12-05
+
+Feature-frozen after three outside reviews and two independent release reviews. Published at
+`https://w3id.org/weft/outcomes`; changes wait for real use or 0.2.
 
 A separate module next to Weft core, at `https://w3id.org/weft/outcomes#` (prefix `wfo:`). Core
 1.0 is unchanged and doesn't need it. The module has its own version (0.1, a draft that can

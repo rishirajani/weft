@@ -1,0 +1,8 @@
+# A chapter part of the thesis, which is part of the degree.
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:p-chapter a schema:CreativeWork ; schema:name "Chapter 3: seasonal effects" ; weft:kind "Project" ; weft:partOf ex:p-thesis .

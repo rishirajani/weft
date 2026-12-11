@@ -1,7 +1,10 @@
-# SHACL shapes for data described with Weft.
+# SHACL shapes for data described with Weft (version 1.1).
 # Violations mean the data contradicts what a Weft term says; warnings point at things
 # that are allowed but usually a mistake. Applications can add stricter shapes of their own.
+# The shapes check form, not truth: a date is checked for its format and order, not that the
+# person was really there then, and a skill for having evidence in the graph, not for being real.
 @prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix owl:    <http://www.w3.org/2002/07/owl#> .
@@ -12,6 +15,7 @@
 
 <https://w3id.org/weft/shapes> a owl:Ontology ;
   rdfs:label "Weft shapes"@en ;
+  owl:versionInfo "1.1" ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   owl:imports <https://w3id.org/weft> ;
   sh:declare [ sh:prefix "weft" ; sh:namespace "https://w3id.org/weft#"^^xsd:anyURI ] ,
@@ -52,6 +56,35 @@ wefts:Dates a sh:NodeShape ;
   sh:property [ sh:path schema:endDate ; sh:maxCount 1 ; sh:pattern "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$" ;
                 sh:message "Dates are written as YYYY, YYYY-MM or YYYY-MM-DD." ] .
 
+# Promotions and parts never go round in a circle (a role promoted, step by step, from
+# itself; a project part of itself).
+wefts:PromotionChain a sh:NodeShape ;
+  sh:targetSubjectsOf weft:promotedFrom ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "weft:promotedFrom goes round in a circle: following the promotions back leads to this role again." ;
+      sh:prefixes <https://w3id.org/weft/shapes> ;
+      sh:select """SELECT $this WHERE { $this weft:promotedFrom+ $this }""" ] .
+
+wefts:PartChain a sh:NodeShape ;
+  sh:targetSubjectsOf weft:partOf ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "weft:partOf goes round in a circle: this item ends up part of itself." ;
+      sh:prefixes <https://w3id.org/weft/shapes> ;
+      sh:select """SELECT $this WHERE { $this weft:partOf+ $this }""" ] .
+
+# The four plain values: kind and proficiency are codes (plain strings); a highlight and a
+# location are text and may carry a language tag.
+wefts:Values a sh:NodeShape ;
+  sh:targetSubjectsOf weft:kind , weft:proficiency , weft:highlight , weft:location ;
+  sh:property [ sh:path weft:kind ; sh:datatype xsd:string ;
+                sh:message "weft:kind is a plain string (xsd:string, no language tag)." ] ;
+  sh:property [ sh:path weft:proficiency ; sh:datatype xsd:string ;
+                sh:message "weft:proficiency is a plain string (xsd:string, no language tag), such as B2 or Native." ] ;
+  sh:property [ sh:path weft:highlight ; sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                sh:message "weft:highlight is text: a string, with or without a language tag." ] ;
+  sh:property [ sh:path weft:location ; sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                sh:message "weft:location is text: a string, with or without a language tag." ] .
+
 # A promotion stays at the same organisation.
 wefts:Promotion a sh:NodeShape ;
   sh:targetSubjectsOf weft:promotedFrom ;
@@ -75,12 +108,18 @@ wefts:Language a sh:NodeShape ;
                 sh:pattern "^([ABC][12]|Native|Fluent|Basic)$" ;
                 sh:message "Proficiency is usually a CEFR level (A1 to C2) or Native, Fluent or Basic." ] .
 
-# The point of Weft: a skill is backed by something. A warning, because a skill can
-# be listed before the work that shows it is described.
+# The point of Weft: a skill is backed by the person's own experience, something the person
+# held, studied, holds, built, wrote, received or took (or a project within it, or something
+# done during a break). A warning, because a skill can be listed before the work that shows it
+# is described.
 wefts:BackedSkill a sh:NodeShape ;
   sh:targetSubjectsOf weft:inGroup ;
   sh:severity sh:Warning ;
   sh:sparql [ a sh:SPARQLConstraint ;
-      sh:message "No role, project, course, certification, break or award points to this skill (weft:used, weft:trainedIn or weft:shows)." ;
+      sh:message "None of the person's roles, studies, certifications, projects, breaks or awards points to this skill (weft:used, weft:trainedIn or weft:shows)." ;
       sh:prefixes <https://w3id.org/weft/shapes> ;
-      sh:select """SELECT $this WHERE { FILTER NOT EXISTS { ?x weft:used|weft:trainedIn|weft:shows $this } }""" ] .
+      sh:select """SELECT $this WHERE {
+          FILTER NOT EXISTS {
+            ?p a schema:Person ;
+               (weft:heldRole|weft:workedAs|weft:worksAs|weft:studied|weft:holds|weft:built|weft:wrote|weft:received|weft:took)/(weft:included|^weft:partOf)* ?x .
+            ?x weft:used|weft:trainedIn|weft:shows $this } }""" ] .

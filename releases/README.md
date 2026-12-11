@@ -1,10 +1,15 @@
 # Earlier releases
 
-When a new version of Weft is released, the previous `ontology/weft.ttl` is copied here as
-`<version>.ttl` (for example `1.0.ttl`) before the ontology is changed. The build publishes
-each file here at `https://w3id.org/weft/<version>`, so version IRIs keep resolving.
+Each earlier version of Weft is kept whole in `<version>/`, because a version's shapes,
+example and competency questions belong with it. Before a new version changes anything, the
+current one is copied there: `ontology/weft.ttl` as `weft.ttl`, `shapes/weft.shacl.ttl` as
+`shapes.ttl`, `examples/jordan.ttl` as `jordan.ttl`, `competency-questions.md` as
+`competency-questions.md`, and the built page `site/<version>/index.html` as `index.html`
+(with its links to the shapes and example pointing inside the version), so the old page keeps
+describing the old version. The build publishes each at `https://w3id.org/weft/<version>`, with
+its own `shapes.ttl` and `examples/jordan.ttl` next to it on GitHub Pages.
 
-Version 1.0 is the current version, so nothing is here yet.
+- `1.0/`: Weft 1.0 (2026-11-05), frozen when 1.1 was released.
 
 ## Weft Outcomes
 

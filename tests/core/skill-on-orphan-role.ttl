@@ -1,0 +1,11 @@
+# A skill whose only evidence is a role no one holds: not the person's own experience.
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:g-legacy a schema:DefinedTermSet ; schema:name "Legacy systems" ; weft:kind "SkillGroup" .
+ex:s-cobol a schema:DefinedTerm ; schema:name "COBOL" ; weft:kind "Skill" ; weft:inGroup ex:g-legacy .
+ex:r-orphan a schema:OrganizationRole ; schema:name "Mainframe operator" ; weft:kind "Role" ;
+  schema:startDate "2014-01" ; weft:at ex:o-lumen ; weft:used ex:s-cobol .

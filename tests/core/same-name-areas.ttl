@@ -1,0 +1,11 @@
+# A second skill area also named Statistics: the two stay apart.
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:me weft:focusOn ex:g-stats2 .
+ex:g-stats2 a schema:DefinedTermSet ; schema:name "Statistics" ; weft:kind "SkillGroup" .
+ex:s-survey a schema:DefinedTerm ; schema:name "Survey design" ; weft:kind "Skill" ; weft:inGroup ex:g-stats2 .
+ex:p-thesis weft:used ex:s-survey .

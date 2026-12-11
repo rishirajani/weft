@@ -12,13 +12,16 @@
      context.jsonld        a JSON-LD context for writing Weft data as plain JSON
      shapes.ttl            the SHACL shapes
      examples/jordan.ttl   the example
-     <version>/...         the same files for each version (current and releases/*.ttl)
+     <version>/...         the same files for each version, with that version's shapes.ttl and
+                           examples/jordan.ttl: the current one, and each release kept whole in
+                           releases/<version>/ (its ontology, shapes, example, competency questions
+                           and the page it was published with)
      outcomes/             the Weft Outcomes module: documentation, outcomes.ttl .jsonld
                            .rdf .nt, shapes.ttl, shapes-private.ttl, examples/jordan-outcomes.ttl,
                            and the same for each version in outcomes/<version>/ (current, and
                            releases/outcomes/<version>/)
-   Weft Outcomes is checked by tools/test_outcomes.py (example, competency questions and
-   the cases that must fail) before anything is written.
+   Weft core is checked by tools/test_core.py and Weft Outcomes by tools/test_outcomes.py
+   (example, competency questions and the cases that must fail) before anything is written.
 """
 import html
 import json
@@ -32,6 +35,7 @@ from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, SKOS, XSD
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check import ONTOLOGY, ONTOLOGY_FILE, OUTCOMES_FILE, ROOT, SCHEMA, WEFT, check, class_options, terms_of  # noqa: E402
+import test_core  # noqa: E402
 import test_outcomes  # noqa: E402
 
 REPO = "https://github.com/rishirajani/weft"
@@ -149,13 +153,16 @@ def docs(vocab, example, version_dir=None):
 
     def short(x):
         s = str(x)
-        for p, ns in (("weft", str(WEFT)), ("schema", str(SCHEMA)), ("xsd", str(XSD)), ("skos", str(SKOS))):
+        for p, ns in (("weft", str(WEFT)), ("schema", str(SCHEMA)), ("xsd", str(XSD)), ("skos", str(SKOS)), ("rdf", str(RDF))):
             if s.startswith(ns):
                 return f"{p}:{s[len(ns):]}"
         return s
 
     def ref(x):
         if isinstance(x, BNode):
+            inv = vocab.value(x, OWL.inverseOf)
+            if inv is not None:  # an anonymous inverse, as in weft:wrote ⊑ inverse of schema:author
+                return f"the inverse of {ref(inv)}"
             return " or ".join(ref(o) for o in class_options(x, vocab))
         s = str(x)
         if s.startswith(str(WEFT)):
@@ -665,15 +672,22 @@ def write_outcomes(out, core_example):
 
 
 # ---------------------------------------------------------------- build
-def write_version(out, vocab, ttl_text, example, version_dir=None):
+def write_version(out, vocab, ttl_text, example, version_dir=None, page=None, shapes=None, example_file=None):
     out.mkdir(parents=True, exist_ok=True)
     (out / "weft.ttl").write_text(ttl_text)
+    # a version directory has its own shapes and example, so its rules stay with it
+    if shapes:
+        shutil.copy(shapes, out / "shapes.ttl")
+    if example_file:
+        (out / "examples").mkdir(exist_ok=True)
+        shutil.copy(example_file, out / "examples" / "jordan.ttl")
     ctx = {"weft": str(WEFT), "owl": str(OWL), "rdfs": str(RDFS), "schema": str(SCHEMA), "xsd": str(XSD),
            "dcterms": str(DCTERMS), "skos": str(SKOS), "vann": "http://purl.org/vocab/vann/"}
     (out / "weft.jsonld").write_text(vocab.serialize(format="json-ld", context=ctx, indent=1))
     (out / "weft.rdf").write_text(vocab.serialize(format="xml"))
     (out / "weft.nt").write_text(vocab.serialize(format="nt"))
-    (out / "index.html").write_text(docs(vocab, example, version_dir))
+    # a release keeps the page it was published with
+    (out / "index.html").write_text(page.read_text() if page else docs(vocab, example, version_dir))
 
 
 def main():
@@ -700,6 +714,9 @@ def main():
         print("Shape warnings on the example (fix them; the example should be clean):")
         print("\n".join("  - " + w for w in warnings))
         sys.exit(1)
+    # Weft core's competency questions (exact answers) and the cases that must fail or pass
+    if test_core.main() != 0:
+        sys.exit(1)
     # Weft Outcomes: the module, its example, its competency questions and the cases that must fail
     if test_outcomes.main() != 0:
         sys.exit(1)
@@ -709,12 +726,13 @@ def main():
     version = str(vocab.value(ONTOLOGY, OWL.versionInfo))
     ttl = ONTOLOGY_FILE.read_text()
     write_version(out, vocab, ttl, example)
-    write_version(out / version, vocab, ttl, example, version_dir=version)
-    for old in sorted((ROOT / "releases").glob("*.ttl")):
-        if old.stem == version:
-            continue
-        g = Graph().parse(old, format="turtle")
-        write_version(out / old.stem, g, old.read_text(), example, version_dir=old.stem)
+    write_version(out / version, vocab, ttl, example, version_dir=version, shapes=SHAPES_FILE, example_file=EXAMPLE_FILE)
+    # earlier versions, each kept whole in releases/<version>/
+    for rel in sorted(p for p in (ROOT / "releases").glob("[0-9]*") if p.is_dir() and p.name != version):
+        g = Graph().parse(rel / "weft.ttl", format="turtle")
+        page = rel / "index.html"
+        write_version(out / rel.name, g, (rel / "weft.ttl").read_text(), example, version_dir=rel.name,
+                      page=page if page.exists() else None, shapes=rel / "shapes.ttl", example_file=rel / "jordan.ttl")
     (out / "context.jsonld").write_text(json.dumps(context(vocab), indent=1) + "\n")
     shutil.copy(SHAPES_FILE, out / "shapes.ttl")
     (out / "examples").mkdir()

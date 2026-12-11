@@ -1,0 +1,12 @@
+{
+  "title": "Weft: a vocabulary for evidence-backed career graphs",
+  "description": "Weft is a small, open OWL vocabulary for describing a career as a graph: the roles a person held, what they studied, built and wrote, the credentials and awards they received, and the skills each of those involved, so every skill can be traced back to the work behind it. Built on schema.org, with SHACL shapes, an example, competency questions and tests. Includes the Weft Outcomes draft module for the results of work. Documentation: https://w3id.org/weft",
+  "upload_type": "dataset",
+  "creators": [{ "name": "Rajani, Rishi" }],
+  "license": "cc-by-4.0",
+  "keywords": ["ontology", "knowledge graph", "career", "resume", "schema.org", "SHACL", "OWL"],
+  "related_identifiers": [
+    { "identifier": "https://w3id.org/weft", "relation": "isDocumentedBy", "resource_type": "publication-other" },
+    { "identifier": "https://github.com/rishirajani/weft", "relation": "isSupplementTo", "resource_type": "software" }
+  ]
+}
