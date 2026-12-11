@@ -1,5 +1,6 @@
-# Real-world figures that must pass: an open range, an outcome with only a start date linked to
-# Lumen's dated one, and one person with two parts (two roles) in the same result.
+# Real-world figures that must pass: a fall of at least 10% (a negative change with at least),
+# an outcome with only a start date linked to Lumen's dated one, and one person with two parts
+# (two roles) in the same result.
 @prefix wfo:    <https://w3id.org/weft/outcomes#> .
 @prefix weft:   <https://w3id.org/weft#> .
 @prefix schema: <https://schema.org/> .
@@ -9,10 +10,10 @@
 @prefix ex:     <https://example.org/jordan#> .
 
 ex:o-g a wfo:Outcome ; schema:description "At least 10% fewer failed deliveries" ;
-  wfo:measure [ a schema:QuantitativeValue ; schema:minValue 10 ; schema:unitCode "P1" ] ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -10 ; schema:unitCode "P1" ; wfo:qualifier wfo:qualifier-at-least ] ;
   schema:startDate "2023-10" ; wfo:statedBy ex:me .
 ex:o-h a wfo:Outcome ; schema:description "Failed deliveries fell" ;
-  wfo:measure [ a schema:QuantitativeValue ; schema:maxValue 5 ; schema:unitCode "P1" ] ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -5 ; schema:unitCode "P1" ; wfo:qualifier wfo:qualifier-at-most ] ;
   schema:startDate "2023-10" ; schema:endDate "2023-12" ;
   wfo:statedBy ex:o-lumen ; wfo:publishedIn ex:lumen-report-2024 ; wfo:sameResultAs ex:o-g .
 ex:c-g1 a wfo:Contribution ; wfo:towards ex:o-g ; wfo:by ex:me ; wfo:as wfo:role-led ;

@@ -1,0 +1,350 @@
+# SHACL shapes for data described with Weft Outcomes.
+# Violations mean the data contradicts what a Weft Outcomes term says; warnings point at things
+# that are allowed but usually a mistake. Validate the person's Weft graph and their outcomes
+# together, with the Weft core shapes alongside.
+#
+# These are the shapes for published data, where confirmers may be left out. The private copy
+# of a graph is checked with outcomes-private.shacl.ttl as well, which requires them.
+#
+# Types are matched as written: a node needs schema:Person or schema:Organization itself, not
+# only a subclass such as schema:Corporation. The check is a SPARQL test of rdf:type, so
+# subclass triples in the data can't change it, and data may not add such triples to
+# schema.org's or Weft's terms.
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix wfos:   <https://w3id.org/weft/outcomes/shapes#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+
+<https://w3id.org/weft/outcomes/shapes> a owl:Ontology ;
+  rdfs:label "Weft Outcomes shapes"@en ;
+  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+  owl:imports <https://w3id.org/weft/outcomes> ;
+  sh:declare [ sh:prefix "wfo" ; sh:namespace "https://w3id.org/weft/outcomes#"^^xsd:anyURI ] ,
+             [ sh:prefix "weft" ; sh:namespace "https://w3id.org/weft#"^^xsd:anyURI ] ,
+             [ sh:prefix "schema" ; sh:namespace "https://schema.org/"^^xsd:anyURI ] ,
+             [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] ,
+             [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
+             [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] .
+
+# --- Whose graph it is -----------------------------------------------------------------
+# A graph using Weft Outcomes names its person, with schema.org's own terms:
+#   ex:profile a schema:ProfilePage ; schema:mainEntity ex:me .
+# The rules below that depend on who the person is use it, rather than guessing from who
+# holds Weft items (a colleague can too).
+
+wfos:ProfileSubject a sh:NodeShape ;
+  sh:targetClass wfo:Outcome ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "Name the person whose graph this is: ex:profile a schema:ProfilePage ; schema:mainEntity ex:me ." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this WHERE {
+        FILTER NOT EXISTS { ?page a schema:ProfilePage ; schema:mainEntity ?someone }
+      }""" ] ,
+    [ a sh:SPARQLConstraint ;
+      sh:message "The graph names more than one person as its subject (schema:mainEntity of a schema:ProfilePage); a graph using Weft Outcomes is about one person." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT DISTINCT $this WHERE {
+        ?page1 a schema:ProfilePage ; schema:mainEntity ?a .
+        ?page2 a schema:ProfilePage ; schema:mainEntity ?b .
+        FILTER (?a != ?b)
+      }""" ] .
+
+# Nothing in the data describes a Weft term, typed or not. Checked once per graph, from the
+# profile page.
+wfos:NoRedefinitionAtAll a sh:NodeShape ;
+  sh:targetClass schema:ProfilePage ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "Data can't redefine Weft terms: leave Weft's and Weft Outcomes' own terms to the vocabulary." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT DISTINCT $this ?value WHERE {
+        ?value ?property ?object .
+        FILTER (STRSTARTS(STR(?value), "https://w3id.org/weft#") || STRSTARTS(STR(?value), "https://w3id.org/weft/outcomes#"))
+      }""" ] .
+
+# --- Who states something ------------------------------------------------------------
+
+wfos:PersonOrOrganization a sh:NodeShape ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "Needs the type schema:Person or schema:Organization itself (a subclass such as schema:Corporation also needs schema:Organization)." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this WHERE {
+        FILTER NOT EXISTS { $this a ?t . FILTER (?t IN (schema:Person, schema:Organization)) }
+      }""" ] .
+
+# --- Data doesn't describe Weft's own terms --------------------------------------------
+
+wfos:NoRedefinition a sh:NodeShape ;
+  sh:targetSubjectsOf rdf:type ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "Data can't redefine Weft terms: leave Weft's and Weft Outcomes' own terms to the vocabulary." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this WHERE {
+        FILTER (STRSTARTS(STR($this), "https://w3id.org/weft#") || STRSTARTS(STR($this), "https://w3id.org/weft/outcomes#"))
+      }""" ] .
+
+# Nor does it make its own classes or properties part of schema.org's or Weft's, which would
+# let a node pass a type check without the type the queries look for.
+wfos:NoExtension a sh:NodeShape ;
+  sh:targetSubjectsOf rdfs:subClassOf , rdfs:subPropertyOf , owl:equivalentClass , owl:equivalentProperty ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "Data can't add subclasses or subproperties to schema.org's or Weft's terms; give nodes the types and properties themselves." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this rdfs:subClassOf|rdfs:subPropertyOf|owl:equivalentClass|owl:equivalentProperty ?value .
+        FILTER (STRSTARTS(STR(?value), "https://schema.org/") || STRSTARTS(STR(?value), "https://w3id.org/weft"))
+      }""" ] .
+
+# 3 classes, never two at once.
+wfos:Disjoint a sh:NodeShape ;
+  sh:targetClass wfo:Outcome , wfo:Contribution , wfo:Confirmation ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "A node is an outcome, a contribution or a confirmation, not two of them." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT DISTINCT $this WHERE {
+        $this a ?a , ?b .
+        FILTER (?a IN (wfo:Outcome, wfo:Contribution, wfo:Confirmation)
+                && ?b IN (wfo:Outcome, wfo:Contribution, wfo:Confirmation) && ?a != ?b)
+      }""" ] .
+
+# --- What each relation is used on (the ontology's domains, so SHACL alone enforces them) ---
+
+wfos:OutcomeDomain a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:measure , wfo:baseline , wfo:publishedIn , wfo:sameResultAs , wfo:fromHighlight ;
+  sh:class wfo:Outcome ;
+  sh:message "Only an outcome has a measure, a baseline, a published source, a same result or a highlight." .
+
+wfos:ContributionDomain a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:towards , wfo:by , wfo:as , wfo:through ;
+  sh:class wfo:Contribution ;
+  sh:message "Only a contribution goes towards an outcome, by a person, as a role, through an item." .
+
+wfos:ConfirmationDomain a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:about , wfo:standing , wfo:stance , wfo:confirmedBy ;
+  sh:class wfo:Confirmation ;
+  sh:message "Only a confirmation is about something, with a standing, a stance and a confirmer." .
+
+wfos:StatedByDomain a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:statedBy ;
+  sh:or ( [ sh:class wfo:Outcome ] [ sh:class wfo:Contribution ] [ sh:class wfo:Confirmation ] ) ;
+  sh:message "Only an outcome, a contribution or a confirmation is stated by someone." .
+
+# --- Outcomes ------------------------------------------------------------------------
+
+wfos:Outcome a sh:NodeShape ;
+  sh:targetClass wfo:Outcome ;
+  sh:property [ sh:path schema:description ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:message "An outcome has exactly one description." ] ;
+  sh:property [ sh:path wfo:statedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:node wfos:PersonOrOrganization ;
+                sh:message "An outcome is stated by exactly one person or organisation." ] ;
+  sh:property [ sh:path wfo:publishedIn ; sh:nodeKind sh:IRI ;
+                sh:message "wfo:publishedIn points to a report, page or article node." ] ;
+  sh:property [ sh:path wfo:sameResultAs ; sh:class wfo:Outcome ;
+                sh:message "wfo:sameResultAs links two outcomes." ] ;
+  sh:property [ sh:path wfo:measure ; sh:maxCount 1 ;
+                sh:message "An outcome has at most one measure." ] ;
+  sh:property [ sh:path wfo:measure ; sh:node wfos:Quantity ;
+                sh:message "The measure isn't a valid quantity; the quantity's own results say why." ] ;
+  sh:property [ sh:path wfo:baseline ; sh:maxCount 1 ;
+                sh:message "An outcome has at most one baseline." ] ;
+  sh:property [ sh:path wfo:baseline ; sh:node wfos:Quantity ;
+                sh:message "The baseline isn't a valid quantity; the quantity's own results say why." ] ;
+  sh:property [ sh:path wfo:fromHighlight ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                sh:message "An outcome comes from at most one highlight, given as a plain string." ] .
+
+wfos:Quantity a sh:NodeShape ;
+  sh:class schema:QuantitativeValue ;
+  sh:property [ sh:path schema:unitCode ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                sh:pattern "^[A-Z0-9]{2,3}$" ;
+                sh:message "A measure or baseline has exactly one unit code in the UN/CEFACT format (two or three capitals or digits), such as \"P1\" for percent. Only the format is checked, not that the code is in the UN/CEFACT list." ] ;
+  sh:property [ sh:path schema:value ; sh:maxCount 1 ;
+                sh:message "A quantity has at most one value." ] ;
+  sh:property [ sh:path schema:minValue ; sh:maxCount 1 ;
+                sh:message "A quantity has at most one minimum." ] ;
+  sh:property [ sh:path schema:maxValue ; sh:maxCount 1 ;
+                sh:message "A quantity has at most one maximum." ] ;
+  sh:or ( [ sh:path schema:value ; sh:minCount 1 ] [ sh:path schema:minValue ; sh:minCount 1 ] [ sh:path schema:maxValue ; sh:minCount 1 ] ) ;
+  sh:message "A measure or baseline is a schema:QuantitativeValue with a value, or a minimum, a maximum or both, and a unit code." ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "A quantity is either a value or a range (minimum, maximum or both), not both at once." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this WHERE {
+        $this schema:value ?v .
+        FILTER EXISTS { { $this schema:minValue ?lo } UNION { $this schema:maxValue ?hi } }
+      }""" ] ,
+    [ a sh:SPARQLConstraint ;
+      sh:message "A quantity's value, minimum and maximum are finite numbers (any XSD number type), not text." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this schema:value|schema:minValue|schema:maxValue ?value .
+        # a number type, and written as a finite number (not "lots", INF or NaN, which some
+        # engines still count as numeric)
+        FILTER (!isNumeric(?value)
+                || !REGEX(STR(?value), "^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$")
+                # the lexical form must also fit its type: whole numbers for the integer types,
+                # no exponent for xsd:decimal
+                || (DATATYPE(?value) IN (xsd:integer, xsd:int, xsd:long, xsd:short, xsd:byte,
+                      xsd:nonNegativeInteger, xsd:positiveInteger, xsd:negativeInteger, xsd:nonPositiveInteger,
+                      xsd:unsignedLong, xsd:unsignedInt, xsd:unsignedShort, xsd:unsignedByte)
+                    && !REGEX(STR(?value), "^[+-]?[0-9]+$"))
+                || (DATATYPE(?value) = xsd:decimal && REGEX(STR(?value), "[eE]")))
+      }""" ] ,
+    [ a sh:SPARQLConstraint ;
+      sh:message "The minimum is greater than the maximum." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this WHERE {
+        $this schema:minValue ?lo ; schema:maxValue ?hi .
+        FILTER (xsd:decimal(?lo) > xsd:decimal(?hi))
+      }""" ] .
+
+# An outcome stated by anyone other than the graph's person (the profile's main entity) or its
+# contributors, such as an organisation, a manager or a colleague, must say where they
+# published it.
+# Otherwise the graph would be putting words in their mouth.
+wfos:PublishedOutcome a sh:NodeShape ;
+  sh:targetClass wfo:Outcome ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "An outcome stated by someone other than the person and its contributors, such as an organisation or a manager, needs wfo:publishedIn: where they published it." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:statedBy ?value .
+        FILTER NOT EXISTS { ?c wfo:towards $this ; wfo:by ?value }
+        FILTER NOT EXISTS { ?page a schema:ProfilePage ; schema:mainEntity ?value }
+        FILTER NOT EXISTS { $this wfo:publishedIn ?where }
+      }""" ] .
+
+# A published source can be found: it has a URL. Optional (some reports exist only on paper),
+# but without one the source is only named, not locatable.
+wfos:SourceUrl a sh:NodeShape ;
+  sh:targetObjectsOf wfo:publishedIn ;
+  sh:property [ sh:path schema:name ; sh:minCount 1 ;
+                sh:message "The source an outcome was published in needs a schema:name, so a reader knows what it is." ] ;
+  sh:property [ sh:path schema:url ; sh:minCount 1 ; sh:severity sh:Warning ;
+                sh:message "The source an outcome was published in has no schema:url, so no one can look it up." ] .
+
+# Two statements of the same result cover overlapping periods, when both give one.
+wfos:SameResult a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:sameResultAs ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "wfo:sameResultAs links outcomes whose periods don't overlap." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this WHERE {
+        $this wfo:sameResultAs ?other .
+        $this schema:startDate ?s1 . ?other schema:startDate ?s2 .
+        OPTIONAL { $this schema:endDate ?e1 } OPTIONAL { ?other schema:endDate ?e2 }
+        FILTER ((BOUND(?e1) && STR(?e1) < SUBSTR(STR(?s2), 1, STRLEN(STR(?e1))))
+             || (BOUND(?e2) && STR(?e2) < SUBSTR(STR(?s1), 1, STRLEN(STR(?e2)))))
+      }""" ] .
+
+# The highlight an outcome was taken from is a highlight of the item the work was done in.
+wfos:Highlight a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:fromHighlight ;
+  sh:severity sh:Warning ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "wfo:fromHighlight doesn't match any weft:highlight of the role or project the contribution went through." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:fromHighlight ?value .
+        FILTER NOT EXISTS {
+          ?c wfo:towards $this ; wfo:through ?item .
+          ?item weft:highlight ?h .
+          FILTER (STR(?h) = STR(?value))
+        }
+      }""" ] .
+
+# --- Contributions -------------------------------------------------------------------
+
+wfos:Contribution a sh:NodeShape ;
+  sh:targetClass wfo:Contribution ;
+  sh:property [ sh:path wfo:towards ; sh:minCount 1 ; sh:maxCount 1 ; sh:class wfo:Outcome ;
+                sh:message "A contribution goes towards exactly one outcome." ] ;
+  sh:property [ sh:path wfo:by ; sh:minCount 1 ; sh:maxCount 1 ; sh:class schema:Person ;
+                sh:message "A contribution is by exactly one person." ] ;
+  sh:property [ sh:path wfo:as ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:in ( wfo:role-led wfo:role-contributed wfo:role-supported ) ;
+                sh:message "A contribution has exactly one role from wfo:roles: led, contributed or supported." ] ;
+  sh:property [ sh:path wfo:through ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                sh:message "A contribution goes through exactly one Weft role, project, credential, career break or award." ] ;
+  sh:property [ sh:path wfo:statedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:node wfos:PersonOrOrganization ;
+                sh:message "A contribution is stated by exactly one person or organisation." ] .
+
+# The item a contribution goes through belongs to the contribution's person: reached through
+# one of the person's Weft relations, then through anything that item includes or contains.
+wfos:Ownership a sh:NodeShape ;
+  sh:targetClass wfo:Contribution ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "wfo:through points at a role, project, credential, break or award that isn't the person's own." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:by ?p ; wfo:through ?value .
+        FILTER NOT EXISTS {
+          ?p (weft:heldRole|weft:workedAs|weft:worksAs|weft:studied|weft:holds|weft:built|weft:wrote|weft:took|weft:received)/(weft:included|^weft:partOf)* ?value
+        }
+      }""" ] .
+
+# --- Confirmations -------------------------------------------------------------------
+
+wfos:Confirmation a sh:NodeShape ;
+  sh:targetClass wfo:Confirmation ;
+  sh:property [ sh:path wfo:about ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                sh:or ( [ sh:class wfo:Contribution ] [ sh:class wfo:Outcome ] ) ;
+                sh:message "A confirmation is about exactly one contribution or outcome." ] ;
+  sh:property [ sh:path wfo:standing ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:in ( wfo:standing-manager wfo:standing-client wfo:standing-assessor wfo:standing-organisation wfo:standing-colleague ) ;
+                sh:message "A confirmation has exactly one standing from wfo:standings." ] ;
+  sh:property [ sh:path wfo:stance ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:in ( wfo:stance-confirms wfo:stance-disputes ) ;
+                sh:message "A confirmation has exactly one stance: wfo:stance-confirms or wfo:stance-disputes." ] ;
+  sh:property [ sh:path wfo:statedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:node wfos:PersonOrOrganization ;
+                sh:message "A confirmation is stated by exactly one person or organisation: whoever vouches for it in this graph." ] ;
+  sh:property [ sh:path wfo:confirmedBy ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:node wfos:PersonOrOrganization ;
+                sh:message "A confirmation names at most one confirmer, a person or an organisation." ] ;
+  sh:property [ sh:path prov:generatedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                sh:message "A confirmation has exactly one prov:generatedAtTime: when the confirmer gave it, as reported." ] .
+
+# In version 0.1 the person vouches for their own claims: a contribution is stated by its
+# person, and a confirmation by the person whose work it is about. A statement attributed to
+# anyone else needs their signature, which comes in 0.2.
+wfos:ContributionStatedByPerson a sh:NodeShape ;
+  sh:targetClass wfo:Contribution ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "A contribution is stated by its own person (wfo:by): the part is the person's claim." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:statedBy ?value .
+        FILTER NOT EXISTS { $this wfo:by ?value }
+      }""" ] .
+
+wfos:ConfirmationStatedByPerson a sh:NodeShape ;
+  sh:targetClass wfo:Confirmation ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "In version 0.1 a confirmation is stated by the person whose work it is about (the contribution's person, someone who contributed to the outcome, or the graph's person for an outcome they state): they report it. A confirmation stated by the confirmer needs a signature, which comes in 0.2." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:statedBy ?value ; wfo:about ?x .
+        FILTER NOT EXISTS { ?x wfo:by ?value }
+        FILTER NOT EXISTS { ?c wfo:towards ?x ; wfo:by ?value }
+        FILTER NOT EXISTS { ?x a wfo:Outcome ; wfo:statedBy ?value .
+                            ?page a schema:ProfilePage ; schema:mainEntity ?value }
+      }""" ] .
+
+# No one confirms themselves: not their own contribution, nor an outcome they stated or
+# contributed to.
+wfos:NoSelfConfirmation a sh:NodeShape ;
+  sh:targetClass wfo:Confirmation ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "The confirmer is the person the confirmation is about; a confirmation of one's own work never counts." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:confirmedBy ?value ; wfo:about ?x .
+        { ?x wfo:by ?value } UNION { ?x a wfo:Outcome ; wfo:statedBy ?value }
+        UNION { ?c wfo:towards ?x ; wfo:by ?value }
+      }""" ] .

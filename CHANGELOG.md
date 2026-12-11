@@ -4,6 +4,41 @@ Weft follows [semantic versioning](https://semver.org/) for its terms: a minor v
 terms or loosens constraints; a major version removes or changes the meaning of a term.
 Every version stays available at `https://w3id.org/weft/<version>`.
 
+## Weft Outcomes 0.2 (draft module) — 2026-12-11
+
+From using 0.1 on a real career graph (Graph Resume's eleven outcomes). Published at
+`https://w3id.org/weft/outcomes/0.2`; 0.1 stays at `https://w3id.org/weft/outcomes/0.1`, kept
+whole in `releases/outcomes/0.1/`. Now imports Weft 1.1.
+
+- **Level or change.** New `wfo:change`, narrower than `wfo:measure`: how much something moved,
+  signed, so a fall is negative. `wfo:measure` written on its own is now read as the level
+  reached, with `wfo:baseline` the level before. In 0.1 a measure could be either: data that
+  used `wfo:measure` for a change ("fell 18%") should move the figure to `wfo:change` and make
+  it negative for a fall.
+- **Weft's own units**, extending UN/CEFACT Recommendation 20 where it has no code:
+  `wfo:unit-basis-point`, `wfo:unit-percentage-point` and `wfo:unit-times`, written as
+  `schema:unitCode` with the IRI. Each records the UN/CEFACT code it converts to and the factor
+  (`wfo:convertsTo`, `wfo:factor`). UN/CEFACT codes are still used wherever one fits.
+- **How exact a figure is:** `wfo:qualifier` with about, at least, at most and exactly
+  (`wfo:qualifiers`), each with the words that mean it in English and German (over, more than,
+  up to, roughly, ~, mindestens, etwa…). At least and at most are about size, away from zero.
+- **Who may see an outcome:** `wfo:visibility` with public, internal (published without its
+  figures) and confidential (private copy only) (`wfo:visibilities`).
+- **Several authors:** an outcome can be stated by more than one party. Anyone other than the
+  person and its contributors still needs a published source.
+- **Shapes:** a unit is a UN/CEFACT-format code or one of Weft's units; at least, at most and
+  exactly qualify a single value; a change in times is above zero; percentage points on a level
+  or baseline are warned about. New `shapes/outcomes-public.shacl.ttl` for the copy that gets
+  published: no confirmer named, no confidential outcome, no figures on an internal one, and a
+  warning for figures published without a visibility decision.
+- **Competency questions:** question 4 compares like with like (change with change, level with
+  level), shows qualifiers, respects their bounds, and finds a figure anyone else published,
+  not only an organisation. Question 5 lists only outcomes without a visibility decision, and a
+  baseline only when it is in an absolute unit (a rate as baseline reveals nothing).
+- **Tests:** 55 cases (14 new, including 4 for the published copy).
+- **Not in 0.2:** referees ("could vouch") aren't confirmations and stay out of the graph;
+  signed confirmations, withdrawals and corrections are planned for a later version.
+
 ## 1.1 — 2026-12-11
 
 Compatible with 1.0: no term is removed or changes meaning, and data that was correct stays

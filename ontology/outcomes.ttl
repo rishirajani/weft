@@ -13,10 +13,13 @@
 # Weft Outcomes: what came of someone's work, who says the person contributed, and who
 # else says so. A module next to Weft core; core is unchanged and doesn't need it.
 #
-# Version 0.1 is deliberately small. In a graph the person holds, anything said to come
-# from someone else is typed in by the person, so none of it can be checked. Every
-# confirmation is therefore attributed to whoever entered it and counts as claimed.
-# Withdrawals, corrections and recorded state changes wait for signed confirmations (0.2).
+# Version 0.2 comes from using 0.1 on a real career graph. A figure now says whether it is a
+# level or a change, how exact it is, and who may see it; units cover basis points,
+# percentage points and multipliers; an outcome can be stated by more than one party.
+# In a graph the person holds, anything said to come from someone else is still typed in by
+# the person, so every confirmation is attributed to whoever entered it and counts as
+# claimed. Withdrawals, corrections and recorded state changes wait for signed confirmations
+# (a later version).
 
 # ---------------------------------------------------------------------------
 # The ontology
@@ -27,29 +30,36 @@
   dcterms:title "Weft Outcomes"@en ;
   dcterms:alternative "Weft Outcomes: results of work, people's parts in them, and who says so"@en ;
   dcterms:description """Weft Outcomes adds results to a Weft career graph. An outcome is a result of work as
-someone states it, with a measure and a period. A contribution is one person's part in an
+someone states it, with its figures and a period. A contribution is one person's part in an
 outcome, with the role they played (led, contributed, supported) and the Weft role, project,
 credential, career break or award the work was done in. A confirmation says that someone else
 confirms or disputes a contribution or an outcome, with their standing (manager, client,
 assessor, organisation or colleague).
 
-Every statement records who makes it. In a graph the person holds, that includes "my manager
-confirmed this", so in version 0.1 every confirmation is claimed: it is attributed to the
-person, and the confirmer's name stays in the private copy. Status is worked out from the
-statements by query, never stored: a dispute outweighs any number of confirmations, and a
-colleague's word corroborates but doesn't confirm. Because every confirmation is the person's
-own report, a status other than stated is shown with "(claimed)" in version 0.1, for example
-"confirmed (claimed)".
+A figure is either a level (measure, with a baseline for the level before) or a change (how
+much something moved, signed, so a fall is negative). Its unit is a UN/CEFACT code, or one of
+Weft's own units where UN/CEFACT has none (basis point, percentage point, times), and it can
+say how exact it is (about, at least, at most, exactly). An outcome can say who may see it:
+public, internal (published without its figures) or confidential (kept in the private copy).
 
-Where a term means exactly what a term of the Open Professional Data Model (OPDM) means, it
-takes OPDM's name (measure, baseline) and points to it with rdfs:seeAlso."""@en ;
+Every statement records who makes it. In a graph the person holds, that includes "my manager
+confirmed this", so every confirmation is claimed: it is attributed to the person, and the
+confirmer's name stays in the private copy. Status is worked out from the statements by query,
+never stored: a dispute outweighs any number of confirmations, and a colleague's word
+corroborates but doesn't confirm. Because every confirmation is the person's own report, a
+status other than stated is shown with "(claimed)", for example "confirmed (claimed)".
+
+Where a term corresponds to one of the Open Professional Data Model (OPDM), it takes OPDM's
+name (measure, baseline) and points to it with rdfs:seeAlso."""@en ;
   dcterms:creator "Rishi Rajani" ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   dcterms:rights "© 2026 Rishi Rajani. Weft Outcomes and its documentation are licensed under CC BY 4.0. Data described with it belongs to whoever publishes it."@en ;
   dcterms:created "2026-12"^^xsd:gYearMonth ;
-  owl:versionInfo "0.1" ;
-  owl:versionIRI <https://w3id.org/weft/outcomes/0.1> ;
-  owl:imports <https://w3id.org/weft/1.0> ;
+  dcterms:modified "2026-12-11"^^xsd:date ;
+  owl:versionInfo "0.2" ;
+  owl:versionIRI <https://w3id.org/weft/outcomes/0.2> ;
+  owl:priorVersion <https://w3id.org/weft/outcomes/0.1> ;
+  owl:imports <https://w3id.org/weft/1.1> ;
   vann:preferredNamespacePrefix "wfo" ;
   vann:preferredNamespaceUri "https://w3id.org/weft/outcomes#" ;
   dcterms:source <https://github.com/rishirajani/weft> ;
@@ -64,14 +74,14 @@ takes OPDM's name (measure, baseline) and points to it with rdfs:seeAlso."""@en 
 wfo:Outcome a owl:Class ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "Outcome"@en ;
-  rdfs:comment "An attributed statement of a result of work: a description, and where there is one, a measure, a baseline and a period (schema:startDate, schema:endDate). It is a statement about the result, not the result itself, so the same result stated by two parties is two outcomes, linked with same result as."@en ;
+  rdfs:comment "An attributed statement of a result of work: a description, and where there are any, its figures (a level or a change, and a baseline) and a period (schema:startDate, schema:endDate). It is a statement about the result, not the result itself, so the same result stated separately by two parties is two outcomes, linked with same result as. Parties who state the very same thing, figure included, can instead all be its authors."@en ;
   rdfs:subClassOf prov:Entity ;
   rdfs:seeAlso <https://w3id.org/opdm/Outcome> .
 
 wfo:Contribution a owl:Class ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "Contribution"@en ;
-  rdfs:comment "One person's part in one outcome: the role they played and the Weft item the work was done in. It is the person's claim, stated by them. Several people can each have a part in the same outcome; the outcome itself stays as its author stated it."@en ;
+  rdfs:comment "One person's part in one outcome: the role they played and the Weft item the work was done in. It is the person's claim, stated by them. Several people can each have a part in the same outcome; the outcome itself stays as its authors stated it."@en ;
   rdfs:subClassOf prov:Entity ;
   rdfs:seeAlso schema:Role .
 
@@ -81,7 +91,7 @@ wfo:Contribution a owl:Class ;
 wfo:Confirmation a owl:Class ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "Confirmation"@en ;
-  rdfs:comment "A statement that someone else confirms or disputes a contribution or an outcome, with their standing and when they gave it (as the person reports it; when it was recorded isn't modelled in version 0.1). It is stated by (attributed to) whoever vouches for it in this graph; in a graph the person holds, that is the person, even when they copy in a real letter, so in version 0.1 every confirmation is claimed. A dispute is a confirmation with the stance disputes."@en ;
+  rdfs:comment "A statement that someone else confirms or disputes a contribution or an outcome, with their standing and when they gave it (as the person reports it; when it was recorded isn't modelled). It is stated by (attributed to) whoever vouches for it in this graph; in a graph the person holds, that is the person, even when they copy in a real letter, so every confirmation is claimed. A dispute is a confirmation with the stance disputes. Someone who could vouch but hasn't (a referee) isn't a confirmation: referees belong in an application, not in the graph."@en ;
   rdfs:subClassOf prov:Entity ;
   rdfs:seeAlso schema:Review .
 
@@ -92,7 +102,7 @@ wfo:Confirmation a owl:Class ;
 wfo:statedBy a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "stated by"@en ;
-  rdfs:comment "Who the statement is attributable to: who vouches for it, not who typed it in. For an outcome, who says the result happened; for a contribution, the person claiming the part; for a confirmation in a graph the person holds, the person reporting it, which is what makes it claimed."@en ;
+  rdfs:comment "Who the statement is attributable to: who vouches for it, not who typed it in. For an outcome, who says the result happened: one or more parties, each vouching for the outcome as written, figures included (anyone but the person and the outcome's contributors needs a published source). For a contribution, the person claiming the part; for a confirmation in a graph the person holds, the person reporting it, which is what makes it claimed. Contributions and confirmations have exactly one."@en ;
   rdfs:domain [ a owl:Class ; owl:unionOf ( wfo:Outcome wfo:Contribution wfo:Confirmation ) ] ;
   rdfs:range [ a owl:Class ; owl:unionOf ( schema:Person schema:Organization ) ] ;
   rdfs:subPropertyOf prov:wasAttributedTo .
@@ -100,23 +110,45 @@ wfo:statedBy a owl:ObjectProperty ;
 wfo:measure a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "measure"@en ;
-  rdfs:comment "The result as a quantity: a number, or a minimum, a maximum or both, with a UN/CEFACT unit code (P1 is percent; the shapes check the code's format, not that it is in the list). What was measured, and in which direction, is said in the outcome's description. Percentages are kept as stated, never recalculated. Same meaning as OPDM's measure."@en ;
+  rdfs:comment "The result as a quantity. Written as wfo:measure itself, it is the level reached, such as a reject rate of 5% (with wfo:baseline for the level before: 20%); a change, such as a fall of 40%, is written with wfo:change instead. A number, or a minimum, a maximum or both, with a unit (schema:unitCode): a UN/CEFACT code (P1 is percent) or one of Weft's own units. What was measured is said in the outcome's description. Figures are kept as stated, never recalculated. Corresponds to OPDM's measure."@en ;
   rdfs:domain wfo:Outcome ;
   rdfs:range schema:QuantitativeValue ;
   rdfs:seeAlso <https://w3id.org/opdm/measure> .
 
+wfo:change a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "change"@en ;
+  rdfs:comment "How much something moved: signed, so a rise is positive and a fall negative (\"fell 40%\" is -40 percent). In percent (P1) it is a relative change; in percentage points or basis points, the difference between two rates; in times (\"grew 2.5x\"), the level after divided by the level before, always above zero. A baseline, when given, is the level before. A kind of measure, so an application that knows only wfo:measure still finds the figure."@en ;
+  rdfs:subPropertyOf wfo:measure ;
+  rdfs:domain wfo:Outcome ;
+  rdfs:range schema:QuantitativeValue .
+
 wfo:baseline a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "baseline"@en ;
-  rdfs:comment "The quantity the outcome is compared with, when known. A baseline together with a percentage reveals an absolute figure, which may be confidential. Same meaning as OPDM's baseline."@en ;
+  rdfs:comment "The level before, when known: what the measure or change is compared with. A baseline in an absolute unit (kilograms, a count, money) together with a percentage change reveals an absolute figure, which may be confidential; a baseline that is itself a rate doesn't. Same meaning as OPDM's baseline."@en ;
   rdfs:domain wfo:Outcome ;
   rdfs:range schema:QuantitativeValue ;
   rdfs:seeAlso <https://w3id.org/opdm/baseline> .
 
+wfo:qualifier a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "qualifier"@en ;
+  rdfs:comment "How exact a figure is, from the qualifiers list: about, at least, at most or exactly. Given on the quantity (the measure, change or baseline). At least, at most and exactly qualify a single value; about can also qualify a range (\"about 14-16%\"). At least and at most are about size, away from zero, so they read as the text does: \"fell by at least 10%\" is a change of -10 with at least, meaning -10 or lower. A figure without a qualifier is taken as stated. Each qualifier lists the words that mean it (over, more than, up to, roughly, ~ and so on, in English and German), so an application can map the text to it."@en ;
+  rdfs:domain schema:QuantitativeValue ;
+  rdfs:range skos:Concept .
+
+wfo:visibility a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "visibility"@en ;
+  rdfs:comment "Who may see the outcome, from the visibility list: public, internal or confidential. The person's decision, recorded so it is made once: an internal outcome is published without its figures, and a confidential one stays in the private copy. An outcome without it hasn't been decided yet; the confidentiality question lists its figures. It records a decision, not a permission: whether a figure may be published is set by the person's contracts, not by this graph."@en ;
+  rdfs:domain wfo:Outcome ;
+  rdfs:range skos:Concept .
+
 wfo:publishedIn a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "published in"@en ;
-  rdfs:comment "The report, page or article in which an organisation published the outcome. Required when an organisation states an outcome, so a published figure can be told apart from one the person attributes to the organisation. Give the source a schema:url where there is one. This names the claimed origin of the outcome; it doesn't establish that every field (the measure, the baseline, the period) was checked against the source."@en ;
+  rdfs:comment "The report, page or article in which the outcome was published. Required when someone other than the person and the outcome's contributors states it, so a published figure can be told apart from one the person attributes to someone else. Give the source a schema:url where there is one. This names the claimed origin of the outcome; it doesn't establish that every field (the figures, the period) was checked against the source."@en ;
   rdfs:domain wfo:Outcome ;
   rdfs:range schema:CreativeWork ;
   rdfs:subPropertyOf prov:hadPrimarySource ;
@@ -125,7 +157,7 @@ wfo:publishedIn a owl:ObjectProperty ;
 wfo:sameResultAs a owl:ObjectProperty , owl:SymmetricProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "same result as"@en ;
-  rdfs:comment "Two statements of the same result, for example the person's figure and the organisation's published one. Both are kept side by side, each with its own author; neither replaces the other. The link is asserted by whoever's graph it is in, not established independently: it isn't transitive, and confirmations of one outcome don't carry over to the other."@en ;
+  rdfs:comment "Two statements of the same result, for example the person's figure and the one a company or a colleague published. Both are kept side by side, each with its own authors; neither replaces the other. The link is asserted by whoever's graph it is in, not established independently: it isn't transitive, and confirmations of one outcome don't carry over to the other."@en ;
   rdfs:domain wfo:Outcome ;
   rdfs:range wfo:Outcome ;
   rdfs:subPropertyOf prov:alternateOf .
@@ -147,7 +179,7 @@ wfo:by a owl:ObjectProperty ;
 wfo:as a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "as"@en ;
-  rdfs:comment "How much of the work the person carried: led, contributed or supported, from the roles list. Credit is shared by role, never split into percentages. This is the degree of involvement, like CRediT's lead, equal and supporting; what kind of work it was (CRediT's roles such as software or data curation) isn't modelled in version 0.1."@en ;
+  rdfs:comment "How much of the work the person carried: led, contributed or supported, from the roles list. Credit is shared by role, never split into percentages. This is the degree of involvement, like CRediT's lead, equal and supporting; what kind of work it was (CRediT's roles such as software or data curation) isn't modelled."@en ;
   rdfs:domain wfo:Contribution ;
   rdfs:range skos:Concept .
 
@@ -182,7 +214,7 @@ wfo:stance a owl:ObjectProperty ;
 wfo:confirmedBy a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "confirmed by"@en ;
-  rdfs:comment "Who the confirmer is: a person, or an organisation confirming as itself. Required in the private copy of the graph (the private shapes check it), because a confirmation by the contribution's own person never counts. Personal data about someone else: leave it out of anything published. That is data minimisation, not anonymity: a standing, an employer and a date can still point to one person."@en ;
+  rdfs:comment "Who the confirmer is: a person, or an organisation confirming as itself. Required in the private copy of the graph (the private shapes check it), because a confirmation by the contribution's own person never counts. Personal data about someone else: never in anything published (the public shapes check that). That is data minimisation, not anonymity: a standing, an employer and a date can still point to one person."@en ;
   rdfs:domain wfo:Confirmation ;
   rdfs:range [ a owl:Class ; owl:unionOf ( schema:Person schema:Organization ) ] .
 
@@ -198,6 +230,19 @@ wfo:fromHighlight a owl:DatatypeProperty ;
   rdfs:range xsd:string ;
   rdfs:seeAlso weft:highlight .
 
+# Describing Weft's own units: how each converts to a UN/CEFACT code.
+wfo:convertsTo a owl:AnnotationProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "converts to"@en ;
+  rdfs:comment "The UN/CEFACT Recommendation 20 code nearest to one of Weft's own units: a value in the Weft unit, multiplied by wfo:factor, is the value in that code. Used in this vocabulary to describe its units, not in data."@en ;
+  rdfs:range xsd:string .
+
+wfo:factor a owl:AnnotationProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "factor"@en ;
+  rdfs:comment "What a value in one of Weft's own units is multiplied by to give the value in its wfo:convertsTo code."@en ;
+  rdfs:range xsd:decimal .
+
 # ---------------------------------------------------------------------------
 # Concept schemes. Concepts are named like OPDM's (wfo:role-led, wfo:stance-disputes).
 # ---------------------------------------------------------------------------
@@ -205,7 +250,7 @@ wfo:fromHighlight a owl:DatatypeProperty ;
 wfo:roles a skos:ConceptScheme ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "Roles"@en ;
-  rdfs:comment "How much of the work a person carried: led, contributed or supported. In version 0.1 a contribution takes one of these three; another list's roles can't stand in for them. CRediT's roles say what kind of work it was, a different and complementary question, left for a later version."@en ;
+  rdfs:comment "How much of the work a person carried: led, contributed or supported. A contribution takes one of these three; another list's roles can't stand in for them. CRediT's roles say what kind of work it was, a different and complementary question, left for a later version."@en ;
   skos:hasTopConcept wfo:role-led , wfo:role-contributed , wfo:role-supported .
 
 wfo:role-led a skos:Concept ;
@@ -290,3 +335,104 @@ wfo:stance-disputes a skos:Concept ;
   rdfs:comment "The confirmer disagrees: with the role, the part, or the figure. Disputed means an unresolved disagreement exists, not that the claim is false. One dispute outweighs any number of confirmations."@en ;
   skos:definition "The confirmer disagrees with the contribution or outcome as stated."@en ;
   skos:inScheme wfo:stances ; skos:topConceptOf wfo:stances .
+
+wfo:qualifiers a skos:ConceptScheme ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "Qualifiers"@en ;
+  rdfs:comment "How exact a figure is. The data stores the concept; the alternative labels are the words people use for it, in English and German, so \"over 100\" and \"more than 100\" are stored alike and compare alike. Over and more than are read as at least, under and less than as at most: the stated figure is the bound."@en ;
+  skos:hasTopConcept wfo:qualifier-about , wfo:qualifier-at-least , wfo:qualifier-at-most , wfo:qualifier-exactly .
+
+wfo:qualifier-about a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "about"@en ; skos:prefLabel "about"@en , "etwa"@de ;
+  skos:altLabel "approximately"@en , "around"@en , "roughly"@en , "circa"@en , "ca."@en , "some"@en , "approx."@en ,
+                "ungefähr"@de , "rund"@de , "circa"@de , "ca."@de , "zirka"@de , "~" ;
+  rdfs:comment "The figure is approximate. Applications compare it as stated, and should show the word with it."@en ;
+  skos:definition "The figure is approximate."@en ;
+  skos:inScheme wfo:qualifiers ; skos:topConceptOf wfo:qualifiers .
+
+wfo:qualifier-at-least a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "at least"@en ; skos:prefLabel "at least"@en , "mindestens"@de ;
+  skos:altLabel "over"@en , "more than"@en , "above"@en , "upwards of"@en , "in excess of"@en , "no less than"@en , "at minimum"@en ,
+                "über"@de , "mehr als"@de , "wenigstens"@de , "ab"@de , ">" , "≥" , "+" ;
+  rdfs:comment "The true figure is at least as large as the stated value, in the same direction: for a positive figure, the value or more (the same as a range with only a minimum); for a negative change, the value or lower (\"fell by at least 10%\" is -10 or lower)."@en ;
+  skos:definition "The true figure is at least as large as the stated value, in the same direction."@en ;
+  skos:inScheme wfo:qualifiers ; skos:topConceptOf wfo:qualifiers .
+
+wfo:qualifier-at-most a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "at most"@en ; skos:prefLabel "at most"@en , "höchstens"@de ;
+  skos:altLabel "up to"@en , "under"@en , "less than"@en , "below"@en , "no more than"@en , "not more than"@en ,
+                "bis zu"@de , "unter"@de , "weniger als"@de , "maximal"@de , "<" , "≤" ;
+  rdfs:comment "The true figure is at most as large as the stated value, in the same direction: for a positive figure, the value or less; for a negative change, the value or higher (\"fell by up to 5%\" is -5 or higher)."@en ;
+  skos:definition "The true figure is at most as large as the stated value, in the same direction."@en ;
+  skos:inScheme wfo:qualifiers ; skos:topConceptOf wfo:qualifiers .
+
+wfo:qualifier-exactly a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "exactly"@en ; skos:prefLabel "exactly"@en , "genau"@de ;
+  skos:altLabel "precisely"@en , "exact"@en , "exakt"@de , "präzise"@de , "=" ;
+  rdfs:comment "The figure is exact, not rounded."@en ;
+  skos:definition "The figure is exact, not rounded."@en ;
+  skos:inScheme wfo:qualifiers ; skos:topConceptOf wfo:qualifiers .
+
+wfo:visibilities a skos:ConceptScheme ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "Visibility"@en ;
+  rdfs:comment "Who may see an outcome. The person's own decision, made once and recorded; the public shapes check that a published graph follows it."@en ;
+  skos:hasTopConcept wfo:visibility-public , wfo:visibility-internal , wfo:visibility-confidential .
+
+wfo:visibility-public a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "public"@en ; skos:prefLabel "public"@en , "öffentlich"@de ;
+  rdfs:comment "The outcome may be published with its figures."@en ;
+  skos:definition "The outcome may be published with its figures."@en ;
+  skos:inScheme wfo:visibilities ; skos:topConceptOf wfo:visibilities .
+
+wfo:visibility-internal a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "internal"@en ; skos:prefLabel "internal"@en , "intern"@de ;
+  rdfs:comment "The outcome may be published, but not its figures (measure, change or baseline). Its description should then not give the figure either."@en ;
+  skos:definition "The outcome may be published without its figures."@en ;
+  skos:inScheme wfo:visibilities ; skos:topConceptOf wfo:visibilities .
+
+wfo:visibility-confidential a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "confidential"@en ; skos:prefLabel "confidential"@en , "vertraulich"@de ;
+  rdfs:comment "The outcome stays in the private copy and isn't published at all; the person may still use it, for example in an interview."@en ;
+  skos:definition "The outcome stays in the private copy."@en ;
+  skos:inScheme wfo:visibilities ; skos:topConceptOf wfo:visibilities .
+
+wfo:units a skos:ConceptScheme ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "Units"@en ;
+  rdfs:comment "Weft's own units, for figures that UN/CEFACT Recommendation 20 has no code for. They extend that list rather than compete with it: use a UN/CEFACT code wherever one fits (P1 percent, C62 one, KGM kilogram, currency codes for money), and one of these otherwise. Each is an IRI, so it can't clash with a code UN/CEFACT adds later, and each says which code it converts to. Written as schema:unitCode with the IRI."@en ;
+  skos:hasTopConcept wfo:unit-basis-point , wfo:unit-percentage-point , wfo:unit-times .
+
+wfo:unit-basis-point a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "basis point"@en ; skos:prefLabel "basis point"@en , "Basispunkt"@de ;
+  skos:altLabel "bp"@en , "bps"@en , "basis points"@en , "Basispunkte"@de , "‱" ;
+  rdfs:comment "One hundredth of a percentage point: as a level, 0.01%; as a change, the difference between two rates in hundredths of a point (\"rose 100-150 basis points\")."@en ;
+  skos:definition "One hundredth of a percentage point."@en ;
+  wfo:convertsTo "P1" ; wfo:factor 0.01 ;
+  skos:inScheme wfo:units ; skos:topConceptOf wfo:units .
+
+wfo:unit-percentage-point a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "percentage point"@en ; skos:prefLabel "percentage point"@en , "Prozentpunkt"@de ;
+  skos:altLabel "pp"@en , "pts"@en , "percentage points"@en , "points"@en , "Prozentpunkte"@de , "Pp."@de ;
+  rdfs:comment "The difference between two percentages, for changes only: a rate going from 20% to 5% fell 15 percentage points (and 75 percent). Converts to percent as a difference, not as a level."@en ;
+  skos:definition "The difference between two percentages."@en ;
+  wfo:convertsTo "P1" ; wfo:factor 1 ;
+  skos:inScheme wfo:units ; skos:topConceptOf wfo:units .
+
+wfo:unit-times a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "times"@en ; skos:prefLabel "times"@en , "-fach"@de ;
+  skos:altLabel "x"@en , "×" , "fold"@en , "-fold"@en , "multiple"@en , "mal"@de , "fach"@de ;
+  rdfs:comment "A multiplier, for changes: the level after divided by the level before (\"grew 2.5x\" is 2.5 times; halved is 0.5 times). Numerically a pure number (UN/CEFACT C62, one), kept apart because a multiplier isn't a count."@en ;
+  skos:definition "A multiplier: the level after divided by the level before."@en ;
+  wfo:convertsTo "C62" ; wfo:factor 1 ;
+  skos:inScheme wfo:units ; skos:topConceptOf wfo:units .

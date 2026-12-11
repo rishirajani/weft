@@ -15,7 +15,7 @@ w3id.org repository. They send:
 | `https://w3id.org/weft/context.jsonld` | the JSON-LD context |
 | `https://w3id.org/weft/shapes` | the SHACL shapes |
 | `https://w3id.org/weft/outcomes` (and `/outcomes/0.1`) | the Weft Outcomes module, the same way: its page, or `outcomes.ttl`, `.jsonld`, `.rdf`, `.nt` |
-| `https://w3id.org/weft/outcomes/shapes`, `/outcomes/shapes-private` | the Weft Outcomes SHACL shapes, and the extra shapes for a graph's private copy (also per version, e.g. `/outcomes/0.1/shapes`) |
+| `https://w3id.org/weft/outcomes/shapes`, `/outcomes/shapes-private`, `/outcomes/shapes-public` | the Weft Outcomes SHACL shapes, and the extra shapes for a graph's private copy and for the copy that gets published (also per version, e.g. `/outcomes/0.2/shapes`) |
 
 Term IRIs such as `https://w3id.org/weft#used` work through the first rule: the browser
 requests `https://w3id.org/weft` and keeps `#used`, so it opens that term's section.

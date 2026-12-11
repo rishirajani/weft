@@ -1,0 +1,292 @@
+@prefix wfo:     <https://w3id.org/weft/outcomes#> .
+@prefix weft:    <https://w3id.org/weft#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix schema:  <https://schema.org/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+
+# Weft Outcomes: what came of someone's work, who says the person contributed, and who
+# else says so. A module next to Weft core; core is unchanged and doesn't need it.
+#
+# Version 0.1 is deliberately small. In a graph the person holds, anything said to come
+# from someone else is typed in by the person, so none of it can be checked. Every
+# confirmation is therefore attributed to whoever entered it and counts as claimed.
+# Withdrawals, corrections and recorded state changes wait for signed confirmations (0.2).
+
+# ---------------------------------------------------------------------------
+# The ontology
+# ---------------------------------------------------------------------------
+
+<https://w3id.org/weft/outcomes>
+  a owl:Ontology ;
+  dcterms:title "Weft Outcomes"@en ;
+  dcterms:alternative "Weft Outcomes: results of work, people's parts in them, and who says so"@en ;
+  dcterms:description """Weft Outcomes adds results to a Weft career graph. An outcome is a result of work as
+someone states it, with a measure and a period. A contribution is one person's part in an
+outcome, with the role they played (led, contributed, supported) and the Weft role, project,
+credential, career break or award the work was done in. A confirmation says that someone else
+confirms or disputes a contribution or an outcome, with their standing (manager, client,
+assessor, organisation or colleague).
+
+Every statement records who makes it. In a graph the person holds, that includes "my manager
+confirmed this", so in version 0.1 every confirmation is claimed: it is attributed to the
+person, and the confirmer's name stays in the private copy. Status is worked out from the
+statements by query, never stored: a dispute outweighs any number of confirmations, and a
+colleague's word corroborates but doesn't confirm. Because every confirmation is the person's
+own report, a status other than stated is shown with "(claimed)" in version 0.1, for example
+"confirmed (claimed)".
+
+Where a term means exactly what a term of the Open Professional Data Model (OPDM) means, it
+takes OPDM's name (measure, baseline) and points to it with rdfs:seeAlso."""@en ;
+  dcterms:creator "Rishi Rajani" ;
+  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+  dcterms:rights "© 2026 Rishi Rajani. Weft Outcomes and its documentation are licensed under CC BY 4.0. Data described with it belongs to whoever publishes it."@en ;
+  dcterms:created "2026-12"^^xsd:gYearMonth ;
+  owl:versionInfo "0.1" ;
+  owl:versionIRI <https://w3id.org/weft/outcomes/0.1> ;
+  owl:imports <https://w3id.org/weft/1.0> ;
+  vann:preferredNamespacePrefix "wfo" ;
+  vann:preferredNamespaceUri "https://w3id.org/weft/outcomes#" ;
+  dcterms:source <https://github.com/rishirajani/weft> ;
+  rdfs:seeAlso <https://w3id.org/weft> , <http://www.w3.org/ns/prov#> , <https://docs.opdm.org/model/> ,
+               <https://credit.niso.org/> .
+
+# ---------------------------------------------------------------------------
+# Classes: three kinds of statement. All are PROV-O entities; nothing here is an
+# activity, so nothing is ever both (PROV-O keeps the two disjoint).
+# ---------------------------------------------------------------------------
+
+wfo:Outcome a owl:Class ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "Outcome"@en ;
+  rdfs:comment "An attributed statement of a result of work: a description, and where there is one, a measure, a baseline and a period (schema:startDate, schema:endDate). It is a statement about the result, not the result itself, so the same result stated by two parties is two outcomes, linked with same result as."@en ;
+  rdfs:subClassOf prov:Entity ;
+  rdfs:seeAlso <https://w3id.org/opdm/Outcome> .
+
+wfo:Contribution a owl:Class ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "Contribution"@en ;
+  rdfs:comment "One person's part in one outcome: the role they played and the Weft item the work was done in. It is the person's claim, stated by them. Several people can each have a part in the same outcome; the outcome itself stays as its author stated it."@en ;
+  rdfs:subClassOf prov:Entity ;
+  rdfs:seeAlso schema:Role .
+
+[] a owl:AllDisjointClasses ;
+  owl:members ( wfo:Outcome wfo:Contribution wfo:Confirmation ) .
+
+wfo:Confirmation a owl:Class ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "Confirmation"@en ;
+  rdfs:comment "A statement that someone else confirms or disputes a contribution or an outcome, with their standing and when they gave it (as the person reports it; when it was recorded isn't modelled in version 0.1). It is stated by (attributed to) whoever vouches for it in this graph; in a graph the person holds, that is the person, even when they copy in a real letter, so in version 0.1 every confirmation is claimed. A dispute is a confirmation with the stance disputes."@en ;
+  rdfs:subClassOf prov:Entity ;
+  rdfs:seeAlso schema:Review .
+
+# ---------------------------------------------------------------------------
+# Relations
+# ---------------------------------------------------------------------------
+
+wfo:statedBy a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "stated by"@en ;
+  rdfs:comment "Who the statement is attributable to: who vouches for it, not who typed it in. For an outcome, who says the result happened; for a contribution, the person claiming the part; for a confirmation in a graph the person holds, the person reporting it, which is what makes it claimed."@en ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( wfo:Outcome wfo:Contribution wfo:Confirmation ) ] ;
+  rdfs:range [ a owl:Class ; owl:unionOf ( schema:Person schema:Organization ) ] ;
+  rdfs:subPropertyOf prov:wasAttributedTo .
+
+wfo:measure a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "measure"@en ;
+  rdfs:comment "The result as a quantity: a number, or a minimum, a maximum or both, with a UN/CEFACT unit code (P1 is percent; the shapes check the code's format, not that it is in the list). What was measured, and in which direction, is said in the outcome's description. Percentages are kept as stated, never recalculated. Same meaning as OPDM's measure."@en ;
+  rdfs:domain wfo:Outcome ;
+  rdfs:range schema:QuantitativeValue ;
+  rdfs:seeAlso <https://w3id.org/opdm/measure> .
+
+wfo:baseline a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "baseline"@en ;
+  rdfs:comment "The quantity the outcome is compared with, when known. A baseline together with a percentage reveals an absolute figure, which may be confidential. Same meaning as OPDM's baseline."@en ;
+  rdfs:domain wfo:Outcome ;
+  rdfs:range schema:QuantitativeValue ;
+  rdfs:seeAlso <https://w3id.org/opdm/baseline> .
+
+wfo:publishedIn a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "published in"@en ;
+  rdfs:comment "The report, page or article in which an organisation published the outcome. Required when an organisation states an outcome, so a published figure can be told apart from one the person attributes to the organisation. Give the source a schema:url where there is one. This names the claimed origin of the outcome; it doesn't establish that every field (the measure, the baseline, the period) was checked against the source."@en ;
+  rdfs:domain wfo:Outcome ;
+  rdfs:range schema:CreativeWork ;
+  rdfs:subPropertyOf prov:hadPrimarySource ;
+  rdfs:seeAlso schema:isBasedOn .
+
+wfo:sameResultAs a owl:ObjectProperty , owl:SymmetricProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "same result as"@en ;
+  rdfs:comment "Two statements of the same result, for example the person's figure and the organisation's published one. Both are kept side by side, each with its own author; neither replaces the other. The link is asserted by whoever's graph it is in, not established independently: it isn't transitive, and confirmations of one outcome don't carry over to the other."@en ;
+  rdfs:domain wfo:Outcome ;
+  rdfs:range wfo:Outcome ;
+  rdfs:subPropertyOf prov:alternateOf .
+
+wfo:towards a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "towards"@en ;
+  rdfs:comment "The outcome this contribution went towards."@en ;
+  rdfs:domain wfo:Contribution ;
+  rdfs:range wfo:Outcome .
+
+wfo:by a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "by"@en ;
+  rdfs:comment "The person whose part this is."@en ;
+  rdfs:domain wfo:Contribution ;
+  rdfs:range schema:Person .
+
+wfo:as a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "as"@en ;
+  rdfs:comment "How much of the work the person carried: led, contributed or supported, from the roles list. Credit is shared by role, never split into percentages. This is the degree of involvement, like CRediT's lead, equal and supporting; what kind of work it was (CRediT's roles such as software or data curation) isn't modelled in version 0.1."@en ;
+  rdfs:domain wfo:Contribution ;
+  rdfs:range skos:Concept .
+
+wfo:through a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "through"@en ;
+  rdfs:comment "The Weft role, project, credential, career break or award the work was done in. It must belong to the same person, which ties the outcome to the timeline and skills Weft core already records."@en ;
+  rdfs:domain wfo:Contribution ;
+  rdfs:range [ a owl:Class ; owl:unionOf ( schema:OrganizationRole schema:CreativeWork schema:EducationalOccupationalCredential weft:CareerBreak weft:Award ) ] .
+
+wfo:about a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "about"@en ;
+  rdfs:comment "The contribution or outcome this confirmation is about, whether it confirms or disputes it. A confirmation of an outcome says the result happened as stated; it says nothing about anyone's part in it, and the reverse."@en ;
+  rdfs:domain wfo:Confirmation ;
+  rdfs:range [ a owl:Class ; owl:unionOf ( wfo:Contribution wfo:Outcome ) ] .
+
+wfo:standing a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "standing"@en ;
+  rdfs:comment "The confirmer's relation to the work, from the standings list. The standing is a description; which standings confirm and which only corroborate is this module's default evaluation policy, applied by the queries and never read from the data."@en ;
+  rdfs:domain wfo:Confirmation ;
+  rdfs:range skos:Concept .
+
+wfo:stance a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "stance"@en ;
+  rdfs:comment "Whether the confirmer confirms or disputes, from the stances scheme. Named apart from OPDM's verdict on purpose: that is given in a review activity, can come from the person themselves and includes applied corrections, none of which holds here."@en ;
+  rdfs:domain wfo:Confirmation ;
+  rdfs:range skos:Concept .
+
+wfo:confirmedBy a owl:ObjectProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "confirmed by"@en ;
+  rdfs:comment "Who the confirmer is: a person, or an organisation confirming as itself. Required in the private copy of the graph (the private shapes check it), because a confirmation by the contribution's own person never counts. Personal data about someone else: leave it out of anything published. That is data minimisation, not anonymity: a standing, an employer and a date can still point to one person."@en ;
+  rdfs:domain wfo:Confirmation ;
+  rdfs:range [ a owl:Class ; owl:unionOf ( schema:Person schema:Organization ) ] .
+
+# ---------------------------------------------------------------------------
+# Values
+# ---------------------------------------------------------------------------
+
+wfo:fromHighlight a owl:DatatypeProperty ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "from highlight"@en ;
+  rdfs:comment "A snapshot of the exact weft:highlight text of the role or project this outcome was taken from. Not a lasting reference: if the highlight is edited, the shapes warn that the two no longer match."@en ;
+  rdfs:domain wfo:Outcome ;
+  rdfs:range xsd:string ;
+  rdfs:seeAlso weft:highlight .
+
+# ---------------------------------------------------------------------------
+# Concept schemes. Concepts are named like OPDM's (wfo:role-led, wfo:stance-disputes).
+# ---------------------------------------------------------------------------
+
+wfo:roles a skos:ConceptScheme ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "Roles"@en ;
+  rdfs:comment "How much of the work a person carried: led, contributed or supported. In version 0.1 a contribution takes one of these three; another list's roles can't stand in for them. CRediT's roles say what kind of work it was, a different and complementary question, left for a later version."@en ;
+  skos:hasTopConcept wfo:role-led , wfo:role-contributed , wfo:role-supported .
+
+wfo:role-led a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "led"@en ; skos:prefLabel "led"@en ;
+  rdfs:comment "Drove the work and answered for it. More than one person can lead the same outcome."@en ;
+  skos:definition "Drove the work and answered for it."@en ;
+  skos:inScheme wfo:roles ; skos:topConceptOf wfo:roles .
+
+wfo:role-contributed a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "contributed"@en ; skos:prefLabel "contributed"@en ;
+  rdfs:comment "Did a substantial part of the work, without leading it."@en ;
+  skos:definition "Did a substantial part of the work, without leading it."@en ;
+  skos:inScheme wfo:roles ; skos:topConceptOf wfo:roles .
+
+wfo:role-supported a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "supported"@en ; skos:prefLabel "supported"@en ;
+  rdfs:comment "Helped the people doing the work, with a smaller or occasional part."@en ;
+  skos:definition "Helped the people doing the work, with a smaller or occasional part."@en ;
+  skos:inScheme wfo:roles ; skos:topConceptOf wfo:roles .
+
+wfo:standings a skos:ConceptScheme ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "Standings"@en ;
+  rdfs:comment "A confirmer's relation to the work. Standing describes; trust is a judgement. This module's default policy: manager, client, assessor and organisation confirm, colleague corroborates. It suits employment and client work; elsewhere (open source, research) a peer may know the work best, and an application may apply its own policy if it says so. Modelled on OPDM's reviewer roles."@en ;
+  skos:hasTopConcept wfo:standing-manager , wfo:standing-client , wfo:standing-assessor ,
+                     wfo:standing-organisation , wfo:standing-colleague .
+
+wfo:standing-manager a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "manager"@en ; skos:prefLabel "manager"@en ;
+  rdfs:comment "The person's manager at the time, or someone else who directed the work. Confirms."@en ;
+  skos:definition "The person's manager at the time, or someone else who directed the work."@en ;
+  skos:inScheme wfo:standings ; skos:topConceptOf wfo:standings .
+
+wfo:standing-client a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "client"@en ; skos:prefLabel "client"@en ;
+  rdfs:comment "The person or organisation the work was done for. Confirms."@en ;
+  skos:definition "The person or organisation the work was done for."@en ;
+  skos:inScheme wfo:standings ; skos:topConceptOf wfo:standings .
+
+wfo:standing-assessor a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "assessor"@en ; skos:prefLabel "assessor"@en ;
+  rdfs:comment "An outside expert who checked the work. Confirms."@en ;
+  skos:definition "An outside expert who checked the work."@en ;
+  skos:inScheme wfo:standings ; skos:topConceptOf wfo:standings .
+
+wfo:standing-organisation a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "organisation"@en ; skos:prefLabel "organisation"@en ;
+  rdfs:comment "Someone speaking for the organisation the work was done in, such as HR. Confirms."@en ;
+  skos:definition "Someone speaking for the organisation the work was done in."@en ;
+  skos:inScheme wfo:standings ; skos:topConceptOf wfo:standings .
+
+wfo:standing-colleague a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "colleague"@en ; skos:prefLabel "colleague"@en ;
+  rdfs:comment "Someone who worked alongside the person. Corroborates, but doesn't confirm."@en ;
+  skos:definition "Someone who worked alongside the person."@en ;
+  skos:inScheme wfo:standings ; skos:topConceptOf wfo:standings .
+
+wfo:stances a skos:ConceptScheme ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "Stances"@en ;
+  rdfs:comment "What a confirmation says about the contribution or outcome."@en ;
+  skos:hasTopConcept wfo:stance-confirms , wfo:stance-disputes .
+
+wfo:stance-confirms a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "confirms"@en ; skos:prefLabel "confirms"@en ;
+  rdfs:comment "The confirmer agrees with the contribution or outcome as stated."@en ;
+  skos:definition "The confirmer agrees with the contribution or outcome as stated."@en ;
+  skos:inScheme wfo:stances ; skos:topConceptOf wfo:stances .
+
+wfo:stance-disputes a skos:Concept ;
+  rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
+  rdfs:label "disputes"@en ; skos:prefLabel "disputes"@en ;
+  rdfs:comment "The confirmer disagrees: with the role, the part, or the figure. Disputed means an unresolved disagreement exists, not that the claim is false. One dispute outweighs any number of confirmations."@en ;
+  skos:definition "The confirmer disagrees with the contribution or outcome as stated."@en ;
+  skos:inScheme wfo:stances ; skos:topConceptOf wfo:stances .

@@ -4,7 +4,9 @@
 
 1. Jordan's outcomes, loaded with Weft core's Jordan, pass the checker and the shapes
    (core's, the module's and the module's private ones) with no warnings, and use every
-   Weft Outcomes term.
+   Weft Outcomes term meant for data. The copy Jordan would publish (confirmers, confidential
+   outcomes and internal figures taken out) passes the public shapes, with one warning: the
+   food bank's figures, which Jordan hasn't decided on yet.
 2. Every query in competency-questions-outcomes.md gives the answer written there.
 3. Each file in tests/outcomes/ is a mistake or an attack, added to the example: each must
    be caught by the check it names below, and must not change what it shouldn't.
@@ -29,26 +31,38 @@ CORE_EXAMPLE = ROOT / "examples" / "jordan.ttl"
 EXAMPLE = ROOT / "examples" / "jordan-outcomes.ttl"
 SHAPES = [ROOT / "shapes" / "weft.shacl.ttl", ROOT / "shapes" / "outcomes.shacl.ttl"]
 PRIVATE_SHAPES = SHAPES + [ROOT / "shapes" / "outcomes-private.shacl.ttl"]
+PUBLIC_SHAPES = SHAPES + [ROOT / "shapes" / "outcomes-public.shacl.ttl"]
 QUESTIONS = ROOT / "competency-questions-outcomes.md"
 NEGATIVE = ROOT / "tests" / "outcomes"
 
 # The answers competency-questions-outcomes.md gives, as the rows each query returns.
+DELAYS, FOOD = "Average delivery delay fell after the dashboard launched", "Food waste at the food bank fell"
+ONTIME = "On-time deliveries rose after the delay alerts went live"
+ROUTES = "Routes planned per hour more than doubled with the new planning view"
+PENALTIES = "The late-delivery penalty rate fell"
+REPORT = "The weekly spreadsheet report was replaced by a daily dashboard"
+DEPOTS = "Depot analytics rolled out to three regional depots"
 ANSWERS = {
-    1: [("Data Analyst", "The weekly spreadsheet report was replaced by a daily dashboard", "led", "Jordan Example"),
-        ("Delivery delay dashboard", "Average delivery delay fell after the dashboard launched", "led", "Jordan Example"),
-        ("Food bank stock tracker (volunteer)", "Food waste at the food bank fell", "supported", "Jordan Example"),
-        ("Team award for the depot analytics rollout", "Depot analytics rolled out to three regional depots", "contributed", "Lumen Freight")],
-    2: [("Average delivery delay fell after the dashboard launched", "Delivery delay dashboard", "confirmed (claimed)"),
-        ("Depot analytics rolled out to three regional depots", "Team award for the depot analytics rollout", "confirmed (claimed)"),
-        ("Food waste at the food bank fell", "Food bank stock tracker (volunteer)", "stated"),
-        ("The weekly spreadsheet report was replaced by a daily dashboard", "Data Analyst", "corroborated (claimed)")],
-    3: [("Average delivery delay fell after the dashboard launched", "disputed (claimed)"),
-        ("Food waste at the food bank fell", "stated"),
-        ("The weekly spreadsheet report was replaced by a daily dashboard", "stated")],
-    4: [("Average delivery delay fell after the dashboard launched", "18", "12.0", "Lumen Freight", "Lumen Freight annual report 2024")],
-    5: [("Average delivery delay fell after the dashboard launched", "a figure only the person states"),
-        ("Food waste at the food bank fell", "a baseline, which with a percentage reveals an absolute figure"),
-        ("Food waste at the food bank fell", "a figure only the person states")],
+    1: [("Data Analyst", REPORT, "led", "Jordan Example"),
+        ("Delivery delay dashboard", DELAYS, "led", "Jordan Example"),
+        ("Food bank stock tracker (volunteer)", FOOD, "supported", "Jordan Example"),
+        ("Senior Data Analyst", ONTIME, "led", "Jordan Example"),
+        ("Senior Data Analyst", ROUTES, "contributed", "Jordan Example"),
+        ("Senior Data Analyst", ROUTES, "contributed", "Lumen Freight"),
+        ("Senior Data Analyst", PENALTIES, "supported", "Jordan Example"),
+        ("Team award for the depot analytics rollout", DEPOTS, "contributed", "Lumen Freight")],
+    2: [(DELAYS, "Delivery delay dashboard", "confirmed (claimed)"),
+        (DEPOTS, "Team award for the depot analytics rollout", "confirmed (claimed)"),
+        (FOOD, "Food bank stock tracker (volunteer)", "stated"),
+        (ONTIME, "Senior Data Analyst", "stated"),
+        (ROUTES, "Senior Data Analyst", "stated"),
+        (PENALTIES, "Senior Data Analyst", "stated"),
+        (REPORT, "Data Analyst", "corroborated (claimed)")],
+    3: [(DELAYS, "disputed (claimed)"), (FOOD, "stated"), (ONTIME, "stated"), (ROUTES, "stated"),
+        (PENALTIES, "stated"), (REPORT, "stated")],
+    4: [(DELAYS, "change", "-18", "-12.0", "Lumen Freight", "Lumen Freight annual report 2024")],
+    5: [(FOOD, "a baseline in an absolute unit, which with a percentage reveals an absolute figure"),
+        (FOOD, "a figure only the person states")],
 }
 
 # For each case: where the problem must be reported (the checker, the shapes as a violation or
@@ -60,7 +74,6 @@ ANSWERS = {
 # answer as on the example. Answers are only defined for conforming data, so for data the
 # checker or shapes reject only the questions listed are checked: there the point is that the
 # query holds up even so. (A list names questions that must answer as on the example.)
-FOOD = "Food waste at the food bank fell"
 CASES = {
     "self-confirmation.ttl": ("shapes", "a confirmation of one's own work never counts", [2]),
     # an unnamed confirmer would count; the private copy must name every confirmer
@@ -69,7 +82,7 @@ CASES = {
     "reversed-range.ttl": ("shapes", "minimum is greater than the maximum", []),
     "value-and-range.ttl": ("shapes", "either a value or a range", []),
     "two-values.ttl": ("shapes", "at most one value", []),
-    "unknown-unit.ttl": ("shapes", "unit code in the UN/CEFACT format", []),
+    "unknown-unit.ttl": ("shapes", "one in the UN/CEFACT format", []),
     "corporation-only.ttl": ("shapes", "a subclass such as schema:Corporation also needs schema:Organization", []),
     "measure-on-contribution.ttl": ("shapes", "Only an outcome has a measure", []),
     "unmapped-role.ttl": ("shapes", "role from wfo:roles", []),
@@ -122,8 +135,8 @@ CASES = {
         2: {"+": [("At least 10% fewer failed deliveries", "Data Analyst", "stated"),
                   ("At least 10% fewer failed deliveries", "Delivery delay dashboard", "stated")]},
         3: {"+": [("At least 10% fewer failed deliveries", "stated")]},
-        # an open range at least 10 against Lumen's at most 5: they can't overlap, so they differ
-        4: {"+": [("At least 10% fewer failed deliveries", "at least 10", "at most 5", "Lumen Freight",
+        # a fall of at least 10 against Lumen's fall of at most 5: they can't overlap, so they differ
+        4: {"+": [("At least 10% fewer failed deliveries", "change", "at least -10", "at most -5", "Lumen Freight",
                    "Lumen Freight annual report 2024")]},
         5: {"+": [("At least 10% fewer failed deliveries", "a figure only the person states")]}}),
     # the person reports a manager confirming an outcome they state, with no part recorded yet
@@ -133,9 +146,33 @@ CASES = {
                   ("Data Analyst", "Fewer support tickets", "led", "Jordan Example")]},
         2: {"+": [("Faster reports", "Data Analyst", "stated"), ("Fewer support tickets", "Data Analyst", "stated")]},
         3: {"+": [("Faster reports", "stated"), ("Fewer support tickets", "stated")]},
-        5: {"+": [("Faster reports", "a figure only the person states"), ("Fewer support tickets", "a figure only the person states"), ("Fewer support tickets", "a baseline, which with a percentage reveals an absolute figure")]}}),
+        5: {"+": [("Faster reports", "a figure only the person states"), ("Fewer support tickets", "a figure only the person states"), ("Fewer support tickets", "a baseline in an absolute unit, which with a percentage reveals an absolute figure")]}}),
+    # 0.2: units, qualifiers, level vs change, visibility, several authors
+    "qualifier-on-range.ttl": ("shapes", "qualify a single value", []),
+    "unknown-weft-unit.ttl": ("shapes", "one of Weft's own units", []),
+    "times-not-positive.ttl": ("shapes", "above zero", []),
+    "two-changes.ttl": ("shapes", "at most one change", []),
+    "two-visibilities.ttl": ("shapes", "at most one visibility", []),
+    "percentage-point-level.ttl": ("warning", "Percentage points are the difference between two rates", {
+        1: {"+": [("Senior Data Analyst", "Repeat rate reached", "led", "Jordan Example")]},
+        2: {"+": [("Repeat rate reached", "Senior Data Analyst", "stated")]},
+        3: {"+": [("Repeat rate reached", "stated")]}}),
+    "qualifier-on-outcome.ttl": ("shapes", "Only a quantity", []),
+    "second-stater-without-source.ttl": ("shapes", "other than the person and its contributors", []),
+    "public-confirmer.ttl": ("public", "never names a confirmer", []),
+    "public-confidential.ttl": ("public", "stays in the private copy", []),
+    "public-internal-figure.ttl": ("public", "not its figures", []),
+    "public-internal-digit.ttl": ("public-warning", "has a digit in it", []),
+    # a change isn't compared with a level (question 4 stays the same)
+    "level-vs-change.ttl": (None, None, {
+        1: {"+": [("Senior Data Analyst", "Failed deliveries", "led", "Jordan Example")]},
+        2: {"+": [("Failed deliveries", "Senior Data Analyst", "stated")]},
+        3: {"+": [("Failed deliveries", "stated")]}}),
+    # anyone who published a figure is compared, not only an organisation
+    "colleague-published-figure.ttl": (None, None, {4: {"+": [
+        (ROUTES, "change", "at least 2", "1.5", "A colleague at Lumen Freight", "How we cut route planning time")]}}),
     "baseline-on-organisation-outcome.ttl": (None, None, {5: {"+": [
-        ("Average delivery delay fell", "a baseline, which with a percentage reveals an absolute figure")]}}),
+        ("Average delivery delay fell", "a baseline in an absolute unit, which with a percentage reveals an absolute figure")]}}),
 }
 
 
@@ -156,9 +193,36 @@ def answer(g, prefixes, q):
     return [tuple(str(x) for x in row) for row in g.query(prefixes + q)]
 
 
-def shapes_report(data, private=False):
+WFO_CONFIRMED_BY = WFO.confirmedBy
+
+
+def published_copy(g):
+    """What Jordan would publish: no confirmers, no confidential outcomes (with their
+    contributions and confirmations), and no figures on internal outcomes."""
+    out = Graph() + g
+    out.remove((None, WFO_CONFIRMED_BY, None))
+    for o in list(out.subjects(WFO.visibility, WFO["visibility-confidential"])):
+        parts = list(out.subjects(WFO.towards, o))
+        for x in [o, *parts]:
+            for k in list(out.subjects(WFO.about, x)):
+                out.remove((k, None, None))
+        for x in parts:
+            out.remove((x, None, None))
+        for q in list(out.objects(o, None)):
+            if (q, RDF.type, None) in out and not isinstance(q, URIRef):
+                out.remove((q, None, None))
+        out.remove((o, None, None))
+    for o in list(out.subjects(WFO.visibility, WFO["visibility-internal"])):
+        for prop in (WFO.measure, WFO.change, WFO.baseline):
+            for q in list(out.objects(o, prop)):
+                out.remove((q, None, None))
+                out.remove((o, prop, q))
+    return out
+
+
+def shapes_report(data, private=False, public=False):
     from pyshacl import validate
-    shapes = graph(*(PRIVATE_SHAPES if private else SHAPES))
+    shapes = graph(*(PRIVATE_SHAPES if private else PUBLIC_SHAPES if public else SHAPES))
     conforms, report, _ = validate(data, shacl_graph=shapes, advanced=True, allow_warnings=True)
     if not hasattr(report, "subjects"):  # the shapes themselves are broken
         raise SystemExit(f"The shapes can't be used: {report}")
@@ -186,8 +250,18 @@ def main():
                     if (None, t, None) not in example and (None, RDF.type, t) not in example
                     and (t, RDF.type, Namespace("http://www.w3.org/2004/02/skos/core#").Concept) not in vocab
                     and (t, RDF.type, Namespace("http://www.w3.org/2004/02/skos/core#").ConceptScheme) not in vocab)
+    unused = [u for u in unused if (WFO[u], RDF.type, Namespace("http://www.w3.org/2002/07/owl#").AnnotationProperty) not in vocab]
     if unused:
         failures.append("the example doesn't use: " + ", ".join(unused))
+    published = published_copy(example)
+    found = shapes_report(published, public=True)
+    failures += [f"public shapes on the published example: {m}" for m in found["Violation"]]
+    if sorted(found["Warning"]) != ["This outcome's figures are being published without a visibility decision (wfo:visibility). Most employment contracts cover business figures that aren't public: decide public, internal or confidential first."]:
+        failures.append(f"public shapes on the published example: expected one warning (the food bank), got {found['Warning']}")
+    # and the private copy as it is can't be published
+    found = shapes_report(example, public=True)
+    if not any("never names a confirmer" in m for m in found["Violation"]) or not any("confidential" in m for m in found["Violation"]):
+        failures.append("public shapes didn't stop the private copy (confirmers, a confidential outcome)")
 
     # 2. the competency questions
     example_with_labels = example + labels
@@ -218,6 +292,13 @@ def main():
             found = shapes_report(data, private=True)
             if errs or found["Violation"] or found["Warning"]:
                 failures.append(f"{name}: data that should pass was rejected: {errs + found['Violation'] + found['Warning']}")
+        elif kind in ("public", "public-warning"):
+            # the case is added to what Jordan would publish
+            data = published_copy(graph(CORE_EXAMPLE, EXAMPLE)) + graph(path)
+            found = shapes_report(data, public=True)
+            level = "Warning" if kind == "public-warning" else "Violation"
+            if not any(message in m for m in found[level]):
+                failures.append(f"{name}: the public shapes didn't report a {level.lower()} \"{message}\" ({found[level] or 'nothing'})")
         elif kind in ("shapes", "warning", "private"):
             found = shapes_report(data, private=kind == "private")
             level = "Warning" if kind == "warning" else "Violation"
@@ -225,6 +306,8 @@ def main():
                 failures.append(f"{name}: the shapes didn't report a {level.lower()} \"{message}\" ({found[level] or 'nothing'})")
         changes = unchanged if isinstance(unchanged, dict) else {n: {} for n in unchanged}
         conforming = kind in (None, "valid", "warning")
+        if kind in ("public", "public-warning"):
+            changes, conforming = {}, False
         for n in (qs if conforming else changes):
             change = changes.get(n, {})
             # a change gives the new status (the last column) of the row for that outcome

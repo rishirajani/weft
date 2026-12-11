@@ -17,7 +17,7 @@
                            releases/<version>/ (its ontology, shapes, example, competency questions
                            and the page it was published with)
      outcomes/             the Weft Outcomes module: documentation, outcomes.ttl .jsonld
-                           .rdf .nt, shapes.ttl, shapes-private.ttl, examples/jordan-outcomes.ttl,
+                           .rdf .nt, shapes.ttl, shapes-private.ttl, shapes-public.ttl (from 0.2), examples/jordan-outcomes.ttl,
                            and the same for each version in outcomes/<version>/ (current, and
                            releases/outcomes/<version>/)
    Weft core is checked by tools/test_core.py and Weft Outcomes by tools/test_outcomes.py
@@ -396,8 +396,9 @@ ex:profile a schema:ProfilePage ; schema:mainEntity ex:me .
 # The result, as Jordan states it
 ex:o-delays a wfo:Outcome ;
   schema:description "Average delivery delay fell after the dashboard launched" ;
-  wfo:measure [ a schema:QuantitativeValue ; schema:value 18 ; schema:unitCode "P1" ] ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -18 ; schema:unitCode "P1" ] ;   # fell 18%
   schema:startDate "2023-10" ; schema:endDate "2023-12" ;
+  wfo:visibility wfo:visibility-public ;   # Jordan decided the figure can be published
   wfo:statedBy ex:me .
 
 # Jordan's part in it, done in one of Jordan's Weft projects
@@ -453,12 +454,16 @@ def outcomes_docs(vocab, example, version_dir=None):
             o = example.value(n, WFO.towards)
             return f"part in “{cut(names.get(o, short(o)), 48)}”"
         if (n, RDF.type, SCHEMA.QuantitativeValue) in example:
-            unit = {"P1": "%", "KGM": " kg", "HUR": " h"}.get(str(example.value(n, SCHEMA.unitCode)),
-                                                         " " + str(example.value(n, SCHEMA.unitCode)))
+            code = example.value(n, SCHEMA.unitCode)
+            unit = ({"P1": "%", "KGM": " kg", "HUR": " h"}.get(str(code), " " + str(code)) if not isinstance(code, URIRef)
+                    else {"unit-basis-point": " bp", "unit-percentage-point": " percentage points", "unit-times": "x"}
+                    .get(str(code)[len(str(WFO)):], " " + short(code)))
             v, lo, hi = (example.value(n, p) for p in (SCHEMA.value, SCHEMA.minValue, SCHEMA.maxValue))
             amount = f"{v}" if v is not None else f"{lo if lo is not None else '…'} to {hi if hi is not None else '…'}"
+            q = example.value(n, WFO.qualifier)
+            qual = (str(vocab.value(q, RDFS.label)) + " ") if q is not None else ""
             per = example.value(n, SCHEMA.description)
-            return f"{amount}{unit}" + (f" {per}" if per else "")
+            return f"{qual}{amount}{unit}" + (f" {per}" if per else "")
         if (n, RDF.type, WFO.Confirmation) in example:
             return f"confirmation of the {name_of(example.value(n, WFO.about))}"
         return cut(names.get(n) or lit(n, RDFS.label) or short(n))
@@ -494,6 +499,12 @@ def outcomes_docs(vocab, example, version_dir=None):
         elif kind == "concept":
             ex = sorted(example.subjects(None, t))[:2]
             examples = "".join(f"<li>{node(s)} <span class='rel'>is</span> {e(labels[t])}</li>" for s in ex)
+            alts = sorted({str(a) for a in vocab.objects(t, SKOS.altLabel)} | {str(a) for a in vocab.objects(t, SKOS.prefLabel) if getattr(a, "language", None) not in (None, "en")})
+            if alts:
+                rows.append(("Also written as", e(", ".join(alts))))
+            code, factor = vocab.value(t, WFO.convertsTo), vocab.value(t, WFO.factor)
+            if code is not None:
+                rows.append(("UN/CEFACT", f"value × {e(str(factor))} = value in <code>{e(str(code))}</code>"))
         examples = f"<ul class='ex'>{examples}</ul>" if examples else ""
         return f"""<section class="term" id="{e(local)}">
   <h3><a class="anchor" href="#{e(local)}">{e(labels[t])}</a> <code class="curie">wfo:{e(local)}</code></h3>
@@ -506,6 +517,7 @@ def outcomes_docs(vocab, example, version_dir=None):
     pick = lambda kind: sorted((s for s in vocab.subjects(RDF.type, kind) if str(s).startswith(str(WFO))),
                                key=lambda s: order.get(s, 0))
     classes, objects, datas = pick(OWL.Class), pick(OWL.ObjectProperty), pick(OWL.DatatypeProperty)
+    annotations = pick(OWL.AnnotationProperty)
     schemes = pick(SKOS.ConceptScheme)
 
     def scheme_block(sc):
@@ -567,30 +579,40 @@ def outcomes_docs(vocab, example, version_dir=None):
   <dt>Builds on</dt><dd><a href="{weft_home}">Weft</a>, which it imports; Weft doesn't need it</dd>
   <dt>Author</dt><dd>{e(creator)}</dd>
   <dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Data described with it belongs to whoever publishes it.</dd>
-  <dt>Terms</dt><dd>{len(classes)} classes, {len(objects)} relations, {len(datas)} value property, {len(schemes)} concept lists</dd>
+  <dt>Terms</dt><dd>{len(classes)} classes, {len(objects)} relations, {len(datas)} value property, {len(schemes)} concept lists{f', {len(annotations)} properties describing its units' if annotations else ''}</dd>
   <dt>Source</dt><dd><a href="{REPO}">{REPO.replace('https://', '')}</a> · <a href="competency-questions.md">Questions it answers</a> · <a href="{REPO}/issues">Suggest a change</a></dd>
 </dl>
-<p class="downloads"><a href="outcomes.ttl">Turtle</a><a href="outcomes.jsonld">JSON-LD</a><a href="outcomes.rdf">RDF/XML</a><a href="outcomes.nt">N-Triples</a><a href="shapes.ttl">SHACL shapes</a><a href="shapes-private.ttl">Private-copy shapes</a><a href="examples/jordan-outcomes.ttl">Example</a></p>
+<p class="downloads"><a href="outcomes.ttl">Turtle</a><a href="outcomes.jsonld">JSON-LD</a><a href="outcomes.rdf">RDF/XML</a><a href="outcomes.nt">N-Triples</a><a href="shapes.ttl">SHACL shapes</a><a href="shapes-private.ttl">Private-copy shapes</a>{'<a href="shapes-public.ttl">Published-copy shapes</a>' if annotations else ''}<a href="examples/jordan-outcomes.ttl">Example</a></p>
 
 <h2 id="why"><a href="#why">Why</a></h2>
 <div class="lede"><p>Being on a project that saved €2 million isn't saving €2 million. Weft Outcomes keeps three things apart that a CV runs together: the result, one person's part in it, and who says so. Several people can share a result without splitting it into percentages, and when the person's figure and the organisation's differ, both are kept, each with its author.</p></div>
 
 <h2 id="example"><a href="#example">A worked example</a></h2>
 <pre><code>{e(SNIPPET)}</code></pre>
-<p>The <a href="examples/jordan-outcomes.ttl">full example</a> adds Lumen Freight's published 12% for the same result, a colleague disputing the 18%, and outcomes with no figure at all.</p>
+<p>The <a href="examples/jordan-outcomes.ttl">full example</a> adds Lumen Freight's published fall of 12% for the same result, a colleague disputing the 18%, outcomes with no figure at all, and figures in Weft's own units with qualifiers and visibility.</p>
+
+<h2 id="figures"><a href="#figures">Figures</a></h2>
+<ul class="plain">
+<li><b>A level or a change.</b> <a href="#measure"><code>wfo:measure</code></a> is the level reached (a reject rate of 5%), with <a href="#baseline"><code>wfo:baseline</code></a> for the level before (20%). <a href="#change"><code>wfo:change</code></a> is how much it moved, signed: “fell 40%” is −40 percent. Figures are compared like with like.</li>
+<li><b>Units.</b> A UN/CEFACT Recommendation 20 code wherever one fits (P1 percent, C62 one, KGM kilogram), and otherwise one of <a href="#units">Weft's own units</a>: basis point, percentage point and times. Each is an IRI, so it can't clash with a code UN/CEFACT adds later, and each says which code it converts to.</li>
+<li><b>How exact.</b> <a href="#qualifier"><code>wfo:qualifier</code></a>: about, at least, at most or exactly, each with the words people use for it (over, more than, up to, roughly, ~, and German ones), so “over 100” and “more than 100” are stored alike. At least and at most are about size, away from zero, so “fell by at least 10%” is −10 with at least.</li>
+<li><b>Who may see it.</b> <a href="#visibility"><code>wfo:visibility</code></a>: public; internal, published without its figures; or confidential, kept in the private copy. Decided once by the person; <a href="shapes-public.ttl">the published-copy shapes</a> check that what gets published keeps to it and names no confirmer.</li>
+<li><b>Several authors.</b> An outcome can be stated by more than one party, each vouching for it as written. Anyone other than the person and the outcome's contributors needs a published source; a colleague who agrees but hasn't published anything is a confirmation, not an author.</li>
+</ul>
 
 <h2 id="status"><a href="#status">How status is worked out</a></h2>
-<p>Status is never stored. It is worked out at query time, separately for each contribution and each outcome, from the confirmations about it: a confirmation of the result says nothing about anyone's part in it, and the reverse. A confirmation of one's own work never counts. Because every confirmation in version 0.1 is the person's own report, any status but stated is shown with “(claimed)”.</p>
+<p>Status is never stored. It is worked out at query time, separately for each contribution and each outcome, from the confirmations about it: a confirmation of the result says nothing about anyone's part in it, and the reverse. A confirmation of one's own work never counts. Because every confirmation is the person's own report, any status but stated is shown with “(claimed)”.</p>
 <table><thead><tr><th>Shown as</th><th>When</th></tr></thead><tbody>{status}</tbody></table>
 <p>Which standings confirm and which only corroborate is this module's default evaluation policy. It suits employment and client work; in open source or research a peer may know the work best, and an application may apply its own policy if it says so. The policy is written into the queries, so data can't change it, but data can still claim a standing that isn't true. Status is defined for graphs that pass the shapes, and adding a dispute can change it: it is an evaluation, not something a reasoner infers.</p>
 
-<h2 id="not-verified"><a href="#not-verified">What version 0.1 doesn't verify</a></h2>
+<h2 id="not-verified"><a href="#not-verified">What version {e(version)} doesn't verify</a></h2>
 <ul class="plain">
-<li><b>That a confirmation happened.</b> The person enters it. Signed confirmations are planned for 0.2.</li>
+<li><b>That a confirmation happened.</b> The person enters it. Signed confirmations are planned for a later version.</li>
 <li><b>That a confirmer has the standing given.</b> The standing is the person's description.</li>
 <li><b>That a figure is true, or what exactly it measures.</b> Only who states it. What was measured is in the description; two percentages in the same unit can measure different things.</li>
 <li><b>That a published source says what the outcome says.</b> A source names the claimed origin of an outcome; it doesn't establish that every field was checked against it. A source needs a name and should have a URL, so a reader can check.</li>
-<li><b>That a unit code is a real one.</b> The shapes check the UN/CEFACT format (two or three capitals or digits), not that the code is in the list.</li>
+<li><b>That a unit code is a real one.</b> The shapes check the UN/CEFACT format (two or three capitals or digits), not that the code is in the list. Weft's own units are checked against their list.</li>
+<li><b>That a figure may be published.</b> The visibility records the person's decision; their contracts set what they may publish.</li>
 <li><b>In published data, that a confirmation isn't the person's own.</b> Confirmers stay in the private copy, where <a href="shapes-private.ttl">the private-copy shapes</a> require them and the check is made. Leaving them out is data minimisation, not anonymity: a standing, an employer and a date can still point to one person.</li>
 </ul>
 
@@ -612,15 +634,15 @@ def outcomes_docs(vocab, example, version_dir=None):
 <h2 id="concepts"><a href="#concepts">Concept lists</a></h2>
 {''.join(scheme_block(sc) for sc in schemes)}
 
-<h2 id="later"><a href="#later">Later: signed confirmations (0.2)</a></h2>
-<p>In a graph the person holds, “my manager confirmed this” is typed in by the person, so version 0.1 counts every confirmation as claimed. Version 0.2 plans confirmations the confirmer signs (W3C Verifiable Credentials), and with them withdrawals, corrections and recorded state changes, reusing OPDM's names where they fit.</p>
+<h2 id="later"><a href="#later">Later: signed confirmations</a></h2>
+<p>In a graph the person holds, “my manager confirmed this” is typed in by the person, so every confirmation counts as claimed. A later version plans confirmations the confirmer signs (W3C Verifiable Credentials), and with them withdrawals, corrections and recorded state changes, reusing OPDM's names where they fit.</p>
 
 <h2 id="credits"><a href="#credits">Credits</a></h2>
 <div class="related">
 <div><h3><a href="https://docs.opdm.org/model/">Open Professional Data Model (OPDM)</a></h3><p>Weft Outcomes takes OPDM's names where the meaning is the same (<code>measure</code>, <code>baseline</code>), points to OPDM's terms with <code>rdfs:seeAlso</code>, and follows its concept naming. The standings are modelled on OPDM's reviewer roles, and the planned withdrawals and state changes reuse OPDM's names too.</p></div>
 <div><h3><a href="https://www.w3.org/TR/prov-o/">PROV-O</a></h3><p>Every outcome, contribution and confirmation is a <code>prov:Entity</code> attributed to whoever states it.</p></div>
-<div><h3><a href="https://credit.niso.org/">CRediT</a></h3><p>The contributor-role taxonomy for research outputs. Its degrees of contribution (lead, equal, supporting) are the closest thing to led, contributed and supported; its roles, such as software or data curation, say what kind of work it was, which version 0.1 doesn't model.</p></div>
-<div><h3><a href="https://schema.org/">schema.org</a></h3><p>Quantities are <code>schema:QuantitativeValue</code> with UN/CEFACT unit codes; reports and articles are schema.org creative works.</p></div>
+<div><h3><a href="https://credit.niso.org/">CRediT</a></h3><p>The contributor-role taxonomy for research outputs. Its degrees of contribution (lead, equal, supporting) are the closest thing to led, contributed and supported; its roles, such as software or data curation, say what kind of work it was, which Weft Outcomes doesn't model yet.</p></div>
+<div><h3><a href="https://schema.org/">schema.org</a></h3><p>Quantities are <code>schema:QuantitativeValue</code> with UN/CEFACT unit codes, or Weft's own units where UN/CEFACT has none; reports and articles are schema.org creative works.</p></div>
 </div>
 
 <h2 id="cite"><a href="#cite">Citing</a></h2>
@@ -651,6 +673,8 @@ def write_outcomes(out, core_example):
         shutil.copy(files["outcomes.ttl"], d / "outcomes.ttl")
         shutil.copy(files["shapes.ttl"], d / "shapes.ttl")
         shutil.copy(files["shapes-private.ttl"], d / "shapes-private.ttl")
+        if files.get("shapes-public.ttl") is not None and Path(files["shapes-public.ttl"]).exists():
+            shutil.copy(files["shapes-public.ttl"], d / "shapes-public.ttl")
         shutil.copy(files["jordan-outcomes.ttl"], d / "examples" / "jordan-outcomes.ttl")
         shutil.copy(files["competency-questions.md"], d / "competency-questions.md")
         (d / "outcomes.jsonld").write_text(vocab.serialize(format="json-ld", context=ctx, indent=1))
@@ -665,7 +689,8 @@ def write_outcomes(out, core_example):
         return vocab
 
     current = {"outcomes.ttl": OUTCOMES_FILE, "shapes.ttl": OUTCOMES_SHAPES_FILE,
-               "shapes-private.ttl": OUTCOMES_PRIVATE_SHAPES_FILE, "jordan-outcomes.ttl": OUTCOMES_EXAMPLE_FILE,
+               "shapes-private.ttl": OUTCOMES_PRIVATE_SHAPES_FILE, "shapes-public.ttl": ROOT / "shapes" / "outcomes-public.shacl.ttl",
+               "jordan-outcomes.ttl": OUTCOMES_EXAMPLE_FILE,
                "competency-questions.md": ROOT / "competency-questions-outcomes.md"}
     vocab = bundle(out / "outcomes", current, None)
     version = str(vocab.value(OUTCOMES, OWL.versionInfo))

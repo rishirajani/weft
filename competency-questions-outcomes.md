@@ -38,13 +38,16 @@ Notes that apply throughout:
   SHACL shapes. The queries don't repeat every rule the shapes check. For statuses, the graph
   also needs to pass the private shapes (`shapes/outcomes-private.shacl.ttl`), which require
   every confirmer to be named: a confirmation by the person themselves is left out by
-  comparing names, so without them it can't be.
-- In version 0.1 every confirmation in a person-held graph is **claimed**: the person reports
-  it, so it is stated by the person. The statuses below say what the person reports others
+  comparing names, so without them it can't be. Run them on the private copy.
+- Every confirmation in a person-held graph is **claimed**: the person reports it, so it is
+  stated by the person. The statuses below say what the person reports others
   said, and the queries return anything other than stated with "(claimed)", for example
   "confirmed (claimed)", so an application can't drop it by accident.
 - Status is an evaluation worked out at query time, not something a reasoner infers: adding a
   dispute can turn "confirmed" into "disputed".
+- A figure is a **level** (`wfo:measure`, with `wfo:baseline` for the level before) or a
+  **change** (`wfo:change`, signed: a fall is negative). Queries that compare figures compare
+  like with like: a change with a change, a level with a level, in the same unit.
 - Which standings confirm (manager, client, assessor, organisation) and which only corroborate
   (colleague) is this module's default policy, written into the queries rather than read from
   the data. Data can't change it; it can still state a standing that isn't true, which is why
@@ -70,7 +73,10 @@ SELECT DISTINCT ?item ?outcome ?role ?statedBy WHERE {
 On the example: the weekly report replaced by a daily dashboard (Data Analyst, led, stated by
 Jordan); the depot rollout (team award, contributed, stated by Lumen Freight); the delivery delay
 (delivery delay dashboard, led, stated by Jordan); food waste at the food bank (food bank stock
-tracker, supported, stated by Jordan).
+tracker, supported, stated by Jordan); and three as senior analyst: on-time deliveries (led),
+routes planned per hour (contributed, stated by both Jordan and Lumen Freight, so it has two
+rows) and the penalty rate (supported). An outcome stated by more than one party has a row for
+each.
 
 ### 2. What is the status of each of the person's contributions?
 
@@ -102,7 +108,7 @@ SELECT DISTINCT ?outcome ?item ?status WHERE {
       FILTER NOT EXISTS { ?k wfo:confirmedBy ?p }
     } AS ?corroborated)
 
-  # every confirmation in version 0.1 is the person's own report, so the status says so
+  # every confirmation is the person's own report, so the status says so
   BIND (IF(?disputed, "disputed (claimed)",
         IF(?confirmed, "confirmed (claimed)",
         IF(?corroborated, "corroborated (claimed)", "stated"))) AS ?status)
@@ -111,7 +117,7 @@ SELECT DISTINCT ?outcome ?item ?status WHERE {
 
 On the example: Jordan's part in the delivery delay is confirmed (by a manager); the depot
 rollout is confirmed (by Lumen as an organisation); the weekly report is corroborated (by a
-colleague); food waste at the food bank is stated. All but the last are shown with "(claimed)".
+colleague); food waste at the food bank and the three senior-analyst outcomes are stated. All but the last are shown with "(claimed)".
 The colleague's dispute of the delivery figure doesn't count here: it is about the outcome.
 
 ### 3. What is the status of each outcome the person states?
@@ -140,7 +146,7 @@ SELECT DISTINCT ?outcome ?status WHERE {
       FILTER NOT EXISTS { ?k wfo:confirmedBy ?x . ?cx wfo:towards ?o ; wfo:by ?x }
     } AS ?corroborated)
 
-  # every confirmation in version 0.1 is the person's own report, so the status says so
+  # every confirmation is the person's own report, so the status says so
   BIND (IF(?disputed, "disputed (claimed)",
         IF(?confirmed, "confirmed (claimed)",
         IF(?corroborated, "corroborated (claimed)", "stated"))) AS ?status)
@@ -149,71 +155,113 @@ SELECT DISTINCT ?outcome ?status WHERE {
 
 On the example: Jordan's 18% delivery figure is disputed (claimed) by a colleague, while
 Jordan's part in it is confirmed (question 2): Jordan led the work, but how big the result was
-is contested. The weekly report and the food bank are stated. Confirmations don't carry across
+is contested. The weekly report, the food bank and the three senior-analyst outcomes are
+stated; routes planned per hour is listed because Jordan is one of its two authors. Confirmations don't carry across
 `sameResultAs`: Lumen's published 12% would get its own status from confirmations about it.
 
 ## Figures
 
-### 4. Where does the person's figure differ from the organisation's published one?
+### 4. Where does the person's figure differ from one someone else published?
 
-Terms: `sameResultAs`, `measure`, `publishedIn`, `statedBy`
+Terms: `sameResultAs`, `measure`, `change`, `qualifier`, `publishedIn`, `statedBy`
+
+Anyone else who states an outcome publishes it (the shapes require `publishedIn`): a company's
+report, a manager's post, a client's case study. This lists where such a published figure for
+the same result doesn't match the person's.
 
 ```sparql
-SELECT DISTINCT ?outcome ?mine ?theirs ?org ?report WHERE {
+SELECT DISTINCT ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
   VALUES ?p { ex:me }    # the person whose graph it is
   ?a wfo:sameResultAs|^wfo:sameResultAs ?b .
-  ?a wfo:statedBy ?p ; schema:description ?outcome ; wfo:measure ?m1 .
-  ?b wfo:statedBy ?o ; wfo:publishedIn ?r ; wfo:measure ?m2 .
-  ?o a schema:Organization .
-  OPTIONAL { ?o schema:name ?orgName }  OPTIONAL { ?r schema:name ?reportName }
-  BIND (COALESCE(?orgName, STR(?o)) AS ?org)  BIND (COALESCE(?reportName, STR(?r)) AS ?report)
+  ?a wfo:statedBy ?p ; schema:description ?outcome .
+  ?b wfo:statedBy ?o ; wfo:publishedIn ?r .
+  FILTER (?o != ?p && ?a != ?b)
+  OPTIONAL { ?o schema:name ?oName }  OPTIONAL { ?r schema:name ?rName }
+  BIND (COALESCE(?oName, STR(?o)) AS ?them)  BIND (COALESCE(?rName, STR(?r)) AS ?source)
+
+  # like with like: a change with a change, a level with a level
+  { ?a wfo:change ?m1 . ?b wfo:change ?m2 . BIND ("change" AS ?kind) }
+  UNION
+  { ?a wfo:measure ?m1 . ?b wfo:measure ?m2 . BIND ("level" AS ?kind) }
   ?m1 schema:unitCode ?unit .
   ?m2 schema:unitCode ?unit .          # only figures in the same unit are compared
 
   OPTIONAL { ?m1 schema:value ?v1 }  OPTIONAL { ?m1 schema:minValue ?lo1 }  OPTIONAL { ?m1 schema:maxValue ?hi1 }
   OPTIONAL { ?m2 schema:value ?v2 }  OPTIONAL { ?m2 schema:minValue ?lo2 }  OPTIONAL { ?m2 schema:maxValue ?hi2 }
-  BIND (xsd:decimal(COALESCE(?v1, ?lo1)) AS ?low1)   BIND (xsd:decimal(COALESCE(?v1, ?hi1)) AS ?high1)
-  BIND (xsd:decimal(COALESCE(?v2, ?lo2)) AS ?low2)   BIND (xsd:decimal(COALESCE(?v2, ?hi2)) AS ?high2)
-  BIND (IF(BOUND(?v1), STR(?v1), IF(BOUND(?lo1) && BOUND(?hi1), CONCAT(STR(?lo1), " to ", STR(?hi1)),
-        IF(BOUND(?lo1), CONCAT("at least ", STR(?lo1)), CONCAT("at most ", STR(?hi1))))) AS ?mine)
-  BIND (IF(BOUND(?v2), STR(?v2), IF(BOUND(?lo2) && BOUND(?hi2), CONCAT(STR(?lo2), " to ", STR(?hi2)),
-        IF(BOUND(?lo2), CONCAT("at least ", STR(?lo2)), CONCAT("at most ", STR(?hi2))))) AS ?theirs)
+  OPTIONAL { ?m1 wfo:qualifier ?q1 . ?q1 skos:prefLabel ?ql1 . FILTER (LANG(?ql1) = "en") }
+  OPTIONAL { ?m2 wfo:qualifier ?q2 . ?q2 skos:prefLabel ?ql2 . FILTER (LANG(?ql2) = "en") }
 
-  # the two figures (or ranges) don't overlap; an open-ended range has no upper bound
-  FILTER ((BOUND(?high1) && ?low2 > ?high1) || (BOUND(?high2) && ?low1 > ?high2))
-}
+  # the bounds of each figure. At least and at most are about size, away from zero: "fell by
+  # at least 10%" is -10 or lower, "rose by at least 10%" is 10 or higher
+  BIND (BOUND(?v1) && ((?q1 = wfo:qualifier-at-least && ?v1 >= 0) || (?q1 = wfo:qualifier-at-most && ?v1 < 0)) AS ?noTop1)
+  BIND (BOUND(?v1) && ((?q1 = wfo:qualifier-at-most && ?v1 >= 0) || (?q1 = wfo:qualifier-at-least && ?v1 < 0)) AS ?noBottom1)
+  BIND (BOUND(?v2) && ((?q2 = wfo:qualifier-at-least && ?v2 >= 0) || (?q2 = wfo:qualifier-at-most && ?v2 < 0)) AS ?noTop2)
+  BIND (BOUND(?v2) && ((?q2 = wfo:qualifier-at-most && ?v2 >= 0) || (?q2 = wfo:qualifier-at-least && ?v2 < 0)) AS ?noBottom2)
+  BIND (COALESCE(?lo1, IF(COALESCE(?noBottom1, false), ?none, ?v1)) AS ?low1)
+  BIND (COALESCE(?hi1, IF(COALESCE(?noTop1, false), ?none, ?v1)) AS ?high1)
+  BIND (COALESCE(?lo2, IF(COALESCE(?noBottom2, false), ?none, ?v2)) AS ?low2)
+  BIND (COALESCE(?hi2, IF(COALESCE(?noTop2, false), ?none, ?v2)) AS ?high2)
+
+  # the figure as written: "about 3 to 4", "at least 10", "-18"
+  BIND (IF(BOUND(?v1), STR(?v1), IF(BOUND(?lo1) && BOUND(?hi1), CONCAT(STR(?lo1), " to ", STR(?hi1)),
+        IF(BOUND(?lo1), CONCAT("at least ", STR(?lo1)), CONCAT("at most ", STR(?hi1))))) AS ?f1)
+  BIND (IF(BOUND(?v2), STR(?v2), IF(BOUND(?lo2) && BOUND(?hi2), CONCAT(STR(?lo2), " to ", STR(?hi2)),
+        IF(BOUND(?lo2), CONCAT("at least ", STR(?lo2)), CONCAT("at most ", STR(?hi2))))) AS ?f2)
+  BIND (IF(BOUND(?ql1), CONCAT(?ql1, " ", ?f1), ?f1) AS ?mine)
+  BIND (IF(BOUND(?ql2), CONCAT(?ql2, " ", ?f2), ?f2) AS ?theirs)
+
+  # the two figures (or ranges) don't overlap
+  FILTER ((BOUND(?high1) && BOUND(?low2) && xsd:decimal(?low2) > xsd:decimal(?high1))
+       || (BOUND(?high2) && BOUND(?low1) && xsd:decimal(?low1) > xsd:decimal(?high2)))
+} ORDER BY ?outcome
 ```
 
-On the example: the delivery delay, 18% stated by Jordan against 12% in Lumen Freight's annual
-report 2024. The path `wfo:sameResultAs|^wfo:sameResultAs` finds the pair whichever side states
-the link, without a reasoner. The same figure written as 40 and 40.0 isn't listed, and figures in
-different units aren't compared.
+On the example: the delivery delay, a change of -18% stated by Jordan against -12% in Lumen
+Freight's annual report 2024. The path `wfo:sameResultAs|^wfo:sameResultAs` finds the pair
+whichever side states the link, without a reasoner. The same figure written as 40 and 40.0 isn't
+listed, figures in different units aren't compared, nor is a level with a change. "About" is
+shown but doesn't widen a figure: about 18 and about 17 are listed as different, and the reader
+judges. The question can only find what someone else has published: for most people's work,
+nobody has, and it returns nothing.
 
-### 5. Which of the person's figures need a confidentiality check before publishing?
+### 5. Which of the person's figures still need a confidentiality decision?
 
-Terms: `statedBy`, `measure`, `baseline`
+Terms: `statedBy`, `measure`, `change`, `baseline`, `visibility`, `publishedIn`
 
-Confidentiality clauses usually cover any business figure that isn't public, so every figure only
-the person states is listed, and every baseline in the graph, even on an organisation's outcome,
-because the graph can't show who added it; only baselines on another person's own outcomes are
-left out. A baseline with a percentage reveals an
-absolute figure.
+Confidentiality clauses usually cover any business figure that isn't public. An outcome whose
+visibility the person has decided (public, internal or confidential) isn't listed; of the rest,
+every figure the person states that hasn't been published is listed, and every baseline in an
+absolute unit, even on someone else's outcome, because the graph can't show who added it. A
+baseline in kilograms, a count or money, with a percentage change, reveals an absolute figure; a
+baseline that is itself a rate (percent, percentage points, basis points) doesn't. Only another
+person's own outcomes are left out.
 
 ```sparql
 SELECT DISTINCT ?outcome ?what WHERE {
   VALUES ?p { ex:me }    # the person whose graph it is
   ?o schema:description ?outcome .
-  { ?o wfo:statedBy ?p ; wfo:measure [] . BIND ("a figure only the person states" AS ?what) }
+  FILTER NOT EXISTS { ?o wfo:visibility ?decided }
+  { ?o wfo:statedBy ?p ; wfo:measure|wfo:change [] .
+    FILTER NOT EXISTS { ?o wfo:publishedIn ?source }
+    BIND ("a figure only the person states" AS ?what) }
   UNION
-  { ?o wfo:baseline [] .
-    BIND ("a baseline, which with a percentage reveals an absolute figure" AS ?what) }
+  { ?o wfo:baseline/schema:unitCode ?unit .
+    FILTER (?unit NOT IN ("P1", wfo:unit-percentage-point, wfo:unit-basis-point))
+    BIND ("a baseline in an absolute unit, which with a percentage reveals an absolute figure" AS ?what) }
   # leave out another person's own claim: an outcome they state and have a part in
   FILTER NOT EXISTS { ?o wfo:statedBy ?q . ?cq wfo:towards ?o ; wfo:by ?q . FILTER (?q != ?p) }
 } ORDER BY ?outcome ?what
 ```
 
-On the example: the delivery delay (Jordan's 18%), and the food bank, both for its 30% and for
-its 120 kg baseline. Lumen Freight's own 12% isn't listed, because Lumen published it.
+On the example: only the food bank, both for its 30% and for its 120 kg baseline. Jordan has
+decided on the delivery delay (public), on-time deliveries (internal), routes (public) and the
+penalty rate (confidential), and Lumen Freight's 12% isn't listed, because Lumen published it.
+The penalty rate's 2.5% baseline is a rate, so it would not have been listed for its baseline
+either.
+
+To publish, take out confidential outcomes (with their contributions and confirmations), the
+figures of internal ones and every confirmer, then check the result with
+`shapes/outcomes-public.shacl.ttl`.
 
 ## Questions Weft Outcomes doesn't answer
 
@@ -223,8 +271,12 @@ its 120 kg baseline. Lumen Freight's own 12% isn't listed, because Lumen publish
   only outcomes someone has linked as the same result; what was measured is in the description.
 - **How much each person contributed, in numbers.** Credit is shared by role, never split into
   percentages.
-- **Whether a confirmer really said what the person entered.** In version 0.1 that needs to be
-  taken on trust; version 0.2 adds signed confirmations, which can be checked.
+- **Whether a confirmer really said what the person entered.** That needs to be taken on
+  trust; signed confirmations, which can be checked, are planned for a later version.
+- **Who could vouch.** A referee who hasn't said anything yet isn't a confirmation; referees
+  belong in an application, not in the graph.
+- **Whether a figure may be published.** The visibility records the person's decision; the
+  person's contracts set what they may publish.
 - **Who confirmed.** Confirmers' names are personal data about someone else; they stay in the
   person's private copy and aren't published. Leaving them out is data minimisation, not
   anonymity: a standing, an employer and a date can still point to one person. And without the

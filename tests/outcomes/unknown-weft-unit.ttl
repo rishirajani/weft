@@ -1,0 +1,8 @@
+# A unit IRI in Weft's namespace that isn't one of Weft's units.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+ex:o-x a wfo:Outcome ; schema:description "Routes grew" ; wfo:statedBy ex:me ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value 3 ; schema:unitCode wfo:unit-furlong ] .
