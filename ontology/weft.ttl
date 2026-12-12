@@ -239,7 +239,7 @@ weft:trainedIn a owl:ObjectProperty ;
 weft:shows a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft> ;
   rdfs:label "shows"@en ;
-  rdfs:comment "A skill this certification is evidence of."@en ;
+  rdfs:comment "A skill this certification is evidence of. A certification the person holds is certification evidence (competency question 11); one still being studied counts as training towards the skill (questions 12 and 14, and the shapes' check that skills are backed)."@en ;
   rdfs:domain schema:EducationalOccupationalCredential ;
   rdfs:range schema:DefinedTerm ;
   rdfs:seeAlso schema:competencyRequired .

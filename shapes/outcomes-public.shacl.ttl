@@ -65,7 +65,11 @@ wfos:PublicUndecided a sh:NodeShape ;
       sh:message "This outcome's figures are being published without a visibility decision (wfo:visibility). Most employment contracts cover business figures that aren't public: decide public, internal or confidential first." ;
       sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
       sh:select """SELECT $this WHERE {
-        $this wfo:measure|wfo:change|wfo:baseline ?q .
         FILTER NOT EXISTS { $this wfo:visibility ?v }
-        FILTER NOT EXISTS { $this wfo:publishedIn ?source }
+        # the figures competency question 5 lists: a measure or change nobody else published,
+        # or a baseline in an absolute unit
+        { $this wfo:measure|wfo:change ?q . FILTER NOT EXISTS { $this wfo:publishedIn ?source } }
+        UNION
+        { $this wfo:baseline/schema:unitCode ?u .
+          FILTER (STR(?u) NOT IN ("P1", STR(wfo:unit-percentage-point), STR(wfo:unit-basis-point), STR(wfo:unit-times))) }
       }""" ] .

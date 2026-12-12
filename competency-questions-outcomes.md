@@ -170,7 +170,7 @@ Terms: `sameResultAs`, `measure`, `change`, `qualifier`, `publishedIn`, `statedB
 An outside party who states an outcome (anyone but the person and its contributors) has
 published it: the shapes require `publishedIn`. That can be a company's report, a manager's
 post or a client's case study. This lists where such a published figure for the same result
-doesn't match the person's. A contributor's own outcome needs no source, so it isn't compared.
+doesn't match the person's. A contributor's own outcome needs no source, so it is compared only if it has one.
 
 ```sparql
 SELECT DISTINCT ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
@@ -251,7 +251,7 @@ SELECT DISTINCT ?outcome ?what WHERE {
   FILTER NOT EXISTS { ?o wfo:visibility ?decided }
   { ?o wfo:statedBy ?p ; wfo:measure|wfo:change [] .
     FILTER NOT EXISTS { ?o wfo:publishedIn ?source }
-    BIND ("a figure only the person states" AS ?what) }
+    BIND ("a figure the person states that nobody has published" AS ?what) }
   UNION
   { ?o wfo:baseline/schema:unitCode ?unit .
     FILTER (STR(?unit) NOT IN ("P1", STR(wfo:unit-percentage-point), STR(wfo:unit-basis-point), STR(wfo:unit-times)))
@@ -269,9 +269,11 @@ penalty rate (confidential), and Lumen Freight's 12% isn't listed, because Lumen
 The penalty rate's 2.5% baseline is a rate, so it would not have been listed for its baseline
 either.
 
-To publish, take out confidential outcomes (with their contributions and confirmations), the
-figures of internal ones and every confirmer, then check the result with
-`shapes/outcomes-public.shacl.ttl`.
+To publish, run `tools/publish.py` on the private copy: it refuses the figures this question
+lists (unless told otherwise) and any internal or confidential outcome whose source highlight
+still has a figure in it, then takes out confidential outcomes (with their contributions and
+confirmations), the figures and highlight snapshots of internal ones and every confirmer, and
+checks the result with `shapes/outcomes-public.shacl.ttl`.
 
 ## Questions Weft Outcomes doesn't answer
 

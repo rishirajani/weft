@@ -136,8 +136,9 @@ every competency question still hold when the data is first expanded with RDFS i
 both vocabularies.) `tools/check.py` adds readable diagnostics on top. The
 competency questions' answers are defined for data that passes both; statuses need the
 private copy's shapes too. To publish, let `tools/publish.py` make the published copy: it takes
-out confirmers, confidential outcomes and the figures of internal ones, refuses figures nobody
-has decided on, and checks what's left with the published-copy shapes. Read the result before
+out confirmers, confidential outcomes and the figures and highlight snapshots of internal ones,
+refuses figures nobody has decided on and kept-back outcomes whose source highlight still has a
+figure in it, and checks what's left with the published-copy shapes. Read the result before
 publishing it: a description or a core highlight can still give a figure away.
 
 ## Building the site

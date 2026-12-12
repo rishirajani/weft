@@ -62,7 +62,7 @@ ANSWERS = {
         (PENALTIES, "stated"), (REPORT, "stated")],
     4: [(DELAYS, "change", "-18", "-12.0", "Lumen Freight", "Lumen Freight annual report 2024")],
     5: [(FOOD, "a baseline in an absolute unit, which with a percentage reveals an absolute figure"),
-        (FOOD, "a figure only the person states")],
+        (FOOD, "a figure the person states that nobody has published")],
 }
 
 # For each case: where the problem must be reported (the checker, the shapes as a violation or
@@ -112,7 +112,7 @@ CASES = {
                   ("Senior Data Analyst", "Same figure", "led", "Jordan Example")]},
         2: {"+": [("Different unit", "Senior Data Analyst", "stated"), ("Same figure", "Senior Data Analyst", "stated")]},
         3: {"+": [("Different unit", "stated"), ("Same figure", "stated")]},
-        5: {"+": [("Different unit", "a figure only the person states"), ("Same figure", "a figure only the person states")]}}),
+        5: {"+": [("Different unit", "a figure the person states that nobody has published"), ("Same figure", "a figure the person states that nobody has published")]}}),
     # from the independent review
     "confirmation-stated-by-confirmer.ttl": ("shapes", "stated by the person whose work it is about", []),
     "contribution-stated-by-other.ttl": ("shapes", "stated by its own person", []),
@@ -138,7 +138,7 @@ CASES = {
         # a fall of at least 10 against Lumen's fall of at most 5: they can't overlap, so they differ
         4: {"+": [("At least 10% fewer failed deliveries", "change", "at least -10", "at most -5", "Lumen Freight",
                    "Lumen Freight annual report 2024")]},
-        5: {"+": [("At least 10% fewer failed deliveries", "a figure only the person states")]}}),
+        5: {"+": [("At least 10% fewer failed deliveries", "a figure the person states that nobody has published")]}}),
     # the person reports a manager confirming an outcome they state, with no part recorded yet
     "own-outcome-confirmed.ttl": ("valid", None, {3: {"+": [("Wrote the team's onboarding guide", "confirmed (claimed)")]}}),
     "other-number-types.ttl": ("valid", None, {
@@ -146,7 +146,7 @@ CASES = {
                   ("Data Analyst", "Fewer support tickets", "led", "Jordan Example")]},
         2: {"+": [("Faster reports", "Data Analyst", "stated"), ("Fewer support tickets", "Data Analyst", "stated")]},
         3: {"+": [("Faster reports", "stated"), ("Fewer support tickets", "stated")]},
-        5: {"+": [("Faster reports", "a figure only the person states"), ("Fewer support tickets", "a figure only the person states"), ("Fewer support tickets", "a baseline in an absolute unit, which with a percentage reveals an absolute figure")]}}),
+        5: {"+": [("Faster reports", "a figure the person states that nobody has published"), ("Fewer support tickets", "a figure the person states that nobody has published"), ("Fewer support tickets", "a baseline in an absolute unit, which with a percentage reveals an absolute figure")]}}),
     # 0.2: units, qualifiers, level vs change, visibility, several authors
     "qualifier-on-range.ttl": ("shapes", "qualify a single value", []),
     "unknown-weft-unit.ttl": ("shapes", "one of Weft's own units", []),
@@ -187,7 +187,7 @@ CASES = {
                   ("Senior Data Analyst", "Returns processing time fell", "led", "A colleague at Lumen Freight")]},
         2: {"+": [("Returns processing time fell", "Senior Data Analyst", "stated")]},
         3: {"+": [("Returns processing time fell", "stated")]},
-        5: {"+": [("Returns processing time fell", "a figure only the person states")]}}),
+        5: {"+": [("Returns processing time fell", "a figure the person states that nobody has published")]}}),
     "unit-as-typed-string.ttl": (None, None, {}),
     "baseline-on-organisation-outcome.ttl": (None, None, {5: {"+": [
         ("Average delivery delay fell", "a baseline in an absolute unit, which with a percentage reveals an absolute figure")]}}),
@@ -219,6 +219,47 @@ def published_copy(g):
     public shapes' warning about them can be tested)."""
     from publish import publish
     return publish(g, allow_undecided=True)[0]
+
+
+def publish_edge_cases(example):
+    """tools/publish.py on cases found in review: a confirmer of a confidential outcome only,
+    figures that are IRIs, a kept-back figure still in its highlight, and an undecided
+    absolute baseline on someone else's published outcome."""
+    from publish import publish
+    failures = []
+    extra = """@prefix wfo: <https://w3id.org/weft/outcomes#> . @prefix schema: <https://schema.org/> .
+@prefix ex: <https://example.org/jordan#> .
+ex:x-auditor a schema:Person ; schema:name "Alice Auditor" .
+ex:k-penalties a wfo:Confirmation ; wfo:about ex:o-penalties ; wfo:standing wfo:standing-assessor ;
+  wfo:stance wfo:stance-confirms ; schema:dateCreated "2024-05-01" ; wfo:statedBy ex:me ; wfo:confirmedBy ex:x-auditor .
+ex:o-int a wfo:Outcome ; schema:description "Parcel damage fell" ; wfo:statedBy ex:me ; wfo:visibility wfo:visibility-internal ;
+  wfo:change ex:q-int .
+ex:q-int a schema:QuantitativeValue ; schema:value -37 ; schema:unitCode "P1" .
+ex:o-conf a wfo:Outcome ; schema:description "Contract value" ; wfo:statedBy ex:me ; wfo:visibility wfo:visibility-confidential ;
+  wfo:measure ex:q-conf .
+ex:q-conf a schema:QuantitativeValue ; schema:value 1234567 ; schema:unitCode "EUR" .
+"""
+    g = example + Graph().parse(data=extra, format="turtle")
+    out, refused = publish(g, allow_undecided=True)
+    EX = Namespace("https://example.org/jordan#")
+    left = [n for n in ("x-auditor", "q-int", "q-conf", "k-penalties") if (EX[n], None, None) in out or (None, None, EX[n]) in out]
+    if left or refused:
+        failures.append(f"publish.py edge cases: left {left}, refused {refused}")
+    # an internal outcome whose source highlight still has its figure in it is refused
+    leak = """@prefix wfo: <https://w3id.org/weft/outcomes#> . @prefix weft: <https://w3id.org/weft#> .
+@prefix ex: <https://example.org/jordan#> .
+ex:r-senior weft:highlight "Raised on-time deliveries by 3-4 points with delay alerts." .
+ex:o-ontime wfo:fromHighlight "Raised on-time deliveries by 3-4 points with delay alerts." .
+"""
+    _, refused = publish(example + Graph().parse(data=leak, format="turtle"), allow_undecided=True)
+    if not any("o-ontime" in r and "highlight" in r for r in refused):
+        failures.append(f"publish.py didn't refuse an internal figure still in its highlight: {refused}")
+    # an undecided baseline in an absolute unit is refused even on a published outcome
+    case = graph(CORE_EXAMPLE, EXAMPLE, NEGATIVE / "baseline-on-organisation-outcome.ttl")
+    _, refused = publish(case)
+    if len(refused) < 2:
+        failures.append(f"publish.py didn't refuse the undecided absolute baseline: {refused}")
+    return failures
 
 
 def shapes_report(data, private=False, public=False):
@@ -277,6 +318,7 @@ def main():
     leaks += ["the delay figure missing"] * ((EX["o-delays"], WFO.change, None) not in published)
     if leaks:
         failures.append(f"publish.py left or took out the wrong things: {leaks}")
+    failures += publish_edge_cases(example)
     # with RDFS inference over both vocabularies, the example still passes and every answer holds
     import owlrl
     closure = example + vocab
@@ -355,6 +397,8 @@ def main():
             expected = sorted([r[:-1] + (change[r[0]],) if r[0] in change else r for r in baseline[n]]
                               + list(change.get("+", [])))
             got = sorted(answer(data + labels, prefixes, qs[n]))
+            if sorted(answer(data, prefixes, qs[n])) != got:
+                failures.append(f"{name}: question {n} answers differently without the vocabulary loaded")
             if got != expected:
                 failures.append(f"{name}: question {n}: unexpected {sorted(set(got) - set(expected))}, "
                                 f"missing {sorted(set(expected) - set(got))}")

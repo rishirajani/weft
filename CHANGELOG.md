@@ -41,14 +41,19 @@ by ChatGPT). Published at `https://w3id.org/weft/1.2` and `https://w3id.org/weft
 - **Unit conversions only where they hold:** the basis point converts to P1 for levels;
   percentage points and times are for changes and no longer claim a UN/CEFACT equivalent
   (in 0.2, converting a change of 15 percentage points to P1 read as a 15% relative change).
-- **`tools/publish.py`** makes the published copy from the private one: it takes out
-  confirmers and their nodes when nothing else refers to them, confidential outcomes with
-  their contributions and confirmations, and the figures and highlight snapshots of internal
-  outcomes; it refuses figures without a visibility decision unless told otherwise; and it
-  checks the result. The tests use it.
+- **`tools/publish.py`** makes the published copy from the private one. It takes out every
+  confirmer link, and the confirmer's node when nothing else refers to it (including people
+  who only confirmed a confidential outcome); confidential outcomes with their contributions,
+  confirmations, figures and any node only they referred to; and the figures and highlight
+  snapshots of internal outcomes, whether a figure is a blank node or an IRI. It refuses the
+  figures question 5 lists (no visibility decision: a measure or change nobody else
+  published, or a baseline in an absolute unit) unless told otherwise, and any internal or
+  confidential outcome whose source highlight, published with its role or project, still has
+  a figure in it. Then it checks the result. The tests use it.
 - **Shapes:** a relative fall of more than 100 percent is a violation; times on a level or a
   baseline is a warning; an internal outcome's highlight snapshot with a digit in it is a
-  warning in the published copy; separate messages for "more than one" and "not one of the
+  warning in the published copy; the published-copy warning about undecided figures covers the
+  same figures as question 5 (an absolute baseline too, even on a published outcome); separate messages for "more than one" and "not one of the
   list" for visibility and qualifiers; `owl:versionInfo` and a corrected header on the private
   shapes; duplicate prefix lines removed.
 - **Competency questions:** question 5 no longer drops an outcome the person co-states with a
@@ -56,14 +61,17 @@ by ChatGPT). Published at `https://w3id.org/weft/1.2` and `https://w3id.org/weft
   labels without the vocabulary loaded, compares unit codes by their text (so `"P1"` and
   `"P1"^^xsd:string` match), skips results the person co-states, and says correctly that a
   contributor's own outcome needs no source; question 5 counts a baseline in times as
-  relative.
+  relative, and labels its first reason "a figure the person states that nobody has
+  published" (it was "a figure only the person states", which no longer fitted co-stated
+  outcomes).
 - **Wording:** "at most" on a positive figure means the value or less (it doesn't rule out the
   other side of zero); the qualifier definitions now say so.
 - **Breaking change in 0.2, recorded now:** 0.2 changed the meaning of `wfo:measure` from "a
   figure" to "the level reached". Data written for 0.1 that used `wfo:measure` for a change
   should move it to `wfo:change`. 0.3 records this with `owl:incompatibleWith` 0.1.
-- **Tests:** 64 cases (9 new); every question is also run without the vocabulary loaded, and the
-  example and all answers are checked again after RDFS inference over both vocabularies.
+- **Tests:** 64 cases (9 new), plus checks of `tools/publish.py` on the cases a review found; every
+  question is also run without the vocabulary loaded, on the example and on every passing case,
+  and the example and all answers are checked again after RDFS inference over both vocabularies.
 
 ## Weft Outcomes 0.2 (draft module) — 2026-12-11
 

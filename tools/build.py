@@ -727,7 +727,7 @@ def safe_output(out):
     if not out.exists():
         return
     here, target = ROOT.resolve(), out.resolve()
-    built = (target / ".weft-build").exists() or ((target / "weft.ttl").exists() and (target / "context.jsonld").exists())
+    built = (target / ".weft-build").exists() or all((target / f).exists() for f in ("weft.ttl", "context.jsonld", ".nojekyll", "outcomes"))
     source = here in target.parents and target.relative_to(here).parts[0] in (
         "ontology", "shapes", "examples", "tools", "tests", "releases", "w3id", ".git", ".github")
     if target == here or target in here.parents or source or not target.is_dir() or (any(target.iterdir()) and not built):

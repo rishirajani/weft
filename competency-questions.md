@@ -250,7 +250,7 @@ SELECT ?skillName WHERE {
 } ORDER BY ?skillName
 ```
 
-On the example: None, and that's the expected answer. The SHACL shapes warn about any skill that would appear here. "No recorded evidence" means the graph doesn't link it to anything the person did, not that the person lacks the skill.
+On the example: None, and that's the expected answer. The SHACL shapes warn about any skill that would appear here. A certification still being studied counts here as training towards the skill, though question 11 doesn't count it as certification evidence. "No recorded evidence" means the graph doesn't link it to anything the person did, not that the person lacks the skill.
 
 ### 13. Which skill areas does the person focus on, and which skills fall under each?
 

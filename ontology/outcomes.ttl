@@ -405,7 +405,7 @@ wfo:visibility-public a skos:Concept ;
 wfo:visibility-internal a skos:Concept ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "internal"@en ; skos:prefLabel "internal"@en , "intern"@de ;
-  rdfs:comment "The outcome may be published, but not its figures (measure, change or baseline). Its description should then not give the figure either."@en ;
+  rdfs:comment "The outcome may be published, but not its figures (measure, change or baseline). Its description, its highlight snapshot (wfo:fromHighlight) and the highlight on the role or project it came from should then not give the figure either."@en ;
   skos:definition "The outcome may be published without its figures."@en ;
   skos:inScheme wfo:visibilities ; skos:topConceptOf wfo:visibilities .
 
