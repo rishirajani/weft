@@ -720,8 +720,25 @@ def write_version(out, vocab, ttl_text, example, version_dir=None, page=None, sh
     (out / "index.html").write_text(page.read_text() if page else docs(vocab, example, version_dir))
 
 
+def safe_output(out):
+    """Refuse, before anything runs, an output folder the build would wrongly delete: the
+    repository, a folder above it, one of its source folders, or a folder with files in it
+    that this script didn't write."""
+    if not out.exists():
+        return
+    here, target = ROOT.resolve(), out.resolve()
+    built = (target / ".weft-build").exists() or ((target / "weft.ttl").exists() and (target / "context.jsonld").exists())
+    source = here in target.parents and target.relative_to(here).parts[0] in (
+        "ontology", "shapes", "examples", "tools", "tests", "releases", "w3id", ".git", ".github")
+    if target == here or target in here.parents or source or not target.is_dir() or (any(target.iterdir()) and not built):
+        print(f"Refusing to write the site to {target}: the build replaces its output folder, and this "
+              "isn't an earlier Weft build. Pick an empty or new folder.")
+        sys.exit(1)
+
+
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "site"
+    safe_output(out)
     from rdflib import Graph
     vocab = Graph().parse(ONTOLOGY_FILE, format="turtle")
     example = Graph().parse(EXAMPLE_FILE, format="turtle")
@@ -752,16 +769,7 @@ def main():
         sys.exit(1)
 
     if out.exists():
-        # only ever delete an earlier build: never the repository, a folder above it, one of its
-        # source folders, or a folder this script didn't write
-        here, target = ROOT.resolve(), out.resolve()
-        built = (target / ".weft-build").exists() or ((target / "weft.ttl").exists() and (target / "context.jsonld").exists())
-        source = here in target.parents and target.relative_to(here).parts[0] in (
-            "ontology", "shapes", "examples", "tools", "tests", "releases", "w3id", ".git", ".github")
-        if target == here or target in here.parents or source or (any(target.iterdir()) and not built):
-            print(f"Refusing to delete {target}: it isn't an earlier Weft build. Pick an empty or new folder.")
-            sys.exit(1)
-        shutil.rmtree(out)
+        shutil.rmtree(out)   # safe_output() checked at the start that this is an earlier build
     version = str(vocab.value(ONTOLOGY, OWL.versionInfo))
     ttl = ONTOLOGY_FILE.read_text()
     write_version(out, vocab, ttl, example)
