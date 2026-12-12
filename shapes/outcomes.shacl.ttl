@@ -23,14 +23,12 @@
 @prefix wfo:    <https://w3id.org/weft/outcomes#> .
 @prefix wfos:   <https://w3id.org/weft/outcomes/shapes#> .
 @prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix owl:    <http://www.w3.org/2002/07/owl#> .
 
 <https://w3id.org/weft/outcomes/shapes> a owl:Ontology ;
   rdfs:label "Weft Outcomes shapes"@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   owl:imports <https://w3id.org/weft/outcomes> ;
-  owl:versionInfo "0.2" ;
+  owl:versionInfo "0.3" ;
   sh:declare [ sh:prefix "wfo" ; sh:namespace "https://w3id.org/weft/outcomes#"^^xsd:anyURI ] ,
              [ sh:prefix "weft" ; sh:namespace "https://w3id.org/weft#"^^xsd:anyURI ] ,
              [ sh:prefix "schema" ; sh:namespace "https://schema.org/"^^xsd:anyURI ] ,
@@ -125,6 +123,18 @@ wfos:OutcomeDomain a sh:NodeShape ;
   sh:class wfo:Outcome ;
   sh:message "Only an outcome has a measure, a change, a baseline, a published source, a same result, a highlight or a visibility." .
 
+# wfo:figure is the parent of measure, change and baseline, for queries through a reasoner;
+# data says which kind a figure is. (Checked so that a reasoner's own figure triples pass.)
+wfos:NoBareFigure a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:figure ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "Write a figure as wfo:measure (the level reached), wfo:change (how much it moved) or wfo:baseline (the level before), not as wfo:figure itself." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:figure ?value .
+        FILTER NOT EXISTS { $this wfo:measure|wfo:change|wfo:baseline ?value }
+      }""" ] .
+
 wfos:QualifierDomain a sh:NodeShape ;
   sh:targetSubjectsOf wfo:qualifier ;
   sh:class schema:QuantitativeValue ;
@@ -154,8 +164,10 @@ wfos:Outcome a sh:NodeShape ;
   sh:property [ sh:path wfo:statedBy ; sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:node wfos:PersonOrOrganization ;
                 sh:message "An outcome is stated by one or more people or organisations." ] ;
   sh:property [ sh:path wfo:visibility ; sh:maxCount 1 ;
+                sh:message "An outcome has at most one visibility." ] ;
+  sh:property [ sh:path wfo:visibility ;
                 sh:in ( wfo:visibility-public wfo:visibility-internal wfo:visibility-confidential ) ;
-                sh:message "An outcome has at most one visibility: wfo:visibility-public, -internal or -confidential." ] ;
+                sh:message "A visibility is one of wfo:visibility-public, wfo:visibility-internal or wfo:visibility-confidential." ] ;
   sh:property [ sh:path wfo:publishedIn ; sh:nodeKind sh:IRI ;
                 sh:message "wfo:publishedIn points to a report, page or article node." ] ;
   sh:property [ sh:path wfo:sameResultAs ; sh:class wfo:Outcome ;
@@ -182,8 +194,10 @@ wfos:Quantity a sh:NodeShape ;
                         [ sh:in ( wfo:unit-basis-point wfo:unit-percentage-point wfo:unit-times ) ] ) ;
                 sh:message "A figure has exactly one unit code: one in the UN/CEFACT format (two or three capitals or digits), such as \"P1\" for percent, or one of Weft's own units (wfo:unit-basis-point, wfo:unit-percentage-point, wfo:unit-times). Only the format of a UN/CEFACT code is checked, not that it is in the list." ] ;
   sh:property [ sh:path wfo:qualifier ; sh:maxCount 1 ;
+                sh:message "A figure has at most one qualifier." ] ;
+  sh:property [ sh:path wfo:qualifier ;
                 sh:in ( wfo:qualifier-about wfo:qualifier-at-least wfo:qualifier-at-most wfo:qualifier-exactly ) ;
-                sh:message "A figure has at most one qualifier: about, at least, at most or exactly (wfo:qualifiers)." ] ;
+                sh:message "A qualifier is one of wfo:qualifier-about, wfo:qualifier-at-least, wfo:qualifier-at-most or wfo:qualifier-exactly." ] ;
   sh:property [ sh:path schema:value ; sh:maxCount 1 ;
                 sh:message "A quantity has at most one value." ] ;
   sh:property [ sh:path schema:minValue ; sh:maxCount 1 ;
@@ -246,6 +260,17 @@ wfos:PublishedOutcome a sh:NodeShape ;
         FILTER NOT EXISTS { ?c wfo:towards $this ; wfo:by ?value }
         FILTER NOT EXISTS { ?page a schema:ProfilePage ; schema:mainEntity ?value }
         FILTER NOT EXISTS { $this wfo:publishedIn ?where }
+      }""" ] ,
+    [ a sh:SPARQLConstraint ;
+      sh:message "An outcome has at most one outside author (someone other than the person and its contributors): its published source speaks for one party. Another party who published the same result gets an outcome of its own, linked with wfo:sameResultAs." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:statedBy ?value , ?other .
+        FILTER (?value != ?other && STR(?value) > STR(?other))
+        FILTER NOT EXISTS { ?c wfo:towards $this ; wfo:by ?value }
+        FILTER NOT EXISTS { ?page a schema:ProfilePage ; schema:mainEntity ?value }
+        FILTER NOT EXISTS { ?c2 wfo:towards $this ; wfo:by ?other }
+        FILTER NOT EXISTS { ?page2 a schema:ProfilePage ; schema:mainEntity ?other }
       }""" ] .
 
 # A change in times is the level after divided by the level before, so it is above zero.
@@ -257,6 +282,28 @@ wfos:Multiplier a sh:NodeShape ;
       sh:select """SELECT $this ?value WHERE {
         $this wfo:change ?q . ?q schema:unitCode wfo:unit-times ; schema:value|schema:minValue|schema:maxValue ?value .
         FILTER (isNumeric(?value) && ?value <= 0)
+      }""" ] .
+
+# A relative change can't fall more than all the way.
+wfos:PercentFall a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:change ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "A change in percent (P1) is relative, and nothing falls by more than 100 percent. A fall between two rates in points belongs in percentage points (wfo:unit-percentage-point)." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:change ?q . ?q schema:unitCode ?u ; schema:value|schema:minValue|schema:maxValue ?value .
+        FILTER (STR(?u) = "P1" && isNumeric(?value) && ?value < -100)
+      }""" ] .
+
+# Times is a multiplier: for changes, not levels.
+wfos:TimesOnLevel a sh:NodeShape ;
+  sh:targetSubjectsOf wfo:measure , wfo:baseline ;
+  sh:severity sh:Warning ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "Times (wfo:unit-times) is a multiplier, the level after divided by the level before, so it belongs on a change (wfo:change). A level that is a plain number is in C62." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:measure|wfo:baseline ?value . ?value schema:unitCode wfo:unit-times .
       }""" ] .
 
 # Percentage points are a difference between two rates: a change, not a level.

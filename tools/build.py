@@ -594,11 +594,11 @@ def outcomes_docs(vocab, example, version_dir=None):
 
 <h2 id="figures"><a href="#figures">Figures</a></h2>
 <ul class="plain">
-<li><b>A level or a change.</b> <a href="#measure"><code>wfo:measure</code></a> is the level reached (a reject rate of 5%), with <a href="#baseline"><code>wfo:baseline</code></a> for the level before (20%). <a href="#change"><code>wfo:change</code></a> is how much it moved, signed: “fell 40%” is −40 percent. Figures are compared like with like.</li>
-<li><b>Units.</b> A UN/CEFACT Recommendation 20 code wherever one fits (P1 percent, C62 one, KGM kilogram), and otherwise one of <a href="#units">Weft's own units</a>: basis point, percentage point and times. Each is an IRI, so it can't clash with a code UN/CEFACT adds later, and each says which code it converts to.</li>
+<li><b>A level or a change.</b> <a href="#measure"><code>wfo:measure</code></a> is the level reached (a reject rate of 5%), with <a href="#baseline"><code>wfo:baseline</code></a> for the level before (20%). <a href="#change"><code>wfo:change</code></a> is how much it moved, signed: “fell 40%” is −40 percent. All three are kinds of <a href="#figure"><code>wfo:figure</code></a>, side by side, so a reasoner never reads a change as a level. Figures are compared like with like.</li>
+<li><b>Units.</b> A UN/CEFACT Recommendation 20 code wherever one fits (P1 percent, C62 one, KGM kilogram), and otherwise one of <a href="#units">Weft's own units</a>: basis point, percentage point and times. Each is an IRI, so it can't clash with a code UN/CEFACT adds later. The basis point says which code it converts to as a level; percentage points and times are for changes and have no UN/CEFACT equivalent.</li>
 <li><b>How exact.</b> <a href="#qualifier"><code>wfo:qualifier</code></a>: about, at least, at most or exactly, each with the words people use for it (over, more than, up to, roughly, ~, and German ones), so “over 100” and “more than 100” are stored alike. At least and at most are about size, away from zero, so “fell by at least 10%” is −10 with at least.</li>
-<li><b>Who may see it.</b> <a href="#visibility"><code>wfo:visibility</code></a>: public; internal, published without its figures; or confidential, kept in the private copy. Decided once by the person; <a href="shapes-public.ttl">the published-copy shapes</a> check that what gets published keeps to it and names no confirmer.</li>
-<li><b>Several authors.</b> An outcome can be stated by more than one party, each vouching for it as written. Anyone other than the person and the outcome's contributors needs a published source; a colleague who agrees but hasn't published anything is a confirmation, not an author.</li>
+<li><b>Who may see it.</b> <a href="#visibility"><code>wfo:visibility</code></a>: public; internal, published without its figures; or confidential, kept in the private copy. Decided once by the person; <a href="shapes-public.ttl">the published-copy shapes</a> check that what gets published keeps to it and names no confirmer, and <a href="https://github.com/rishirajani/weft/blob/main/tools/publish.py"><code>tools/publish.py</code></a> makes that copy from the private one.</li>
+<li><b>Several authors.</b> An outcome can be stated by more than one party, each vouching for it as written: the person, the outcome's contributors, and at most one outside party, which needs a published source. A second outsider who published the same result gets an outcome of its own, linked with same result as; a colleague who agrees but hasn't published anything is a confirmation, not an author.</li>
 </ul>
 
 <h2 id="status"><a href="#status">How status is worked out</a></h2>
@@ -752,6 +752,15 @@ def main():
         sys.exit(1)
 
     if out.exists():
+        # only ever delete an earlier build: never the repository, a folder above it, one of its
+        # source folders, or a folder this script didn't write
+        here, target = ROOT.resolve(), out.resolve()
+        built = (target / ".weft-build").exists() or ((target / "weft.ttl").exists() and (target / "context.jsonld").exists())
+        source = here in target.parents and target.relative_to(here).parts[0] in (
+            "ontology", "shapes", "examples", "tools", "tests", "releases", "w3id", ".git", ".github")
+        if target == here or target in here.parents or source or (any(target.iterdir()) and not built):
+            print(f"Refusing to delete {target}: it isn't an earlier Weft build. Pick an empty or new folder.")
+            sys.exit(1)
         shutil.rmtree(out)
     version = str(vocab.value(ONTOLOGY, OWL.versionInfo))
     ttl = ONTOLOGY_FILE.read_text()
@@ -769,6 +778,7 @@ def main():
     shutil.copy(EXAMPLE_FILE, out / "examples" / "jordan.ttl")
     outcomes_version, outcomes_terms = write_outcomes(out, example)
     (out / ".nojekyll").write_text("")
+    (out / ".weft-build").write_text("Written by tools/build.py; the next build may replace this folder.\n")
     print(f"Weft {version}: {len(terms_of(vocab))} terms checked; the example uses all of them and passes the shapes. "
           f"Weft Outcomes {outcomes_version}: {outcomes_terms} terms. Site written to {out}.")
 

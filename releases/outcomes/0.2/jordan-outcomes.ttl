@@ -1,0 +1,199 @@
+# Outcomes for Jordan Example, the made-up person in jordan.ttl. Load the two files together.
+# Every Weft Outcomes term used in data appears at least once. The organisations, reports,
+# people and figures are fictional.
+#
+# Figures are levels (wfo:measure, with wfo:baseline for the level before) or changes
+# (wfo:change, signed: a fall is negative). Jordan has decided who may see most outcomes
+# (wfo:visibility); the food bank figures are still undecided, so the confidentiality
+# question lists them.
+#
+# Every confirmation here is claimed: Jordan reports it, so it is stated by Jordan, and any
+# status other than stated is shown as "(claimed)". The confirmers (ex:x-manager,
+# ex:x-colleague, and Lumen confirming as itself) are named, as the private copy requires; in
+# real data they are left out of anything published.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:x-manager a schema:Person ; schema:name "A manager at Lumen Freight" .
+ex:x-colleague a schema:Person ; schema:name "A colleague at Lumen Freight" .
+
+# --- Whose graph it is --------------------------------------------------------
+# The shapes need to know who the person is; a graph can also hold colleagues and confirmers.
+ex:profile a schema:ProfilePage ;
+  schema:mainEntity ex:me .
+
+# --- Delivery delays: Jordan's figure and Lumen's published one ---------------
+# A manager confirms Jordan's part, so the contribution is confirmed (claimed). A colleague
+# disputes Jordan's 18% figure, so that outcome is disputed: Jordan led the work, but how big
+# the result was is contested. Lumen published a fall of 12%. Both are changes in percent.
+
+ex:o-delays a wfo:Outcome ;
+  schema:description "Average delivery delay fell after the dashboard launched" ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -18 ; schema:unitCode "P1" ] ;
+  wfo:visibility wfo:visibility-public ;
+  schema:startDate "2023-10" ;
+  schema:endDate "2023-12" ;
+  wfo:statedBy ex:me .
+
+ex:c-delays a wfo:Contribution ;
+  wfo:towards ex:o-delays ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-led ;
+  wfo:through ex:p-dashboard ;
+  wfo:statedBy ex:me .
+
+ex:lumen-report-2024 a schema:Report ;
+  schema:name "Lumen Freight annual report 2024" ;
+  schema:url "https://example.org/lumen/annual-report-2024.pdf" .
+
+ex:o-delays-lumen a wfo:Outcome ;
+  schema:description "Average delivery delay fell" ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -12.0 ; schema:unitCode "P1" ] ;
+  schema:startDate "2023-10" ;
+  schema:endDate "2023-12" ;
+  wfo:statedBy ex:o-lumen ;
+  wfo:publishedIn ex:lumen-report-2024 ;
+  wfo:sameResultAs ex:o-delays .
+
+ex:k-delays-manager a wfo:Confirmation ;
+  wfo:about ex:c-delays ;
+  wfo:standing wfo:standing-manager ;
+  wfo:stance wfo:stance-confirms ;
+  wfo:confirmedBy ex:x-manager ;
+  wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-01-10T10:00:00Z"^^xsd:dateTime .
+
+ex:k-delays-colleague a wfo:Confirmation ;
+  wfo:about ex:o-delays ;
+  wfo:standing wfo:standing-colleague ;
+  wfo:stance wfo:stance-disputes ;
+  wfo:confirmedBy ex:x-colleague ;
+  wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-01-12T10:00:00Z"^^xsd:dateTime .
+
+# --- The weekly report: taken from the analyst role's highlight ------------------
+# Only a colleague confirms, so it shows as corroborated.
+
+ex:o-report a wfo:Outcome ;
+  schema:description "The weekly spreadsheet report was replaced by a daily dashboard" ;
+  wfo:fromHighlight "Replaced a weekly spreadsheet report with a SQL model and a dashboard the operations team checks every morning." ;
+  wfo:visibility wfo:visibility-public ;
+  wfo:statedBy ex:me .
+
+ex:c-report a wfo:Contribution ;
+  wfo:towards ex:o-report ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-led ;
+  wfo:through ex:r-analyst ;
+  wfo:statedBy ex:me .
+
+ex:k-report a wfo:Confirmation ;
+  wfo:about ex:c-report ;
+  wfo:standing wfo:standing-colleague ;
+  wfo:stance wfo:stance-confirms ;
+  wfo:confirmedBy ex:x-colleague ;
+  wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-01-11T10:00:00Z"^^xsd:dateTime .
+
+# --- The depot rollout: stated and published by Lumen ----------------------------
+# Jordan's part goes through the team award; Lumen confirms it as an organisation.
+
+ex:lumen-news-2024 a schema:NewsArticle ;
+  schema:name "Lumen Freight news, January 2024" ;
+  schema:url "https://example.org/lumen/news/2024-01-depots" .
+
+ex:o-depots a wfo:Outcome ;
+  schema:description "Depot analytics rolled out to three regional depots" ;
+  wfo:statedBy ex:o-lumen ;
+  wfo:publishedIn ex:lumen-news-2024 .
+
+ex:c-depots a wfo:Contribution ;
+  wfo:towards ex:o-depots ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-contributed ;
+  wfo:through ex:a-team ;
+  wfo:statedBy ex:me .
+
+ex:k-depots a wfo:Confirmation ;
+  wfo:about ex:c-depots ;
+  wfo:standing wfo:standing-organisation ;
+  wfo:stance wfo:stance-confirms ;
+  wfo:confirmedBy ex:o-lumen ;
+  wfo:statedBy ex:me ;
+  prov:generatedAtTime "2024-01-13T10:00:00Z"^^xsd:dateTime .
+
+# --- Food bank waste, during the gap year ------------------------------------------
+# Nobody else has confirmed it, so it shows as stated. The baseline in kilograms, together
+# with the percentage, reveals an absolute figure, and Jordan hasn't decided who may see it
+# yet: the confidentiality question lists both.
+
+ex:o-foodbank a wfo:Outcome ;
+  schema:description "Food waste at the food bank fell" ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -30 ; schema:unitCode "P1" ] ;
+  wfo:baseline [ a schema:QuantitativeValue ; schema:value 120 ; schema:unitCode "KGM" ;
+                 schema:description "per month" ] ;
+  wfo:statedBy ex:me .
+
+ex:c-foodbank a wfo:Contribution ;
+  wfo:towards ex:o-foodbank ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-supported ;
+  wfo:through ex:p-foodbank ;
+  wfo:statedBy ex:me .
+
+# --- As senior analyst: Weft's own units, qualifiers and visibility ------------------
+
+# On-time deliveries rose by about 3 to 4 percentage points: a change between two rates, so
+# in percentage points. Jordan may say it happened but not give the figure (internal).
+ex:o-ontime a wfo:Outcome ;
+  schema:description "On-time deliveries rose after the delay alerts went live" ;
+  wfo:change [ a schema:QuantitativeValue ; schema:minValue 3 ; schema:maxValue 4 ;
+               schema:unitCode wfo:unit-percentage-point ; wfo:qualifier wfo:qualifier-about ] ;
+  wfo:visibility wfo:visibility-internal ;
+  wfo:statedBy ex:me .
+
+ex:c-ontime a wfo:Contribution ;
+  wfo:towards ex:o-ontime ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-led ;
+  wfo:through ex:r-senior ;
+  wfo:statedBy ex:me .
+
+# More than twice as many routes planned per hour: a multiplier, at least 2. Stated by Jordan
+# and by Lumen, which published the same figure, so both are its authors.
+ex:o-routes a wfo:Outcome ;
+  schema:description "Routes planned per hour more than doubled with the new planning view" ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value 2 ;
+               schema:unitCode wfo:unit-times ; wfo:qualifier wfo:qualifier-at-least ] ;
+  wfo:visibility wfo:visibility-public ;
+  wfo:statedBy ex:me , ex:o-lumen ;
+  wfo:publishedIn ex:lumen-news-2024 .
+
+ex:c-routes a wfo:Contribution ;
+  wfo:towards ex:o-routes ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-contributed ;
+  wfo:through ex:r-senior ;
+  wfo:statedBy ex:me .
+
+# The late-delivery penalty rate went from 2.5% (the baseline) to 2.1% (the level reached,
+# wfo:measure): a fall of exactly 40 basis points. A business figure Jordan keeps in the
+# private copy (confidential).
+ex:o-penalties a wfo:Outcome ;
+  schema:description "The late-delivery penalty rate fell" ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 2.1 ; schema:unitCode "P1" ] ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -40 ;
+               schema:unitCode wfo:unit-basis-point ; wfo:qualifier wfo:qualifier-exactly ] ;
+  wfo:baseline [ a schema:QuantitativeValue ; schema:value 2.5 ; schema:unitCode "P1" ] ;
+  wfo:visibility wfo:visibility-confidential ;
+  wfo:statedBy ex:me .
+
+ex:c-penalties a wfo:Contribution ;
+  wfo:towards ex:o-penalties ;
+  wfo:by ex:me ;
+  wfo:as wfo:role-supported ;
+  wfo:through ex:r-senior ;
+  wfo:statedBy ex:me .

@@ -13,7 +13,7 @@
 <https://w3id.org/weft/shapes> a owl:Ontology ;
   rdfs:label "Weft shapes"@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-  owl:imports <https://w3id.org/weft> ;
+  owl:imports <https://w3id.org/weft/1.0> ;
   sh:declare [ sh:prefix "weft" ; sh:namespace "https://w3id.org/weft#"^^xsd:anyURI ] ,
              [ sh:prefix "schema" ; sh:namespace "https://schema.org/"^^xsd:anyURI ] .
 

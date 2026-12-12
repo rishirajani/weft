@@ -1,0 +1,12 @@
+# A colleague who focuses on the same skill area as Jordan but has done nothing with dbt or
+# Python: Jordan's experience doesn't back her skills (Weft 1.1's shape let it).
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:sam a schema:Person ; schema:name "Sam Colleague" ; weft:kind "Person" ;
+  weft:worksAs ex:r-sam ; weft:focusOn ex:g-data .
+ex:r-sam a schema:OrganizationRole ; schema:name "Operations Lead" ; weft:kind "Role" ; schema:startDate "2019-01" ;
+  weft:at ex:o-lumen ; weft:used ex:s-sql , ex:s-sheets .

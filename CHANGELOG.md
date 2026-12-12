@@ -4,6 +4,67 @@ Weft follows [semantic versioning](https://semver.org/) for its terms: a minor v
 terms or loosens constraints; a major version removes or changes the meaning of a term.
 Every version stays available at `https://w3id.org/weft/<version>`.
 
+## Weft 1.2 and Weft Outcomes 0.3 (draft module) — 2026-12-13
+
+One release for both, after two reviews of 1.1 and 0.2 (an independent agent review and one
+by ChatGPT). Published at `https://w3id.org/weft/1.2` and `https://w3id.org/weft/outcomes/0.3`;
+1.1 and Outcomes 0.2 are kept whole in `releases/1.1/` and `releases/outcomes/0.2/`.
+
+### Weft 1.2
+
+- **Competency question 11** counts only certifications the person holds (`weft:holds`) as
+  certification evidence. 1.1 also counted ones still being studied; they remain training, and
+  questions 6 and 14 still count them.
+- **The "skill backed by experience" warning is checked per person**, like question 12: in a
+  graph with several people, one person's experience no longer silences the warning for
+  another person who has the same skill area. A skill in no one's skill area is still backed
+  by anyone's experience.
+- **Dates must exist in the calendar:** 2026-02-31 and 29 February outside a leap year are now
+  violations (1.1 checked only the format). Data with such dates was already wrong.
+- **Tooling:** exact library versions in `requirements.txt`, used by CI; the build refuses to
+  delete a folder that isn't an earlier build; the frozen shapes in `releases/` import the
+  versioned IRIs of their own version.
+- **Tests:** 22 core cases (3 new); the core case runner can now expect a row to disappear.
+
+### Weft Outcomes 0.3
+
+- **`wfo:figure`**, the parent of `wfo:measure` (the level reached), `wfo:change` and
+  `wfo:baseline`. In 0.2 `wfo:change` was a subproperty of `wfo:measure`, so under RDFS
+  inference every change also counted as a level: that broke the one-measure rule, the
+  percentage-point warning and question 4. The three are now siblings. `wfo:figure` isn't
+  written in data; a shape says so.
+- **At most one outside author per outcome** (anyone but the person and its contributors). One
+  published source can't speak for several outside parties; a second one who published the
+  same result gets an outcome of its own, linked with `wfo:sameResultAs`. Data from 0.2 with two
+  outside authors on one outcome now fails, which is why 0.3 doesn't claim backward
+  compatibility with 0.2.
+- **Unit conversions only where they hold:** the basis point converts to P1 for levels;
+  percentage points and times are for changes and no longer claim a UN/CEFACT equivalent
+  (in 0.2, converting a change of 15 percentage points to P1 read as a 15% relative change).
+- **`tools/publish.py`** makes the published copy from the private one: it takes out
+  confirmers and their nodes when nothing else refers to them, confidential outcomes with
+  their contributions and confirmations, and the figures and highlight snapshots of internal
+  outcomes; it refuses figures without a visibility decision unless told otherwise; and it
+  checks the result. The tests use it.
+- **Shapes:** a relative fall of more than 100 percent is a violation; times on a level or a
+  baseline is a warning; an internal outcome's highlight snapshot with a digit in it is a
+  warning in the published copy; separate messages for "more than one" and "not one of the
+  list" for visibility and qualifiers; `owl:versionInfo` and a corrected header on the private
+  shapes; duplicate prefix lines removed.
+- **Competency questions:** question 5 no longer drops an outcome the person co-states with a
+  colleague who also contributed; question 4 matches qualifiers and question 1 its role
+  labels without the vocabulary loaded, compares unit codes by their text (so `"P1"` and
+  `"P1"^^xsd:string` match), skips results the person co-states, and says correctly that a
+  contributor's own outcome needs no source; question 5 counts a baseline in times as
+  relative.
+- **Wording:** "at most" on a positive figure means the value or less (it doesn't rule out the
+  other side of zero); the qualifier definitions now say so.
+- **Breaking change in 0.2, recorded now:** 0.2 changed the meaning of `wfo:measure` from "a
+  figure" to "the level reached". Data written for 0.1 that used `wfo:measure` for a change
+  should move it to `wfo:change`. 0.3 records this with `owl:incompatibleWith` 0.1.
+- **Tests:** 64 cases (9 new); every question is also run without the vocabulary loaded, and the
+  example and all answers are checked again after RDFS inference over both vocabularies.
+
 ## Weft Outcomes 0.2 (draft module) — 2026-12-11
 
 From using 0.1 on a real career graph (Graph Resume's eleven outcomes). Published at

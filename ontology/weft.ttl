@@ -42,11 +42,11 @@ Outcomes module) is a harder one, and Weft keeps the two apart rather than mixin
   dcterms:rights "© 2026 Rishi Rajani. Weft and its documentation are licensed under CC BY 4.0. Data described with Weft belongs to whoever publishes it."@en ;
   dcterms:created "2026-10"^^xsd:gYearMonth ;
   dcterms:issued "2026-11-05"^^xsd:date ;
-  dcterms:modified "2026-12-11"^^xsd:date ;
-  owl:versionInfo "1.1" ;
-  owl:versionIRI <https://w3id.org/weft/1.1> ;
-  owl:priorVersion <https://w3id.org/weft/1.0> ;
-  owl:backwardCompatibleWith <https://w3id.org/weft/1.0> ;
+  dcterms:modified "2026-12-13"^^xsd:date ;
+  owl:versionInfo "1.2" ;
+  owl:versionIRI <https://w3id.org/weft/1.2> ;
+  owl:priorVersion <https://w3id.org/weft/1.1> ;
+  owl:backwardCompatibleWith <https://w3id.org/weft/1.1> ;
   vann:preferredNamespacePrefix "weft" ;
   vann:preferredNamespaceUri "https://w3id.org/weft#" ;
   dcterms:source <https://github.com/rishirajani/weft> ;

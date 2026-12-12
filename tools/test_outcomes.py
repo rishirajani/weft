@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-from rdflib import Graph, Namespace, URIRef
+from rdflib import Literal, Graph, Namespace, URIRef
 from rdflib.namespace import RDF
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -171,6 +171,24 @@ CASES = {
     # anyone who published a figure is compared, not only an organisation
     "colleague-published-figure.ttl": (None, None, {4: {"+": [
         (ROUTES, "change", "at least 2", "1.5", "A colleague at Lumen Freight", "How we cut route planning time")]}}),
+    # 0.3: figure kinds, one outside author, impossible falls, messages, the published copy
+    "second-outside-author.ttl": ("shapes", "at most one outside author", []),
+    "bare-figure.ttl": ("shapes", "not as wfo:figure itself", []),
+    "percent-fall-over-100.ttl": ("shapes", "nothing falls by more than 100 percent", []),
+    "times-on-level.ttl": ("warning", "Times (wfo:unit-times) is a multiplier", {
+        1: {"+": [("Senior Data Analyst", "Throughput reached", "led", "Jordan Example")]},
+        2: {"+": [("Throughput reached", "Senior Data Analyst", "stated")]},
+        3: {"+": [("Throughput reached", "stated")]}}),
+    "visibility-literal.ttl": ("shapes", "A visibility is one of", []),
+    "qualifier-literal.ttl": ("shapes", "A qualifier is one of", []),
+    "public-internal-highlight.ttl": ("public-warning", "the highlight it was taken from", []),
+    "co-stated-with-contributor.ttl": (None, None, {
+        1: {"+": [("Senior Data Analyst", "Returns processing time fell", "led", "Jordan Example"),
+                  ("Senior Data Analyst", "Returns processing time fell", "led", "A colleague at Lumen Freight")]},
+        2: {"+": [("Returns processing time fell", "Senior Data Analyst", "stated")]},
+        3: {"+": [("Returns processing time fell", "stated")]},
+        5: {"+": [("Returns processing time fell", "a figure only the person states")]}}),
+    "unit-as-typed-string.ttl": (None, None, {}),
     "baseline-on-organisation-outcome.ttl": (None, None, {5: {"+": [
         ("Average delivery delay fell", "a baseline in an absolute unit, which with a percentage reveals an absolute figure")]}}),
 }
@@ -197,27 +215,10 @@ WFO_CONFIRMED_BY = WFO.confirmedBy
 
 
 def published_copy(g):
-    """What Jordan would publish: no confirmers, no confidential outcomes (with their
-    contributions and confirmations), and no figures on internal outcomes."""
-    out = Graph() + g
-    out.remove((None, WFO_CONFIRMED_BY, None))
-    for o in list(out.subjects(WFO.visibility, WFO["visibility-confidential"])):
-        parts = list(out.subjects(WFO.towards, o))
-        for x in [o, *parts]:
-            for k in list(out.subjects(WFO.about, x)):
-                out.remove((k, None, None))
-        for x in parts:
-            out.remove((x, None, None))
-        for q in list(out.objects(o, None)):
-            if (q, RDF.type, None) in out and not isinstance(q, URIRef):
-                out.remove((q, None, None))
-        out.remove((o, None, None))
-    for o in list(out.subjects(WFO.visibility, WFO["visibility-internal"])):
-        for prop in (WFO.measure, WFO.change, WFO.baseline):
-            for q in list(out.objects(o, prop)):
-                out.remove((q, None, None))
-                out.remove((o, prop, q))
-    return out
+    """What Jordan would publish, made by tools/publish.py (undecided figures allowed, so the
+    public shapes' warning about them can be tested)."""
+    from publish import publish
+    return publish(g, allow_undecided=True)[0]
 
 
 def shapes_report(data, private=False, public=False):
@@ -250,7 +251,8 @@ def main():
                     if (None, t, None) not in example and (None, RDF.type, t) not in example
                     and (t, RDF.type, Namespace("http://www.w3.org/2004/02/skos/core#").Concept) not in vocab
                     and (t, RDF.type, Namespace("http://www.w3.org/2004/02/skos/core#").ConceptScheme) not in vocab)
-    unused = [u for u in unused if (WFO[u], RDF.type, Namespace("http://www.w3.org/2002/07/owl#").AnnotationProperty) not in vocab]
+    unused = [u for u in unused if (WFO[u], RDF.type, Namespace("http://www.w3.org/2002/07/owl#").AnnotationProperty) not in vocab
+              and u != "figure"]   # the parent of measure, change and baseline: never written in data
     if unused:
         failures.append("the example doesn't use: " + ", ".join(unused))
     published = published_copy(example)
@@ -262,6 +264,41 @@ def main():
     found = shapes_report(example, public=True)
     if not any("never names a confirmer" in m for m in found["Violation"]) or not any("confidential" in m for m in found["Violation"]):
         failures.append("public shapes didn't stop the private copy (confirmers, a confidential outcome)")
+    # the publishing tool: refuses undecided figures, and takes out what it should
+    from publish import publish
+    _, refused = publish(example)
+    if len(refused) != 1 or "o-foodbank" not in refused[0]:
+        failures.append(f"publish.py should refuse only the food bank's undecided figures, got {refused}")
+    EX = Namespace("https://example.org/jordan#")
+    leaks = [str(x) for x in (EX["x-manager"], EX["x-colleague"], EX["o-penalties"], EX["c-penalties"])
+             if (x, None, None) in published or (None, None, x) in published]
+    leaks += ["a confirmedBy link"] * ((None, WFO.confirmedBy, None) in published)
+    leaks += ["an internal figure"] * any((EX["o-ontime"], f, None) in published for f in (WFO.measure, WFO.change, WFO.baseline))
+    leaks += ["the delay figure missing"] * ((EX["o-delays"], WFO.change, None) not in published)
+    if leaks:
+        failures.append(f"publish.py left or took out the wrong things: {leaks}")
+    # with RDFS inference over both vocabularies, the example still passes and every answer holds
+    import owlrl
+    closure = example + vocab
+    owlrl.DeductiveClosure(owlrl.RDFS_Semantics).expand(closure)
+    # keep what the reasoner says about the data, not about the vocabularies' own terms
+    terms = set(vocab.subjects()) | set(vocab.objects())
+    inferred = Graph()
+    for t in closure:
+        # literal values are kept as written: no Weft property has a literal-valued subproperty,
+        # and owlrl's literal handling can otherwise merge "Award" with "Award"@en
+        if isinstance(t[0], Literal) or isinstance(t[2], Literal) or t[0] in terms:
+            continue
+        if str(t[0]).startswith(("http://www.w3.org/", "https://schema.org/", str(WFO), "https://w3id.org/weft#")):
+            continue
+        inferred.add(t)
+    inferred += example
+    found = shapes_report(inferred, private=True)
+    failures += [f"under RDFS inference: {m}" for m in found["Violation"] + found["Warning"]]
+    for n, q in qs.items():
+        got, want = sorted(set(answer(inferred, prefixes, q))), sorted(set(ANSWERS.get(n, [])))
+        if got != want:
+            failures.append(f"under RDFS inference, question {n}: unexpected {sorted(set(got) - set(want))}, missing {sorted(set(want) - set(got))}")
 
     # 2. the competency questions
     example_with_labels = example + labels
@@ -273,15 +310,19 @@ def main():
         baseline[n] = got
         if got != sorted(ANSWERS.get(n, [])):
             failures.append(f"question {n} answers {got}, not what the page says")
+        # the questions don't depend on the vocabulary being loaded
+        if sorted(answer(example, prefixes, q)) != got:
+            failures.append(f"question {n} answers differently without the vocabulary loaded")
 
     # 3. the cases that must fail
     for name, (kind, message, unchanged) in sorted(CASES.items()):
         path = NEGATIVE / name
-        data = graph(CORE_EXAMPLE, EXAMPLE, path)
+        data = graph(CORE_EXAMPLE, EXAMPLE)
         # a case can take something out of the example: a line "# remove: <IRI>" drops every
-        # triple about that node
+        # triple about that node, before the case's own triples are added
         for iri in re.findall(r"^# remove: <(\S+)>", path.read_text(), re.M):
             data.remove((URIRef(iri), None, None))
+        data.parse(path, format="turtle")
         if kind == "checker":
             errs = check_data(vocab, data, name)
             if not any(message in e for e in errs):

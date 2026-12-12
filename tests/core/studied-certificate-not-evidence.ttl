@@ -1,0 +1,11 @@
+# A certification Jordan is still studying for, which would show Python once held: it isn't
+# certification evidence yet (question 11 stays the same), but it is training.
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:me weft:studied ex:c-python .
+ex:c-python a schema:EducationalOccupationalCredential ; schema:name "Python Data Associate" ;
+  weft:kind "Certification" ; schema:startDate "2026-10" ; weft:shows ex:s-python .

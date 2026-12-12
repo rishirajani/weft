@@ -1,0 +1,10 @@
+# An internal outcome whose highlight snapshot gives the figure away in the published copy.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-ontime2 a wfo:Outcome ; schema:description "On-time deliveries rose" ; wfo:statedBy ex:me ; wfo:visibility wfo:visibility-internal ;
+  wfo:fromHighlight "On-time deliveries rose 4 points after the alerts went live." .

@@ -66,7 +66,9 @@ SELECT DISTINCT ?item ?outcome ?role ?statedBy WHERE {
   ?i schema:name ?item .
   ?o schema:description ?outcome ; wfo:statedBy ?s .
   ?s schema:name ?statedBy .
-  ?r skos:prefLabel ?role .
+  # the role's label, or its name when the vocabulary isn't loaded
+  OPTIONAL { ?r skos:prefLabel ?label . FILTER (LANG(?label) = "en") }
+  BIND (COALESCE(?label, STRAFTER(STR(?r), "role-")) AS ?role)
 } ORDER BY ?item
 ```
 
@@ -165,9 +167,10 @@ stated; routes planned per hour is listed because Jordan is one of its two autho
 
 Terms: `sameResultAs`, `measure`, `change`, `qualifier`, `publishedIn`, `statedBy`
 
-Anyone else who states an outcome publishes it (the shapes require `publishedIn`): a company's
-report, a manager's post, a client's case study. This lists where such a published figure for
-the same result doesn't match the person's.
+An outside party who states an outcome (anyone but the person and its contributors) has
+published it: the shapes require `publishedIn`. That can be a company's report, a manager's
+post or a client's case study. This lists where such a published figure for the same result
+doesn't match the person's. A contributor's own outcome needs no source, so it isn't compared.
 
 ```sparql
 SELECT DISTINCT ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
@@ -176,6 +179,7 @@ SELECT DISTINCT ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
   ?a wfo:statedBy ?p ; schema:description ?outcome .
   ?b wfo:statedBy ?o ; wfo:publishedIn ?r .
   FILTER (?o != ?p && ?a != ?b)
+  FILTER NOT EXISTS { ?b wfo:statedBy ?p }   # a result the person co-states isn't someone else's figure
   OPTIONAL { ?o schema:name ?oName }  OPTIONAL { ?r schema:name ?rName }
   BIND (COALESCE(?oName, STR(?o)) AS ?them)  BIND (COALESCE(?rName, STR(?r)) AS ?source)
 
@@ -183,13 +187,17 @@ SELECT DISTINCT ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
   { ?a wfo:change ?m1 . ?b wfo:change ?m2 . BIND ("change" AS ?kind) }
   UNION
   { ?a wfo:measure ?m1 . ?b wfo:measure ?m2 . BIND ("level" AS ?kind) }
-  ?m1 schema:unitCode ?unit .
-  ?m2 schema:unitCode ?unit .          # only figures in the same unit are compared
+  ?m1 schema:unitCode ?unit1 .
+  ?m2 schema:unitCode ?unit2 .
+  FILTER (STR(?unit1) = STR(?unit2))   # only figures in the same unit are compared
 
   OPTIONAL { ?m1 schema:value ?v1 }  OPTIONAL { ?m1 schema:minValue ?lo1 }  OPTIONAL { ?m1 schema:maxValue ?hi1 }
   OPTIONAL { ?m2 schema:value ?v2 }  OPTIONAL { ?m2 schema:minValue ?lo2 }  OPTIONAL { ?m2 schema:maxValue ?hi2 }
-  OPTIONAL { ?m1 wfo:qualifier ?q1 . ?q1 skos:prefLabel ?ql1 . FILTER (LANG(?ql1) = "en") }
-  OPTIONAL { ?m2 wfo:qualifier ?q2 . ?q2 skos:prefLabel ?ql2 . FILTER (LANG(?ql2) = "en") }
+  # the qualifier counts even when the vocabulary isn't loaded; only its label needs it
+  OPTIONAL { ?m1 wfo:qualifier ?q1 OPTIONAL { ?q1 skos:prefLabel ?l1 . FILTER (LANG(?l1) = "en") } }
+  OPTIONAL { ?m2 wfo:qualifier ?q2 OPTIONAL { ?q2 skos:prefLabel ?l2 . FILTER (LANG(?l2) = "en") } }
+  BIND (COALESCE(?l1, REPLACE(STRAFTER(STR(?q1), "qualifier-"), "-", " ")) AS ?ql1)
+  BIND (COALESCE(?l2, REPLACE(STRAFTER(STR(?q2), "qualifier-"), "-", " ")) AS ?ql2)
 
   # the bounds of each figure. At least and at most are about size, away from zero: "fell by
   # at least 10%" is -10 or lower, "rose by at least 10%" is 10 or higher
@@ -207,8 +215,8 @@ SELECT DISTINCT ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
         IF(BOUND(?lo1), CONCAT("at least ", STR(?lo1)), CONCAT("at most ", STR(?hi1))))) AS ?f1)
   BIND (IF(BOUND(?v2), STR(?v2), IF(BOUND(?lo2) && BOUND(?hi2), CONCAT(STR(?lo2), " to ", STR(?hi2)),
         IF(BOUND(?lo2), CONCAT("at least ", STR(?lo2)), CONCAT("at most ", STR(?hi2))))) AS ?f2)
-  BIND (IF(BOUND(?ql1), CONCAT(?ql1, " ", ?f1), ?f1) AS ?mine)
-  BIND (IF(BOUND(?ql2), CONCAT(?ql2, " ", ?f2), ?f2) AS ?theirs)
+  BIND (IF(BOUND(?q1), CONCAT(?ql1, " ", ?f1), ?f1) AS ?mine)
+  BIND (IF(BOUND(?q2), CONCAT(?ql2, " ", ?f2), ?f2) AS ?theirs)
 
   # the two figures (or ranges) don't overlap
   FILTER ((BOUND(?high1) && BOUND(?low2) && xsd:decimal(?low2) > xsd:decimal(?high1))
@@ -233,8 +241,8 @@ visibility the person has decided (public, internal or confidential) isn't liste
 every figure the person states that hasn't been published is listed, and every baseline in an
 absolute unit, even on someone else's outcome, because the graph can't show who added it. A
 baseline in kilograms, a count or money, with a percentage change, reveals an absolute figure; a
-baseline that is itself a rate (percent, percentage points, basis points) doesn't. Only another
-person's own outcomes are left out.
+baseline that is itself a rate (percent, percentage points, basis points) or a multiplier
+doesn't. Only another person's own outcomes are left out, unless the person states them too.
 
 ```sparql
 SELECT DISTINCT ?outcome ?what WHERE {
@@ -246,10 +254,12 @@ SELECT DISTINCT ?outcome ?what WHERE {
     BIND ("a figure only the person states" AS ?what) }
   UNION
   { ?o wfo:baseline/schema:unitCode ?unit .
-    FILTER (?unit NOT IN ("P1", wfo:unit-percentage-point, wfo:unit-basis-point))
+    FILTER (STR(?unit) NOT IN ("P1", STR(wfo:unit-percentage-point), STR(wfo:unit-basis-point), STR(wfo:unit-times)))
     BIND ("a baseline in an absolute unit, which with a percentage reveals an absolute figure" AS ?what) }
-  # leave out another person's own claim: an outcome they state and have a part in
-  FILTER NOT EXISTS { ?o wfo:statedBy ?q . ?cq wfo:towards ?o ; wfo:by ?q . FILTER (?q != ?p) }
+  # leave out another person's own claim: an outcome they state and have a part in, unless
+  # the person states it too
+  FILTER NOT EXISTS { ?o wfo:statedBy ?q . ?cq wfo:towards ?o ; wfo:by ?q . FILTER (?q != ?p)
+                      FILTER NOT EXISTS { ?o wfo:statedBy ?p } }
 } ORDER BY ?outcome ?what
 ```
 

@@ -229,13 +229,13 @@ Terms: `shows`
 ```sparql
 SELECT DISTINCT ?certName ?skillName WHERE {
   VALUES ?p { ex:me }
-  ?p weft:holds|weft:studied ?cert .
+  ?p weft:holds ?cert .
   ?cert weft:shows ?skill .
   ?cert schema:name ?certName . ?skill schema:name ?skillName .
 }
 ```
 
-On the example: Cloud Data Practitioner is evidence of SQL.
+On the example: Cloud Data Practitioner is evidence of SQL. Only a certification the person holds counts; one still being studied (`weft:studied`) isn't certification evidence yet, though questions 6 and 14 still count it as something the person is working on. (Weft 1.1 counted studied ones too.)
 
 ### 12. Which skills in the person's skill areas have no recorded evidence in their own experience?
 
