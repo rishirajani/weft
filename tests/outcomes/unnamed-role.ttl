@@ -1,0 +1,8 @@
+# drop: <https://example.org/jordan#r-senior> <https://schema.org/name>
+# The senior analyst role without a name, which the shapes don't require: questions 1 and 2
+# keep its rows and show its IRI.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+

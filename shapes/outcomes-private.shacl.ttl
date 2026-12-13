@@ -17,7 +17,7 @@
   rdfs:label "Weft Outcomes shapes for the private copy"@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   owl:versionInfo "0.3" ;
-  owl:imports <https://w3id.org/weft/outcomes/shapes> .
+  owl:imports <https://w3id.org/weft/outcomes/0.3/shapes> .
 
 wfos:PrivateConfirmation a sh:NodeShape ;
   sh:targetClass wfo:Confirmation ;

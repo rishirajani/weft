@@ -1,0 +1,12 @@
+# Two different statements with the same description (the module keeps different statements
+# about one result apart): every question keeps a row for each.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-ontime-2 a wfo:Outcome ;
+  schema:description "On-time deliveries rose after the delay alerts went live" ;
+  wfo:visibility wfo:visibility-internal ; wfo:statedBy ex:me .
+ex:c-ontime-2 a wfo:Contribution ; wfo:towards ex:o-ontime-2 ; wfo:by ex:me ;
+  wfo:as wfo:role-led ; wfo:through ex:r-senior ; wfo:statedBy ex:me .

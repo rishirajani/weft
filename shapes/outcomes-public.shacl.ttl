@@ -15,7 +15,7 @@
   rdfs:label "Weft Outcomes shapes for the published copy"@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   owl:versionInfo "0.3" ;
-  owl:imports <https://w3id.org/weft/outcomes/shapes> .
+  owl:imports <https://w3id.org/weft/outcomes/0.3/shapes> .
 
 # Confirmers are personal data about someone else: never published.
 wfos:PublicConfirmation a sh:NodeShape ;

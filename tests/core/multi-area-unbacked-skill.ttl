@@ -1,0 +1,7 @@
+# A skill in both of the areas Jordan focuses on, with nothing Jordan did behind it: question
+# 12 lists it once, not once per area.
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:s-r a schema:DefinedTerm ; schema:name "R" ; weft:kind "Skill" ; weft:inGroup ex:g-data , ex:g-stats .

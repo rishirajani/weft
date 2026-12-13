@@ -596,7 +596,7 @@ def outcomes_docs(vocab, example, version_dir=None):
 <ul class="plain">
 <li><b>A level or a change.</b> <a href="#measure"><code>wfo:measure</code></a> is the level reached (a reject rate of 5%), with <a href="#baseline"><code>wfo:baseline</code></a> for the level before (20%). <a href="#change"><code>wfo:change</code></a> is how much it moved, signed: “fell 40%” is −40 percent. All three are kinds of <a href="#figure"><code>wfo:figure</code></a>, side by side, so a reasoner never reads a change as a level. Figures are compared like with like.</li>
 <li><b>Units.</b> A UN/CEFACT Recommendation 20 code wherever one fits (P1 percent, C62 one, KGM kilogram), and otherwise one of <a href="#units">Weft's own units</a>: basis point, percentage point and times. Each is an IRI, so it can't clash with a code UN/CEFACT adds later. The basis point says which code it converts to as a level; percentage points and times are for changes and have no UN/CEFACT equivalent.</li>
-<li><b>How exact.</b> <a href="#qualifier"><code>wfo:qualifier</code></a>: about, at least, at most or exactly, each with the words people use for it (over, more than, up to, roughly, ~, and German ones), so “over 100” and “more than 100” are stored alike. At least and at most are about size, away from zero, so “fell by at least 10%” is −10 with at least.</li>
+<li><b>How exact.</b> <a href="#qualifier"><code>wfo:qualifier</code></a>: about, at least, at most or exactly, each with the words people use for it (over, more than, up to, roughly, ~, and German ones), so “over 100” and “more than 100” are stored alike. At least and at most are one-sided bounds that follow the figure’s sign: “fell by at least 10%” is −10 with at least (−10 or lower), “up to 5%” is 5 with at most (5 or less).</li>
 <li><b>Who may see it.</b> <a href="#visibility"><code>wfo:visibility</code></a>: public; internal, published without its figures; or confidential, kept in the private copy. Decided once by the person; <a href="shapes-public.ttl">the published-copy shapes</a> check that what gets published keeps to it and names no confirmer, and <a href="https://github.com/rishirajani/weft/blob/main/tools/publish.py"><code>tools/publish.py</code></a> makes that copy from the private one.</li>
 <li><b>Several authors.</b> An outcome can be stated by more than one party, each vouching for it as written: the person, the outcome's contributors, and at most one outside party, which needs a published source. A second outsider who published the same result gets an outcome of its own, linked with same result as; a colleague who agrees but hasn't published anything is a confirmation, not an author.</li>
 </ul>
@@ -702,9 +702,12 @@ def write_outcomes(out, core_example):
 
 
 # ---------------------------------------------------------------- build
-def write_version(out, vocab, ttl_text, example, version_dir=None, page=None, shapes=None, example_file=None):
+def write_version(out, vocab, ttl_text, example, version_dir=None, page=None, shapes=None, example_file=None,
+                  questions=None):
     out.mkdir(parents=True, exist_ok=True)
     (out / "weft.ttl").write_text(ttl_text)
+    if questions:
+        shutil.copy(questions, out / "competency-questions.md")
     # a version directory has its own shapes and example, so its rules stay with it
     if shapes:
         shutil.copy(shapes, out / "shapes.ttl")
@@ -718,6 +721,39 @@ def write_version(out, vocab, ttl_text, example, version_dir=None, page=None, sh
     (out / "weft.nt").write_text(vocab.serialize(format="nt"))
     # a release keeps the page it was published with
     (out / "index.html").write_text(page.read_text() if page else docs(vocab, example, version_dir))
+
+
+CORE_BUNDLE = ("weft.ttl", "weft.jsonld", "weft.rdf", "weft.nt", "index.html", "shapes.ttl",
+               "examples/jordan.ttl", "competency-questions.md")
+OUTCOMES_BUNDLE = ("outcomes.ttl", "outcomes.jsonld", "outcomes.rdf", "outcomes.nt", "index.html", "shapes.ttl",
+                   "shapes-private.ttl", "examples/jordan-outcomes.ttl", "competency-questions.md")
+
+
+def stale_imports(core_version, outcomes_version):
+    """The current shapes import the versioned IRIs of the current versions, so a release is
+    reproducible from the day it is published; a version bump has to bump them too."""
+    want = {ROOT / "shapes" / "weft.shacl.ttl": f"https://w3id.org/weft/{core_version}",
+            ROOT / "shapes" / "outcomes.shacl.ttl": f"https://w3id.org/weft/outcomes/{outcomes_version}",
+            ROOT / "shapes" / "outcomes-private.shacl.ttl": f"https://w3id.org/weft/outcomes/{outcomes_version}/shapes",
+            ROOT / "shapes" / "outcomes-public.shacl.ttl": f"https://w3id.org/weft/outcomes/{outcomes_version}/shapes"}
+    out = []
+    for f, iri in want.items():
+        got = [str(o) for o in Graph().parse(f, format="turtle").objects(None, OWL.imports)]
+        if got != [iri]:
+            out.append(f"{f.relative_to(ROOT)} imports {got}, not {iri}")
+    return out
+
+
+def incomplete_bundles(out):
+    """Every version on the site, current and frozen, has all of its files (shapes-public
+    from Outcomes 0.2 on, which is when it was added)."""
+    missing = []
+    for d in [out, *(p for p in out.glob("[0-9]*") if p.is_dir())]:
+        missing += [f"{d.relative_to(out) or '.'}/{f}" for f in CORE_BUNDLE if not (d / f).exists()]
+    for d in [out / "outcomes", *(p for p in (out / "outcomes").glob("[0-9]*") if p.is_dir())]:
+        need = OUTCOMES_BUNDLE + (("shapes-public.ttl",) if d.name not in ("0.1",) else ())
+        missing += [f"{d.relative_to(out)}/{f}" for f in need if not (d / f).exists()]
+    return missing
 
 
 def safe_output(out):
@@ -768,24 +804,36 @@ def main():
     if test_outcomes.main() != 0:
         sys.exit(1)
 
+    outcomes_vocab = Graph().parse(OUTCOMES_FILE, format="turtle")
+    stale = stale_imports(str(vocab.value(ONTOLOGY, OWL.versionInfo)), str(outcomes_vocab.value(OUTCOMES, OWL.versionInfo)))
+    if stale:
+        print("The shapes import other versions than the ones being built:\n" + "\n".join("  - " + x for x in stale))
+        sys.exit(1)
     if out.exists():
         shutil.rmtree(out)   # safe_output() checked at the start that this is an earlier build
     version = str(vocab.value(ONTOLOGY, OWL.versionInfo))
     ttl = ONTOLOGY_FILE.read_text()
-    write_version(out, vocab, ttl, example)
-    write_version(out / version, vocab, ttl, example, version_dir=version, shapes=SHAPES_FILE, example_file=EXAMPLE_FILE)
+    questions = ROOT / "competency-questions.md"
+    write_version(out, vocab, ttl, example, questions=questions)
+    write_version(out / version, vocab, ttl, example, version_dir=version, shapes=SHAPES_FILE, example_file=EXAMPLE_FILE,
+                  questions=questions)
     # earlier versions, each kept whole in releases/<version>/
     for rel in sorted(p for p in (ROOT / "releases").glob("[0-9]*") if p.is_dir() and p.name != version):
         g = Graph().parse(rel / "weft.ttl", format="turtle")
         page = rel / "index.html"
         write_version(out / rel.name, g, (rel / "weft.ttl").read_text(), example, version_dir=rel.name,
-                      page=page if page.exists() else None, shapes=rel / "shapes.ttl", example_file=rel / "jordan.ttl")
+                      page=page if page.exists() else None, shapes=rel / "shapes.ttl", example_file=rel / "jordan.ttl",
+                      questions=rel / "competency-questions.md")
     (out / "context.jsonld").write_text(json.dumps(context(vocab), indent=1) + "\n")
     shutil.copy(SHAPES_FILE, out / "shapes.ttl")
     (out / "examples").mkdir()
     shutil.copy(EXAMPLE_FILE, out / "examples" / "jordan.ttl")
     outcomes_version, outcomes_terms = write_outcomes(out, example)
     (out / ".nojekyll").write_text("")
+    missing = incomplete_bundles(out)
+    if missing:
+        print("A version on the site is missing files:\n" + "\n".join("  - " + m for m in missing))
+        sys.exit(1)
     (out / ".weft-build").write_text("Written by tools/build.py; the next build may replace this folder.\n")
     print(f"Weft {version}: {len(terms_of(vocab))} terms checked; the example uses all of them and passes the shapes. "
           f"Weft Outcomes {outcomes_version}: {outcomes_terms} terms. Site written to {out}.")

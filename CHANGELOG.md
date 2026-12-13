@@ -4,10 +4,10 @@ Weft follows [semantic versioning](https://semver.org/) for its terms: a minor v
 terms or loosens constraints; a major version removes or changes the meaning of a term.
 Every version stays available at `https://w3id.org/weft/<version>`.
 
-## Weft 1.2 and Weft Outcomes 0.3 (draft module) — 2026-12-13
+## Weft 1.2 and Weft Outcomes 0.3 (draft module) — 2026-12-14
 
 One release for both, after two reviews of 1.1 and 0.2 (an independent agent review and one
-by ChatGPT). Published at `https://w3id.org/weft/1.2` and `https://w3id.org/weft/outcomes/0.3`;
+by ChatGPT), and the same two reviews of this release before it was published. Published at `https://w3id.org/weft/1.2` and `https://w3id.org/weft/outcomes/0.3`;
 1.1 and Outcomes 0.2 are kept whole in `releases/1.1/` and `releases/outcomes/0.2/`.
 
 ### Weft 1.2
@@ -21,10 +21,15 @@ by ChatGPT). Published at `https://w3id.org/weft/1.2` and `https://w3id.org/weft
   by anyone's experience.
 - **Dates must exist in the calendar:** 2026-02-31 and 29 February outside a leap year are now
   violations (1.1 checked only the format). Data with such dates was already wrong.
+- **Competency question 12** lists a skill once, not once for each of the person's areas it
+  is in, and returns the skill's IRI so two skills with one name stay apart.
 - **Tooling:** exact library versions in `requirements.txt`, used by CI; the build refuses to
   delete a folder that isn't an earlier build; the frozen shapes in `releases/` import the
-  versioned IRIs of their own version.
-- **Tests:** 22 core cases (3 new); the core case runner can now expect a row to disappear.
+  versioned IRIs of their own version, and the current shapes now do too (`/weft/1.2`,
+  `/weft/outcomes/0.3`), which the build checks against the version being built; every version
+  on the site, current and frozen, now carries its competency questions (the core ones were
+  missing), and the build stops if a version is missing a file.
+- **Tests:** 23 core cases (4 new); the core case runner can now expect a row to disappear.
 
 ### Weft Outcomes 0.3
 
@@ -41,19 +46,27 @@ by ChatGPT). Published at `https://w3id.org/weft/1.2` and `https://w3id.org/weft
 - **Unit conversions only where they hold:** the basis point converts to P1 for levels;
   percentage points and times are for changes and no longer claim a UN/CEFACT equivalent
   (in 0.2, converting a change of 15 percentage points to P1 read as a 15% relative change).
-- **`tools/publish.py`** makes the published copy from the private one. It takes out every
-  confirmer link, and the confirmer's node when nothing else refers to it (including people
-  who only confirmed a confidential outcome); confidential outcomes with their contributions,
-  confirmations, figures and any node only they referred to; and the figures and highlight
-  snapshots of internal outcomes, whether a figure is a blank node or an IRI. It refuses the
-  figures question 5 lists (no visibility decision: a measure or change nobody else
-  published, or a baseline in an absolute unit) unless told otherwise, and any internal or
-  confidential outcome whose source highlight, published with its role or project, still has
-  a figure in it. Then it checks the result. The tests use it.
+- **`tools/publish.py`** makes the published copy from the private one, for any graph that
+  passes the checks, not only tree-shaped ones:
+  - it checks the private copy first (checker, core shapes, Outcomes and private shapes) and
+    stops if it fails, since taking things out can hide a mistake such as a self-confirmation;
+  - it refuses outcomes with no visibility decision that have a figure nobody published or a
+    baseline in an absolute unit (unless told otherwise), in every outcome of the graph;
+  - it refuses an internal or confidential outcome whose highlight snapshot still has a figure
+    and matches its role's or project's highlight, or no longer matches while that highlight
+    has a figure, and lists, without refusing, ones with no snapshot whose role's highlight has
+    a digit;
+  - it takes out confidential outcomes with their contributions and confirmations, internal
+    outcomes' figures (inferred `wfo:figure` links too) and snapshots, and every confirmer link;
+    then every node that only those led to, worked out by what's still reachable from untouched
+    parts of the graph, so a confirmer in a reference cycle goes too;
+  - it refuses a kept-back figure that something else still points to, which would otherwise
+    stay published;
+  - then it checks the result. The tests use it.
 - **Shapes:** a relative fall of more than 100 percent is a violation; times on a level or a
   baseline is a warning; an internal outcome's highlight snapshot with a digit in it is a
   warning in the published copy; the published-copy warning about undecided figures covers the
-  same figures as question 5 (an absolute baseline too, even on a published outcome); separate messages for "more than one" and "not one of the
+  same outcomes as `tools/publish.py` (an absolute baseline too, even on a published outcome); separate messages for "more than one" and "not one of the
   list" for visibility and qualifiers; `owl:versionInfo` and a corrected header on the private
   shapes; duplicate prefix lines removed.
 - **Competency questions:** question 5 no longer drops an outcome the person co-states with a
@@ -63,15 +76,27 @@ by ChatGPT). Published at `https://w3id.org/weft/1.2` and `https://w3id.org/weft
   contributor's own outcome needs no source; question 5 counts a baseline in times as
   relative, and labels its first reason "a figure the person states that nobody has
   published" (it was "a figure only the person states", which no longer fitted co-stated
-  outcomes).
-- **Wording:** "at most" on a positive figure means the value or less (it doesn't rule out the
-  other side of zero); the qualifier definitions now say so.
+  outcomes); every question also returns the IRIs of the statements a row is about, so two
+  statements with one description stay two rows; questions 1 and 2 fall back to the IRI for a
+  role, project or author without a name instead of dropping the row; question 4 credits a
+  source to the outcome's outside author, not to a contributor who co-states it. Question 5 is
+  about the person's own decisions and leaves out another person's own outcome; publishing is
+  stricter and also refuses those, since they get published too. The page now says so.
+- **Wording:** at least and at most are defined as one-sided bounds that follow the figure's
+  sign: "at most" on a figure of zero or more means the value or less, on a negative change the
+  value or higher, and the other side of zero isn't ruled out. 0.2's "no further from zero"
+  said otherwise; question 4 already worked the one-sided way.
+- **Reasoning with two versions:** don't load 0.2 and 0.3 into one graph for a reasoner:
+  0.2's axiom making `wfo:change` a subproperty of `wfo:measure` would bring back the inference
+  0.3 removes.
 - **Breaking change in 0.2, recorded now:** 0.2 changed the meaning of `wfo:measure` from "a
   figure" to "the level reached". Data written for 0.1 that used `wfo:measure` for a change
   should move it to `wfo:change`. 0.3 records this with `owl:incompatibleWith` 0.1.
-- **Tests:** 64 cases (9 new), plus checks of `tools/publish.py` on the cases a review found; every
-  question is also run without the vocabulary loaded, on the example and on every passing case,
-  and the example and all answers are checked again after RDFS inference over both vocabularies.
+- **Tests:** 67 cases (12 new), and 9 cases for `tools/publish.py` in `tests/publish/` (shared
+  figures, reference cycles, stale snapshots, an invalid private copy, IRI figures), plus
+  inferred figure links and the difference from question 5; every question is also run without
+  the vocabulary loaded, on the example and on every passing case, and the example and all
+  answers are checked again after RDFS inference over both vocabularies.
 
 ## Weft Outcomes 0.2 (draft module) — 2026-12-11
 

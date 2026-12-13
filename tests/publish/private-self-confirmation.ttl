@@ -1,0 +1,11 @@
+# drop: <https://example.org/jordan#k-delays-manager> <https://w3id.org/weft/outcomes#confirmedBy>
+# Jordan's manager confirmation turned into a self-confirmation. Taking the confirmer out would
+# hide that, so the private copy is checked first and the tool refuses.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:k-delays-manager wfo:confirmedBy ex:me .

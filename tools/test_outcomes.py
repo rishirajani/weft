@@ -42,6 +42,7 @@ ROUTES = "Routes planned per hour more than doubled with the new planning view"
 PENALTIES = "The late-delivery penalty rate fell"
 REPORT = "The weekly spreadsheet report was replaced by a daily dashboard"
 DEPOTS = "Depot analytics rolled out to three regional depots"
+SENIOR = "https://example.org/jordan#r-senior"
 ANSWERS = {
     1: [("Data Analyst", REPORT, "led", "Jordan Example"),
         ("Delivery delay dashboard", DELAYS, "led", "Jordan Example"),
@@ -182,6 +183,19 @@ CASES = {
     "visibility-literal.ttl": ("shapes", "A visibility is one of", []),
     "qualifier-literal.ttl": ("shapes", "A qualifier is one of", []),
     "public-internal-highlight.ttl": ("public-warning", "the highlight it was taken from", []),
+    # from ChatGPT's review: credit, missing names, statements with one description
+    "contributor-coauthors-published-result.ttl": ("valid", None, []),
+    "unnamed-role.ttl": ("valid", None, {
+        1: {"-": [("Senior Data Analyst", ONTIME, "led", "Jordan Example"), ("Senior Data Analyst", ROUTES, "contributed", "Jordan Example"),
+                  ("Senior Data Analyst", ROUTES, "contributed", "Lumen Freight"), ("Senior Data Analyst", PENALTIES, "supported", "Jordan Example")],
+            "+": [(SENIOR, ONTIME, "led", "Jordan Example"), (SENIOR, ROUTES, "contributed", "Jordan Example"),
+                  (SENIOR, ROUTES, "contributed", "Lumen Freight"), (SENIOR, PENALTIES, "supported", "Jordan Example")]},
+        2: {"-": [(ONTIME, "Senior Data Analyst", "stated"), (ROUTES, "Senior Data Analyst", "stated"), (PENALTIES, "Senior Data Analyst", "stated")],
+            "+": [(ONTIME, SENIOR, "stated"), (ROUTES, SENIOR, "stated"), (PENALTIES, SENIOR, "stated")]}}),
+    "duplicate-outcome-description.ttl": ("valid", None, {
+        1: {"+": [("Senior Data Analyst", ONTIME, "led", "Jordan Example")]},
+        2: {"+": [(ONTIME, "Senior Data Analyst", "stated")]},
+        3: {"+": [(ONTIME, "stated")]}}),
     "co-stated-with-contributor.ttl": (None, None, {
         1: {"+": [("Senior Data Analyst", "Returns processing time fell", "led", "Jordan Example"),
                   ("Senior Data Analyst", "Returns processing time fell", "led", "A colleague at Lumen Freight")]},
@@ -207,8 +221,16 @@ def queries():
     return prefixes, {i + 1: q for i, q in enumerate(rest)}
 
 
+# The IRIs each query returns so that different statements stay different rows; the answers
+# leave them out. A row is still kept per statement, so two outcomes with one description give
+# two equal rows here.
+ID_VARS = {"o", "c", "a", "b"}
+
+
 def answer(g, prefixes, q):
-    return [tuple(str(x) for x in row) for row in g.query(prefixes + q)]
+    res = g.query(prefixes + q)
+    cols = [i for i, v in enumerate(res.vars) if str(v) not in ID_VARS]
+    return [tuple(str(row[i]) for i in cols) for row in res]
 
 
 WFO_CONFIRMED_BY = WFO.confirmedBy
@@ -221,44 +243,80 @@ def published_copy(g):
     return publish(g, allow_undecided=True)[0]
 
 
-def publish_edge_cases(example):
-    """tools/publish.py on cases found in review: a confirmer of a confidential outcome only,
-    figures that are IRIs, a kept-back figure still in its highlight, and an undecided
-    absolute baseline on someone else's published outcome."""
-    from publish import publish
+PUBLISH = ROOT / "tests" / "publish"
+EX = Namespace("https://example.org/jordan#")
+# tools/publish.py on the example plus each case: what it must refuse (a piece of the message;
+# None for nothing) and the nodes and text that mustn't be left in the published copy. Every
+# case is published with undecided figures allowed (the food bank's), so only the case's own
+# problem counts. A line "# drop: <subject> <predicate>" takes those triples out of the example.
+PUBLISH_CASES = {
+    "confirmer-of-confidential-only.ttl": (None, ["x-auditor", "k-penalties"], ["Alice Auditor"]),
+    "iri-figures.ttl": (None, ["q-int", "q-conf"], []),
+    "shared-internal-quantity.ttl": ("still refers to it", [], []),
+    "shared-confidential-quantity.ttl": ("still refers to it", [], []),
+    "confirmer-reference-cycle.ttl": (None, ["x-manager", "x-friend"], ["A manager at Lumen Freight", "A friend of the manager"]),
+    "stale-numeric-highlight.ttl": ("matches no highlight", [], []),
+    "numeric-highlight-snapshot.ttl": ("has a figure in it", [], []),
+    "numeric-highlight-no-snapshot.ttl": (None, [], []),
+    "private-self-confirmation.ttl": ("fails its own checks", [], []),
+}
+
+
+def publish_cases(example):
+    """tools/publish.py on graphs that aren't trees: shared figures, cycles, stale snapshots,
+    invalid private copies, inferred figure links, other people's undecided outcomes."""
+    from publish import check, highlight_notes, publish, undecided
     failures = []
-    extra = """@prefix wfo: <https://w3id.org/weft/outcomes#> . @prefix schema: <https://schema.org/> .
-@prefix ex: <https://example.org/jordan#> .
-ex:x-auditor a schema:Person ; schema:name "Alice Auditor" .
-ex:k-penalties a wfo:Confirmation ; wfo:about ex:o-penalties ; wfo:standing wfo:standing-assessor ;
-  wfo:stance wfo:stance-confirms ; schema:dateCreated "2024-05-01" ; wfo:statedBy ex:me ; wfo:confirmedBy ex:x-auditor .
-ex:o-int a wfo:Outcome ; schema:description "Parcel damage fell" ; wfo:statedBy ex:me ; wfo:visibility wfo:visibility-internal ;
-  wfo:change ex:q-int .
-ex:q-int a schema:QuantitativeValue ; schema:value -37 ; schema:unitCode "P1" .
-ex:o-conf a wfo:Outcome ; schema:description "Contract value" ; wfo:statedBy ex:me ; wfo:visibility wfo:visibility-confidential ;
-  wfo:measure ex:q-conf .
-ex:q-conf a schema:QuantitativeValue ; schema:value 1234567 ; schema:unitCode "EUR" .
-"""
-    g = example + Graph().parse(data=extra, format="turtle")
-    out, refused = publish(g, allow_undecided=True)
-    EX = Namespace("https://example.org/jordan#")
-    left = [n for n in ("x-auditor", "q-int", "q-conf", "k-penalties") if (EX[n], None, None) in out or (None, None, EX[n]) in out]
-    if left or refused:
-        failures.append(f"publish.py edge cases: left {left}, refused {refused}")
-    # an internal outcome whose source highlight still has its figure in it is refused
-    leak = """@prefix wfo: <https://w3id.org/weft/outcomes#> . @prefix weft: <https://w3id.org/weft#> .
-@prefix ex: <https://example.org/jordan#> .
-ex:r-senior weft:highlight "Raised on-time deliveries by 3-4 points with delay alerts." .
-ex:o-ontime wfo:fromHighlight "Raised on-time deliveries by 3-4 points with delay alerts." .
-"""
-    _, refused = publish(example + Graph().parse(data=leak, format="turtle"), allow_undecided=True)
-    if not any("o-ontime" in r and "highlight" in r for r in refused):
-        failures.append(f"publish.py didn't refuse an internal figure still in its highlight: {refused}")
+    for name, (refusal, absent, text) in sorted(PUBLISH_CASES.items()):
+        path = PUBLISH / name
+        data = graph(CORE_EXAMPLE, EXAMPLE)
+        for s_, p_ in re.findall(r"^# drop: <(\S+)> <(\S+)>", path.read_text(), re.M):
+            data.remove((URIRef(s_), URIRef(p_), None))
+        data.parse(path, format="turtle")
+        out, refused = publish(data, allow_undecided=True)
+        fails = []
+        if refusal is None and refused:
+            fails.append(f"refused {refused}")
+        if refusal is not None and not any(refusal in r for r in refused):
+            fails.append(f"didn't refuse with \"{refusal}\" ({refused or 'nothing'})")
+        left = [n for n in absent if (EX[n], None, None) in out or (None, None, EX[n]) in out]
+        left += [t for t in text if any(str(o) == t for o in out.objects())]
+        if left:
+            fails.append(f"left {left} in the published copy")
+        if refusal is None and not fails:
+            errors, _ = check(out)
+            fails += [f"the published copy fails: {e}" for e in errors]
+        failures += [f"publish {name}: {f}" for f in fails]
+        print(f"  ok  publish {name}" if not fails else f"  FAIL publish {name}")
+    # a highlight with a digit on an internal outcome's role, with no snapshot, is listed to read
+    data = graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "numeric-highlight-no-snapshot.ttl")
+    if not any("o-ontime" in n for n in highlight_notes(data)):
+        failures.append("publish: highlight_notes didn't list on-time deliveries' role highlight")
+    if highlight_notes(example):
+        failures.append(f"publish: highlight_notes lists something on the example: {highlight_notes(example)}")
+    # RDFS inference adds wfo:figure for every measure, change and baseline: those links go too
+    data = graph(CORE_EXAMPLE, EXAMPLE)
+    for p in (WFO.measure, WFO.change, WFO.baseline):
+        for s_, o in list(data.subject_objects(p)):
+            data.add((s_, WFO.figure, o))
+    out, refused = publish(data, allow_undecided=True)
+    if refused or any((o, WFO.figure, None) in out for o in (EX["o-ontime"], EX["o-penalties"])):
+        failures.append(f"publish: inferred wfo:figure links: refused {refused}, or a kept-back figure left")
     # an undecided baseline in an absolute unit is refused even on a published outcome
-    case = graph(CORE_EXAMPLE, EXAMPLE, NEGATIVE / "baseline-on-organisation-outcome.ttl")
-    _, refused = publish(case)
-    if len(refused) < 2:
-        failures.append(f"publish.py didn't refuse the undecided absolute baseline: {refused}")
+    _, refused = publish(graph(CORE_EXAMPLE, EXAMPLE, NEGATIVE / "baseline-on-organisation-outcome.ttl"))
+    if not any("o-depots" in r or "visibility decision" in r for r in refused if "o-foodbank" not in r):
+        failures.append(f"publish: the undecided absolute baseline wasn't refused: {refused}")
+    # publishing is stricter than question 5: a colleague's own undecided outcome isn't the
+    # person's decision (question 5 leaves it out), but it would be published, so it is refused
+    data = graph(CORE_EXAMPLE, EXAMPLE, NEGATIVE / "second-contributor.ttl")
+    data.add((EX["o-foodbank"], WFO.visibility, WFO["visibility-public"]))
+    prefixes, qs = queries()
+    if answer(data, prefixes, qs[5]) or undecided(data) != [str(EX["o-rota"])]:
+        failures.append(f"publish: on second-contributor.ttl, question 5 should list nothing and the tool only the colleague's rota, "
+                        f"got {answer(data, prefixes, qs[5])} and {undecided(data)}")
+    missing = sorted(p.name for p in PUBLISH.glob("*.ttl") if p.name not in PUBLISH_CASES)
+    if missing:
+        failures.append("tests/publish has cases the test doesn't know: " + ", ".join(missing))
     return failures
 
 
@@ -318,7 +376,7 @@ def main():
     leaks += ["the delay figure missing"] * ((EX["o-delays"], WFO.change, None) not in published)
     if leaks:
         failures.append(f"publish.py left or took out the wrong things: {leaks}")
-    failures += publish_edge_cases(example)
+    failures += publish_cases(example)
     # with RDFS inference over both vocabularies, the example still passes and every answer holds
     import owlrl
     closure = example + vocab
@@ -364,6 +422,9 @@ def main():
         # triple about that node, before the case's own triples are added
         for iri in re.findall(r"^# remove: <(\S+)>", path.read_text(), re.M):
             data.remove((URIRef(iri), None, None))
+        # and "# drop: <subject> <predicate>" only those triples
+        for s_, p_ in re.findall(r"^# drop: <(\S+)> <(\S+)>", path.read_text(), re.M):
+            data.remove((URIRef(s_), URIRef(p_), None))
         data.parse(path, format="turtle")
         if kind == "checker":
             errs = check_data(vocab, data, name)
@@ -394,8 +455,8 @@ def main():
         for n in (qs if conforming else changes):
             change = changes.get(n, {})
             # a change gives the new status (the last column) of the row for that outcome
-            expected = sorted([r[:-1] + (change[r[0]],) if r[0] in change else r for r in baseline[n]]
-                              + list(change.get("+", [])))
+            expected = sorted([r[:-1] + (change[r[0]],) if r[0] in change else r for r in baseline[n]
+                               if r not in change.get("-", [])] + list(change.get("+", [])))
             got = sorted(answer(data + labels, prefixes, qs[n]))
             if sorted(answer(data, prefixes, qs[n])) != got:
                 failures.append(f"{name}: question {n} answers differently without the vocabulary loaded")

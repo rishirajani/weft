@@ -57,7 +57,7 @@ name (measure, baseline) and points to it with rdfs:seeAlso."""@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   dcterms:rights "© 2026 Rishi Rajani. Weft Outcomes and its documentation are licensed under CC BY 4.0. Data described with it belongs to whoever publishes it."@en ;
   dcterms:created "2026-12"^^xsd:gYearMonth ;
-  dcterms:modified "2026-12-13"^^xsd:date ;
+  dcterms:modified "2026-12-14"^^xsd:date ;
   owl:versionInfo "0.3" ;
   owl:versionIRI <https://w3id.org/weft/outcomes/0.3> ;
   owl:priorVersion <https://w3id.org/weft/outcomes/0.2> ;
@@ -146,7 +146,7 @@ wfo:baseline a owl:ObjectProperty ;
 wfo:qualifier a owl:ObjectProperty ;
   rdfs:isDefinedBy <https://w3id.org/weft/outcomes> ;
   rdfs:label "qualifier"@en ;
-  rdfs:comment "How exact a figure is, from the qualifiers list: about, at least, at most or exactly. Given on the quantity (the measure, change or baseline). At least, at most and exactly qualify a single value; about can also qualify a range (\"about 14-16%\"). At least and at most are about size, away from zero, so they read as the text does: \"fell by at least 10%\" is a change of -10 with at least, meaning -10 or lower. A figure without a qualifier is taken as stated. Each qualifier lists the words that mean it (over, more than, up to, roughly, ~ and so on, in English and German), so an application can map the text to it."@en ;
+  rdfs:comment "How exact a figure is, from the qualifiers list: about, at least, at most or exactly. Given on the quantity (the measure, change or baseline). At least, at most and exactly qualify a single value; about can also qualify a range (\"about 14-16%\"). At least and at most are one-sided bounds that follow the figure's sign, so they read as the text does: \"fell by at least 10%\" is a change of -10 with at least, meaning -10 or lower, and \"fell by at most 10%\" is -10 with at most, meaning -10 or higher. A figure without a qualifier is taken as stated. Each qualifier lists the words that mean it (over, more than, up to, roughly, ~ and so on, in English and German), so an application can map the text to it."@en ;
   rdfs:domain schema:QuantitativeValue ;
   rdfs:range skos:Concept .
 
@@ -368,8 +368,8 @@ wfo:qualifier-at-least a skos:Concept ;
   rdfs:label "at least"@en ; skos:prefLabel "at least"@en , "mindestens"@de ;
   skos:altLabel "over"@en , "more than"@en , "above"@en , "upwards of"@en , "in excess of"@en , "no less than"@en , "at minimum"@en ,
                 "über"@de , "mehr als"@de , "wenigstens"@de , "ab"@de , ">" , "≥" , "+" ;
-  rdfs:comment "The true figure is at least as large as the stated value, in the same direction: for a positive figure, the value or more (the same as a range with only a minimum); for a negative change, the value or lower (\"fell by at least 10%\" is -10 or lower)."@en ;
-  skos:definition "The true figure is at least as large as the stated value, in the same direction."@en ;
+  rdfs:comment "A one-sided bound: for a figure of zero or more, the true figure is the stated value or more (the same as a range with only a minimum); for a negative change, the stated value or lower (\"fell by at least 10%\" is -10 or lower)."@en ;
+  skos:definition "A one-sided bound: the true figure is the stated value or more when the value is zero or more, and the stated value or less when it is negative."@en ;
   skos:inScheme wfo:qualifiers ; skos:topConceptOf wfo:qualifiers .
 
 wfo:qualifier-at-most a skos:Concept ;
@@ -377,8 +377,8 @@ wfo:qualifier-at-most a skos:Concept ;
   rdfs:label "at most"@en ; skos:prefLabel "at most"@en , "höchstens"@de ;
   skos:altLabel "up to"@en , "under"@en , "less than"@en , "below"@en , "no more than"@en , "not more than"@en ,
                 "bis zu"@de , "unter"@de , "weniger als"@de , "maximal"@de , "<" , "≤" ;
-  rdfs:comment "The true figure is no further from zero than the stated value: for a positive figure, the value or less (\"up to 5%\"); for a negative change, the value or higher (\"fell by up to 5%\" is -5 or higher). It doesn't rule out a figure on the other side of zero."@en ;
-  skos:definition "The true figure is no further from zero than the stated value."@en ;
+  rdfs:comment "A one-sided bound: for a figure of zero or more, the true figure is the stated value or less (\"up to 5%\"); for a negative change, the stated value or higher (\"fell by up to 5%\" is -5 or higher). Only one side is bounded: it doesn't rule out a figure on the other side of zero."@en ;
+  skos:definition "A one-sided bound: the true figure is the stated value or less when the value is zero or more, and the stated value or more when it is negative."@en ;
   skos:inScheme wfo:qualifiers ; skos:topConceptOf wfo:qualifiers .
 
 wfo:qualifier-exactly a skos:Concept ;

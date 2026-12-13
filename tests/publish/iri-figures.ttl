@@ -1,0 +1,14 @@
+# Kept-back figures written as IRIs rather than blank nodes: they go all the same.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-int a wfo:Outcome ; schema:description "Parcel damage fell" ; wfo:statedBy ex:me ;
+  wfo:visibility wfo:visibility-internal ; wfo:change ex:q-int .
+ex:q-int a schema:QuantitativeValue ; schema:value -37 ; schema:unitCode "P1" .
+ex:o-conf a wfo:Outcome ; schema:description "Contract value" ; wfo:statedBy ex:me ;
+  wfo:visibility wfo:visibility-confidential ; wfo:measure ex:q-conf .
+ex:q-conf a schema:QuantitativeValue ; schema:value 1234567 ; schema:unitCode "EUR" .

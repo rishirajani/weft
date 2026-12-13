@@ -27,7 +27,7 @@
 <https://w3id.org/weft/outcomes/shapes> a owl:Ontology ;
   rdfs:label "Weft Outcomes shapes"@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-  owl:imports <https://w3id.org/weft/outcomes> ;
+  owl:imports <https://w3id.org/weft/outcomes/0.3> ;
   owl:versionInfo "0.3" ;
   sh:declare [ sh:prefix "wfo" ; sh:namespace "https://w3id.org/weft/outcomes#"^^xsd:anyURI ] ,
              [ sh:prefix "weft" ; sh:namespace "https://w3id.org/weft#"^^xsd:anyURI ] ,

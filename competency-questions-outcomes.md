@@ -48,6 +48,12 @@ Notes that apply throughout:
 - A figure is a **level** (`wfo:measure`, with `wfo:baseline` for the level before) or a
   **change** (`wfo:change`, signed: a fall is negative). Queries that compare figures compare
   like with like: a change with a change, a level with a level, in the same unit.
+- Each query also returns the IRIs of the statements a row is about (`?o` an outcome, `?c` a
+  contribution; `?a` and `?b` the two outcomes in question 4), so two different statements with
+  the same description stay two rows: the module deliberately keeps apart different statements
+  about one result. An application shows the text and hides the IRIs; the answers below leave
+  them out. Names that the shapes don't require (a role's, a project's, an author's) fall back
+  to the IRI, so a missing name doesn't drop a row.
 - Which standings confirm (manager, client, assessor, organisation) and which only corroborate
   (colleague) is this module's default policy, written into the queries rather than read from
   the data. Data can't change it; it can still state a standing that isn't true, which is why
@@ -60,12 +66,13 @@ Notes that apply throughout:
 Terms: `towards`, `by`, `as`, `through`, `statedBy`
 
 ```sparql
-SELECT DISTINCT ?item ?outcome ?role ?statedBy WHERE {
+SELECT DISTINCT ?c ?o ?item ?outcome ?role ?statedBy WHERE {
   VALUES ?p { ex:me }    # the person whose graph it is
   ?c wfo:by ?p ; wfo:towards ?o ; wfo:as ?r ; wfo:through ?i .
-  ?i schema:name ?item .
   ?o schema:description ?outcome ; wfo:statedBy ?s .
-  ?s schema:name ?statedBy .
+  # names if they're given, otherwise the IRI: the shapes don't require them
+  OPTIONAL { ?i schema:name ?iName }  OPTIONAL { ?s schema:name ?sName }
+  BIND (COALESCE(?iName, STR(?i)) AS ?item)  BIND (COALESCE(?sName, STR(?s)) AS ?statedBy)
   # the role's label, or its name when the vocabulary isn't loaded
   OPTIONAL { ?r skos:prefLabel ?label . FILTER (LANG(?label) = "en") }
   BIND (COALESCE(?label, STRAFTER(STR(?r), "role-")) AS ?role)
@@ -90,11 +97,11 @@ by the person themselves never counts. Only confirmations about the contribution
 one about the outcome says nothing about the person's part (question 3).
 
 ```sparql
-SELECT DISTINCT ?outcome ?item ?status WHERE {
+SELECT DISTINCT ?o ?c ?outcome ?item ?status WHERE {
   VALUES ?p { ex:me }    # the person whose graph it is
   ?c wfo:by ?p ; wfo:towards ?o ; wfo:through ?i .
   ?o schema:description ?outcome .
-  ?i schema:name ?item .
+  OPTIONAL { ?i schema:name ?iName }  BIND (COALESCE(?iName, STR(?i)) AS ?item)
 
   BIND (EXISTS {
       ?k a wfo:Confirmation ; wfo:about ?c ; wfo:stance wfo:stance-disputes .
@@ -130,7 +137,7 @@ The same order, for confirmations about the outcome itself: whether the result h
 stated, figure included. The person's own outcome can't be confirmed by the person.
 
 ```sparql
-SELECT DISTINCT ?outcome ?status WHERE {
+SELECT DISTINCT ?o ?outcome ?status WHERE {
   VALUES ?p { ex:me }    # the person whose graph it is
   ?o a wfo:Outcome ; wfo:statedBy ?p ; schema:description ?outcome .
 
@@ -173,15 +180,20 @@ post or a client's case study. This lists where such a published figure for the 
 doesn't match the person's. A contributor's own outcome needs no source, so it is compared only if it has one.
 
 ```sparql
-SELECT DISTINCT ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
+SELECT DISTINCT ?a ?b ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
   VALUES ?p { ex:me }    # the person whose graph it is
   ?a wfo:sameResultAs|^wfo:sameResultAs ?b .
   ?a wfo:statedBy ?p ; schema:description ?outcome .
-  ?b wfo:statedBy ?o ; wfo:publishedIn ?r .
-  FILTER (?o != ?p && ?a != ?b)
+  ?b wfo:statedBy ?x ; wfo:publishedIn ?r .
+  FILTER (?x != ?p && ?a != ?b)
   FILTER NOT EXISTS { ?b wfo:statedBy ?p }   # a result the person co-states isn't someone else's figure
-  OPTIONAL { ?o schema:name ?oName }  OPTIONAL { ?r schema:name ?rName }
-  BIND (COALESCE(?oName, STR(?o)) AS ?them)  BIND (COALESCE(?rName, STR(?r)) AS ?source)
+  # the source is credited to the outside author (the shapes allow one), not to a contributor
+  # who co-states the outcome; a contributor is credited only when there's no outside author
+  FILTER (NOT EXISTS { ?cx wfo:towards ?b ; wfo:by ?x }
+          || NOT EXISTS { ?b wfo:statedBy ?out . FILTER (?out != ?p)
+                          FILTER NOT EXISTS { ?cy wfo:towards ?b ; wfo:by ?out } })
+  OPTIONAL { ?x schema:name ?xName }  OPTIONAL { ?r schema:name ?rName }
+  BIND (COALESCE(?xName, STR(?x)) AS ?them)  BIND (COALESCE(?rName, STR(?r)) AS ?source)
 
   # like with like: a change with a change, a level with a level
   { ?a wfo:change ?m1 . ?b wfo:change ?m2 . BIND ("change" AS ?kind) }
@@ -199,8 +211,8 @@ SELECT DISTINCT ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
   BIND (COALESCE(?l1, REPLACE(STRAFTER(STR(?q1), "qualifier-"), "-", " ")) AS ?ql1)
   BIND (COALESCE(?l2, REPLACE(STRAFTER(STR(?q2), "qualifier-"), "-", " ")) AS ?ql2)
 
-  # the bounds of each figure. At least and at most are about size, away from zero: "fell by
-  # at least 10%" is -10 or lower, "rose by at least 10%" is 10 or higher
+  # the bounds of each figure. At least and at most are one-sided and follow the sign: "fell by
+  # at least 10%" is -10 or lower, "rose by at least 10%" is 10 or higher, "up to 5%" is 5 or less
   BIND (BOUND(?v1) && ((?q1 = wfo:qualifier-at-least && ?v1 >= 0) || (?q1 = wfo:qualifier-at-most && ?v1 < 0)) AS ?noTop1)
   BIND (BOUND(?v1) && ((?q1 = wfo:qualifier-at-most && ?v1 >= 0) || (?q1 = wfo:qualifier-at-least && ?v1 < 0)) AS ?noBottom1)
   BIND (BOUND(?v2) && ((?q2 = wfo:qualifier-at-least && ?v2 >= 0) || (?q2 = wfo:qualifier-at-most && ?v2 < 0)) AS ?noTop2)
@@ -226,7 +238,10 @@ SELECT DISTINCT ?outcome ?kind ?mine ?theirs ?them ?source WHERE {
 
 On the example: the delivery delay, a change of -18% stated by Jordan against -12% in Lumen
 Freight's annual report 2024. The path `wfo:sameResultAs|^wfo:sameResultAs` finds the pair
-whichever side states the link, without a reasoner. The same figure written as 40 and 40.0 isn't
+whichever side states the link, without a reasoner. A result
+with several sources has a row for each; the graph doesn't say which source each author
+published in, so with a contributor co-stating it, every source is credited to the outside
+author. The same figure written as 40 and 40.0 isn't
 listed, figures in different units aren't compared, nor is a level with a change. "About" is
 shown but doesn't widen a figure: about 18 and about 17 are listed as different, and the reader
 judges. The question can only find what someone else has published: for most people's work,
@@ -245,7 +260,7 @@ baseline that is itself a rate (percent, percentage points, basis points) or a m
 doesn't. Only another person's own outcomes are left out, unless the person states them too.
 
 ```sparql
-SELECT DISTINCT ?outcome ?what WHERE {
+SELECT DISTINCT ?o ?outcome ?what WHERE {
   VALUES ?p { ex:me }    # the person whose graph it is
   ?o schema:description ?outcome .
   FILTER NOT EXISTS { ?o wfo:visibility ?decided }
@@ -269,11 +284,24 @@ penalty rate (confidential), and Lumen Freight's 12% isn't listed, because Lumen
 The penalty rate's 2.5% baseline is a rate, so it would not have been listed for its baseline
 either.
 
-To publish, run `tools/publish.py` on the private copy: it refuses the figures this question
-lists (unless told otherwise) and any internal or confidential outcome whose source highlight
-still has a figure in it, then takes out confidential outcomes (with their contributions and
-confirmations), the figures and highlight snapshots of internal ones and every confirmer, and
-checks the result with `shapes/outcomes-public.shacl.ttl`.
+This question is about the person's own decisions. Publishing is stricter, because the
+published copy carries every figure in the graph: `tools/publish.py` refuses any outcome with no
+visibility decision that has a figure nobody published or an absolute baseline, **another
+person's own outcome included** (in a graph where a colleague states a result Jordan helped
+with, the colleague's figure is published too, so Jordan has to decide on it). The public
+shapes' warning covers the same outcomes as the tool. So an outcome can be missing here and
+still stop publishing.
+
+To publish, run `tools/publish.py` on the private copy. It first checks the private copy with
+the checker and the core, Outcomes and private shapes, and stops if it fails them. It refuses
+undecided figures (unless told otherwise), any internal or confidential outcome whose
+highlight snapshot still has a figure in it or no longer matches the highlight it came from
+while that one has a figure, and any kept-back figure that something else in the graph still
+refers to. Then it takes out confidential outcomes (with their contributions and
+confirmations), the figures (inferred `wfo:figure` links too) and highlight snapshots of internal
+ones, every confirmer link, and every node that only removed parts led to (a confirmer and
+anything only the confirmer pointed to, cycles included). It checks the result with
+`shapes/outcomes-public.shacl.ttl`.
 
 ## Questions Weft Outcomes doesn't answer
 

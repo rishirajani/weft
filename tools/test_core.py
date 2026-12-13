@@ -85,6 +85,11 @@ CASES = {
     "skill-on-orphan-role.ttl": ("warning", "No one's roles", {}),
     # one person's experience doesn't back another's skill (Weft 1.1's shape accepted this)
     "second-person-unbacked.ttl": ("warning", "one of this person's skill areas", {}),
+    # a skill in two of the person's areas is listed once by question 12
+    "multi-area-unbacked-skill.ttl": ("warning", "one of this person's skill areas", {
+        12: [("https://example.org/jordan#s-r", "R")],
+        13: {"+": [("Data engineering", "5", "Python, R, SQL, Spreadsheets, dbt"), ("Statistics", "2", "R, Statistical modelling")],
+             "-": [("Data engineering", "4", "Python, SQL, Spreadsheets, dbt"), ("Statistics", "1", "Statistical modelling")]}}),
     # everything below must pass, and shows the questions answering for the right person
     "second-person.ttl": ("valid", None, {}),
     "studied-and-holds.ttl": ("valid", None, {}),
@@ -193,7 +198,7 @@ def main():
         for n in (qs if conforming else added):
             change = added.get(n, [])
             plus, minus = (change.get("+", []), change.get("-", [])) if isinstance(change, dict) else (change, [])
-            expected = norm(n, [r for r in ANSWERS[n] if r not in minus] + plus)
+            expected = norm(n, [r for r in ANSWERS[n] if norm(n, [r])[0] not in norm(n, minus)] + plus)
             got = norm(n, answer(data, prefixes, qs[n]))
             if got != expected:
                 failures.append(f"{name}: question {n}: unexpected {sorted(set(got) - set(expected))}, "

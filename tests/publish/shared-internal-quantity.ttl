@@ -1,0 +1,13 @@
+# An internal outcome's figure that the person's own node also points to: taking out the
+# outcome's link would leave it published, so the tool refuses.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:me schema:additionalProperty ex:q-damage .
+ex:o-damage a wfo:Outcome ; schema:description "Parcel damage fell" ; wfo:statedBy ex:me ;
+  wfo:visibility wfo:visibility-internal ; wfo:change ex:q-damage .
+ex:q-damage a schema:QuantitativeValue ; schema:value -37 ; schema:unitCode "P1" .

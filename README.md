@@ -102,9 +102,10 @@ outcome can record who may see it (public, internal, confidential). A graph usin
 | [`ontology/outcomes.ttl`](ontology/outcomes.ttl), [`shapes/outcomes.shacl.ttl`](shapes/outcomes.shacl.ttl), [`shapes/outcomes-private.shacl.ttl`](shapes/outcomes-private.shacl.ttl), [`shapes/outcomes-public.shacl.ttl`](shapes/outcomes-public.shacl.ttl), [`examples/jordan-outcomes.ttl`](examples/jordan-outcomes.ttl), [`competency-questions-outcomes.md`](competency-questions-outcomes.md) | Weft Outcomes: the module, its shapes (for every copy, plus extra ones for the private copy, which require every confirmer to be named, and for the published copy, which require that none is and that the person's visibility decisions are kept), its example (load it with `jordan.ttl`) and its questions. |
 | [`tests/core/`](tests/core/), [`tools/test_core.py`](tools/test_core.py) | Cases Weft core must catch (and realistic data it must accept), and the test that runs them and checks every competency question's answer exactly. |
 | [`tests/outcomes/`](tests/outcomes/), [`tools/test_outcomes.py`](tools/test_outcomes.py) | The same for Weft Outcomes. |
+| [`tests/publish/`](tests/publish/) | Graphs `tools/publish.py` must refuse or clean fully (shared figures, reference cycles, stale highlight snapshots, an invalid private copy), run by `tools/test_outcomes.py`. |
 | [`tools/check.py`](tools/check.py) | Checks that data uses Weft's terms with the right domains and ranges. |
 | [`tools/build.py`](tools/build.py) | Runs all checks and builds the website (documentation, Turtle, JSON-LD, RDF/XML, N-Triples, JSON-LD context). |
-| [`tools/publish.py`](tools/publish.py) | Makes the copy of a graph with Weft Outcomes that can be published: takes out confirmers, confidential outcomes and internal figures, refuses figures nobody has decided on, and checks the result. |
+| [`tools/publish.py`](tools/publish.py) | Makes the copy of a graph with Weft Outcomes that can be published: checks the private copy, takes out confirmers, confidential outcomes and internal figures (and anything only they led to), refuses figures nobody has decided on or that would still be reachable, and checks the result. |
 | [`requirements.txt`](requirements.txt) | The exact library versions the build and tests are checked with. |
 | [`releases/`](releases/) | Earlier versions, each kept whole (ontology, shapes, example, competency questions and its page), so their version IRIs keep resolving. |
 | [`w3id/`](w3id/) | The redirect rules for w3id.org and how to register them. |
@@ -135,11 +136,14 @@ shapes reject because data must not make them. (The tests also check that the ex
 every competency question still hold when the data is first expanded with RDFS inference over
 both vocabularies.) `tools/check.py` adds readable diagnostics on top. The
 competency questions' answers are defined for data that passes both; statuses need the
-private copy's shapes too. To publish, let `tools/publish.py` make the published copy: it takes
-out confirmers, confidential outcomes and the figures and highlight snapshots of internal ones,
-refuses figures nobody has decided on and kept-back outcomes whose source highlight still has a
-figure in it, and checks what's left with the published-copy shapes. Read the result before
-publishing it: a description or a core highlight can still give a figure away.
+private copy's shapes too. To publish, let `tools/publish.py` make the published copy. It
+checks the private copy first and stops if that fails; refuses figures nobody has decided on
+(in any outcome in the graph, which is stricter than competency question 5), kept-back
+outcomes whose source highlight still has a figure in it, and kept-back figures something else
+still points to; takes out confirmers, confidential outcomes and the figures and highlight
+snapshots of internal ones, with every node only those led to (cycles included); and checks
+what's left with the published-copy shapes. Read the result before publishing it: a
+description or a core highlight can still give a figure away.
 
 ## Building the site
 

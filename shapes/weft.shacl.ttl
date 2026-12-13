@@ -17,7 +17,7 @@
   rdfs:label "Weft shapes"@en ;
   owl:versionInfo "1.2" ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-  owl:imports <https://w3id.org/weft> ;
+  owl:imports <https://w3id.org/weft/1.2> ;
   sh:declare [ sh:prefix "weft" ; sh:namespace "https://w3id.org/weft#"^^xsd:anyURI ] ,
              [ sh:prefix "schema" ; sh:namespace "https://schema.org/"^^xsd:anyURI ] ,
              [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
