@@ -141,7 +141,8 @@ checks the private copy first and stops if that fails; refuses figures nobody ha
 (in any outcome in the graph, which is stricter than competency question 5), kept-back
 outcomes whose source highlight still has a figure in it, and kept-back figures something else
 still points to; takes out confirmers, confidential outcomes and the figures and highlight
-snapshots of internal ones, with every node only those led to (cycles included); and checks
+snapshots of internal ones, with what only those led to (cycles included, Weft data never);
+and checks
 what's left with the published-copy shapes. Read the result before publishing it: a
 description or a core highlight can still give a figure away.
 

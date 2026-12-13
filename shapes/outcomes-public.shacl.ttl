@@ -15,6 +15,7 @@
   rdfs:label "Weft Outcomes shapes for the published copy"@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   owl:versionInfo "0.3" ;
+  owl:versionIRI <https://w3id.org/weft/outcomes/0.3/shapes-public> ;
   owl:imports <https://w3id.org/weft/outcomes/0.3/shapes> .
 
 # Confirmers are personal data about someone else: never published.
@@ -31,10 +32,10 @@ wfos:PublicVisibility a sh:NodeShape ;
       sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
       sh:select """SELECT $this WHERE { $this wfo:visibility wfo:visibility-confidential }""" ] ,
     [ a sh:SPARQLConstraint ;
-      sh:message "This outcome is internal (wfo:visibility-internal): it may be published, but not its figures. Leave out its measure, change and baseline." ;
+      sh:message "This outcome is internal (wfo:visibility-internal): it may be published, but not its figures. Leave out its measure, change and baseline (and any wfo:figure a reasoner added)." ;
       sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
       sh:select """SELECT $this ?value WHERE {
-        $this wfo:visibility wfo:visibility-internal ; wfo:measure|wfo:change|wfo:baseline ?value .
+        $this wfo:visibility wfo:visibility-internal ; wfo:measure|wfo:change|wfo:baseline|wfo:figure ?value .
       }""" ] ;
   sh:property [ sh:path <https://schema.org/description> ; sh:severity sh:Warning ;
       sh:sparql [ a sh:SPARQLConstraint ;

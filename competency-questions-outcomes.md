@@ -299,8 +299,8 @@ highlight snapshot still has a figure in it or no longer matches the highlight i
 while that one has a figure, and any kept-back figure that something else in the graph still
 refers to. Then it takes out confidential outcomes (with their contributions and
 confirmations), the figures (inferred `wfo:figure` links too) and highlight snapshots of internal
-ones, every confirmer link, and every node that only removed parts led to (a confirmer and
-anything only the confirmer pointed to, cycles included). It checks the result with
+ones, every confirmer link, and what only those led to (a confirmer and anything only the
+confirmer pointed to, cycles included), never Weft data or vocabulary terms. It checks the result with
 `shapes/outcomes-public.shacl.ttl`.
 
 ## Questions Weft Outcomes doesn't answer

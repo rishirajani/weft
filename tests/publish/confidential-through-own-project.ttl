@@ -1,0 +1,14 @@
+# A confidential outcome through Jordan's thesis project, which links to Jordan only outwards
+# (weft:partOf the degree): the outcome and its contribution go, the project stays whole.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-thesis a wfo:Outcome ; schema:description "Forecast error fell" ; wfo:statedBy ex:me ;
+  wfo:visibility wfo:visibility-confidential ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -20 ; schema:unitCode "P1" ] .
+ex:c-thesis a wfo:Contribution ; wfo:towards ex:o-thesis ; wfo:by ex:me ; wfo:as wfo:role-led ;
+  wfo:through ex:p-thesis ; wfo:statedBy ex:me .

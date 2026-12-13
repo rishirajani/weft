@@ -1,0 +1,12 @@
+# The confidential penalty rate linked as the same result as a public outcome of Jordan's and
+# as Lumen's published one: only the link goes; both outcomes and Lumen's report stay.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-pub a wfo:Outcome ; schema:description "Penalty rate fell (public wording)" ;
+  wfo:statedBy ex:me ; wfo:visibility wfo:visibility-public .
+ex:o-penalties wfo:sameResultAs ex:o-pub , ex:o-delays-lumen .

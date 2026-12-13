@@ -1,0 +1,11 @@
+# An internal outcome's snapshot without a figure, on a role with an unrelated highlight that
+# has a year in it: not refused.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:r-senior weft:highlight "Ran the 2024 depot survey." , "Raised on-time deliveries with delay alerts" .
+ex:o-ontime wfo:fromHighlight "Raised on-time deliveries with delay alerts" .

@@ -46,22 +46,26 @@ by ChatGPT), and the same two reviews of this release before it was published. P
 - **Unit conversions only where they hold:** the basis point converts to P1 for levels;
   percentage points and times are for changes and no longer claim a UN/CEFACT equivalent
   (in 0.2, converting a change of 15 percentage points to P1 read as a 15% relative change).
-- **`tools/publish.py`** makes the published copy from the private one, for any graph that
-  passes the checks, not only tree-shaped ones:
+- **`tools/publish.py`** makes the published copy from the private one. It was tested on
+  graphs that aren't trees (shared figures, reference cycles, links in either direction), after
+  two reviews found leaks and over-deletion in earlier drafts:
   - it checks the private copy first (checker, core shapes, Outcomes and private shapes) and
     stops if it fails, since taking things out can hide a mistake such as a self-confirmation;
   - it refuses outcomes with no visibility decision that have a figure nobody published or a
     baseline in an absolute unit (unless told otherwise), in every outcome of the graph;
-  - it refuses an internal or confidential outcome whose highlight snapshot still has a figure
-    and matches its role's or project's highlight, or no longer matches while that highlight
-    has a figure, and lists, without refusing, ones with no snapshot whose role's highlight has
-    a digit;
+  - it refuses an internal or confidential outcome whose highlight snapshot has a figure and
+    would still be published word for word (on any role or project, or anywhere else), or
+    matches no highlight while having a figure or closely matching one that has; and it lists,
+    without refusing, ones whose role or project has a highlight with a digit;
   - it takes out confidential outcomes with their contributions and confirmations, internal
     outcomes' figures (inferred `wfo:figure` links too) and snapshots, and every confirmer link;
-    then every node that only those led to, worked out by what's still reachable from untouched
-    parts of the graph, so a confirmer in a reference cycle goes too;
-  - it refuses a kept-back figure that something else still points to, which would otherwise
-    stay published;
+    then what only those led to (blank nodes, figures, confirmers, sources), worked out by what
+    untouched parts of the graph still reach, so a confirmer in a reference cycle goes too. It
+    never cascades into Weft data (other outcomes, a role, a project, anyone's CV) or
+    vocabulary terms, whichever way the links point;
+  - it refuses a kept-back figure, or anything inside one, that something else still points
+    to, and a confirmer that a remaining confirmation still points to in another way; it lists
+    confirmers that stay because other data refers to them;
   - then it checks the result. The tests use it.
 - **Shapes:** a relative fall of more than 100 percent is a violation; times on a level or a
   baseline is a warning; an internal outcome's highlight snapshot with a digit in it is a
@@ -92,8 +96,11 @@ by ChatGPT), and the same two reviews of this release before it was published. P
 - **Breaking change in 0.2, recorded now:** 0.2 changed the meaning of `wfo:measure` from "a
   figure" to "the level reached". Data written for 0.1 that used `wfo:measure` for a change
   should move it to `wfo:change`. 0.3 records this with `owl:incompatibleWith` 0.1.
-- **Tests:** 67 cases (12 new), and 9 cases for `tools/publish.py` in `tests/publish/` (shared
-  figures, reference cycles, stale snapshots, an invalid private copy, IRI figures), plus
+- **Shapes, published copy:** the internal-figures check also covers `wfo:figure`. The current
+  shapes files carry `owl:versionIRI` (for example `/weft/outcomes/0.3/shapes`).
+- **Tests:** 67 cases (12 new), and 18 cases for `tools/publish.py` in `tests/publish/` (shared
+  figures, reference cycles, stale snapshots, an invalid private copy, IRI figures, links into
+  Weft data in either direction), plus
   inferred figure links and the difference from question 5; every question is also run without
   the vocabulary loaded, on the example and on every passing case, and the example and all
   answers are checked again after RDFS inference over both vocabularies.

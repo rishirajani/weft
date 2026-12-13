@@ -246,19 +246,31 @@ def published_copy(g):
 PUBLISH = ROOT / "tests" / "publish"
 EX = Namespace("https://example.org/jordan#")
 # tools/publish.py on the example plus each case: what it must refuse (a piece of the message;
-# None for nothing) and the nodes and text that mustn't be left in the published copy. Every
+# None for nothing), the nodes and text that mustn't be left in the published copy, and the
+# nodes that must stay whole (every triple about them kept). Node names are in ex: unless they
+# are full IRIs. Every
 # case is published with undecided figures allowed (the food bank's), so only the case's own
 # problem counts. A line "# drop: <subject> <predicate>" takes those triples out of the example.
 PUBLISH_CASES = {
-    "confirmer-of-confidential-only.ttl": (None, ["x-auditor", "k-penalties"], ["Alice Auditor"]),
-    "iri-figures.ttl": (None, ["q-int", "q-conf"], []),
-    "shared-internal-quantity.ttl": ("still refers to it", [], []),
-    "shared-confidential-quantity.ttl": ("still refers to it", [], []),
-    "confirmer-reference-cycle.ttl": (None, ["x-manager", "x-friend"], ["A manager at Lumen Freight", "A friend of the manager"]),
-    "stale-numeric-highlight.ttl": ("matches no highlight", [], []),
-    "numeric-highlight-snapshot.ttl": ("has a figure in it", [], []),
-    "numeric-highlight-no-snapshot.ttl": (None, [], []),
-    "private-self-confirmation.ttl": ("fails its own checks", [], []),
+    "confirmer-of-confidential-only.ttl": (None, ["x-auditor", "k-penalties"], ["Alice Auditor"], ["o-lumen"]),
+    "iri-figures.ttl": (None, ["q-int", "q-conf"], [], ["o-int"]),
+    "shared-internal-quantity.ttl": ("still refers to it", [], [], []),
+    "shared-confidential-quantity.ttl": ("still refers to it", [], [], []),
+    "shared-figure-subnode.ttl": ("still refers to it", [], [], []),
+    "shared-figure-internal-outcomes.ttl": (None, ["q-shared"], [], ["o-damage", "o-damage-2"]),
+    "confirmer-reference-cycle.ttl": (None, ["x-manager", "x-friend"], ["A manager at Lumen Freight", "A friend of the manager"], []),
+    "webid-confirmer.ttl": (None, ["http://www.w3.org/People/Example/card#i"], ["Erika Example", "erika@example.org"], []),
+    "confirmer-attributed.ttl": ("still points to it", [], [], []),
+    "stale-numeric-highlight.ttl": ("matches no highlight", [], [], []),
+    "numeric-highlight-snapshot.ttl": ("has a figure in it", [], [], []),
+    "snapshot-of-another-roles-highlight.ttl": ("has a figure in it", [], [], []),
+    "snapshot-without-contribution.ttl": ("has a figure in it", [], [], []),
+    "numeric-highlight-no-snapshot.ttl": (None, [], [], []),
+    "unrelated-digit-highlight.ttl": (None, [], [], ["r-senior"]),
+    "private-self-confirmation.ttl": ("fails its own checks", [], [], []),
+    # over-deletion: what a removed part pointed to stays when it is Weft data
+    "confidential-through-own-project.ttl": (None, ["o-thesis", "c-thesis"], [], ["p-thesis", "e-bsc"]),
+    "confidential-same-result-as-public.ttl": (None, ["o-penalties"], [], ["o-pub", "o-delays-lumen", "lumen-report-2024", "o-lumen"]),
 }
 
 
@@ -267,7 +279,9 @@ def publish_cases(example):
     invalid private copies, inferred figure links, other people's undecided outcomes."""
     from publish import check, highlight_notes, publish, undecided
     failures = []
-    for name, (refusal, absent, text) in sorted(PUBLISH_CASES.items()):
+    def node(n):
+        return URIRef(n) if ":" in n else EX[n]
+    for name, (refusal, absent, text, whole) in sorted(PUBLISH_CASES.items()):
         path = PUBLISH / name
         data = graph(CORE_EXAMPLE, EXAMPLE)
         for s_, p_ in re.findall(r"^# drop: <(\S+)> <(\S+)>", path.read_text(), re.M):
@@ -279,10 +293,16 @@ def publish_cases(example):
             fails.append(f"refused {refused}")
         if refusal is not None and not any(refusal in r for r in refused):
             fails.append(f"didn't refuse with \"{refusal}\" ({refused or 'nothing'})")
-        left = [n for n in absent if (EX[n], None, None) in out or (None, None, EX[n]) in out]
+        left = [n for n in absent if (node(n), None, None) in out or (None, None, node(n)) in out]
         left += [t for t in text if any(str(o) == t for o in out.objects())]
         if left:
             fails.append(f"left {left} in the published copy")
+        # links to what was taken out, and kept-back figures and snapshots, may go; nothing else
+        allowed = {WFO.measure, WFO.change, WFO.baseline, WFO.figure, WFO.fromHighlight, WFO.confirmedBy}
+        cut = [n for n in whole if any(p not in allowed and ((o, None, None) in out or (None, None, o) in out or isinstance(o, Literal))
+                                       for _, p, o in set(data.triples((node(n), None, None))) - set(out.triples((node(n), None, None))))]
+        if cut:
+            fails.append(f"took triples out of {cut}, which should stay whole")
         if refusal is None and not fails:
             errors, _ = check(out)
             fails += [f"the published copy fails: {e}" for e in errors]

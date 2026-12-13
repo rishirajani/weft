@@ -16,6 +16,7 @@
 <https://w3id.org/weft/shapes> a owl:Ontology ;
   rdfs:label "Weft shapes"@en ;
   owl:versionInfo "1.2" ;
+  owl:versionIRI <https://w3id.org/weft/1.2/shapes> ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   owl:imports <https://w3id.org/weft/1.2> ;
   sh:declare [ sh:prefix "weft" ; sh:namespace "https://w3id.org/weft#"^^xsd:anyURI ] ,
