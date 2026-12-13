@@ -1,0 +1,10 @@
+# ... or through a reference letter the confirmer wrote: refused.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:k-delays-manager prov:wasDerivedFrom ex:letter .
+ex:letter a schema:DigitalDocument ; schema:name "Reference letter" ; schema:author ex:x-manager .

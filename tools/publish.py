@@ -15,12 +15,13 @@ What it refuses:
   publish those anyway;
 - an internal or confidential outcome whose highlight snapshot (wfo:fromHighlight) has a figure
   in it and would still be published word for word (as any weft:highlight or other text), or
-  that matches no weft:highlight in the graph while having a figure itself or closely matching
-  one that has a figure: the figure could get out with the highlight;
+  that matches no weft:highlight in the graph while having a figure itself or looking taken
+  from one that has a figure (nearly the same, or the same with the figure cut out): the figure
+  could get out with the highlight. Any digit counts, a year too;
 - a figure of an internal or confidential outcome (or a node inside it) that something else in
   the graph also refers to: it would stay in the published copy. Take that link out, or decide;
-- a confirmer that a confirmation which stays still points to in some other way (say
-  prov:wasAttributedTo).
+- a confirmation that stays but still leads to its own confirmer some other way (directly,
+  say prov:wasAttributedTo, or through a qualified attribution or a letter they wrote).
 
 What it takes out:
 - every confidential outcome (wfo:visibility-confidential), with its contributions, every
@@ -31,12 +32,14 @@ What it takes out:
 - then what only those led to: blank nodes, figures, confirmers, and sources or other plain
   nodes nothing untouched still leads to, cycles included. Weft data is never taken out this
   way: an outcome, contribution or confirmation that isn't one of the above, anything with
-  Weft properties (a role, a project, a person's own CV), and the terms of any vocabulary
-  stay, even if the only link to them was from something removed.
+  Weft core properties other than weft:kind (a role, a project, a person's own CV), and the
+  terms of any vocabulary stay, even if the only link to them was from something removed.
+  Confirmers and kept-back figures go whatever they hold.
 
 It prints, without refusing, the private copy's shape warnings; internal or confidential outcomes
-whose role or project has a highlight with a digit in it; and confirmers that stay because
-other data still refers to them (no longer as confirmers): read those.
+whose role or project has a highlight with a digit in it; confirmers that stay because other
+data still refers to them (no longer as confirmers); Weft data that only removed parts referred
+to; and nodes that pointed into a confidential part, whose own text stays: read those.
 
 The result is then checked: the Weft checker, Weft core's shapes and Weft Outcomes' shapes for
 every copy and for the published copy. The output is written only if it passes.
@@ -95,7 +98,7 @@ def _weft_data(g, n):
     or anything described with Weft core's properties (a role, a project, a person's CV)."""
     if any((n, RDF.type, c) in g for c in (WFO.Outcome, WFO.Contribution, WFO.Confirmation)):
         return True
-    return any(str(p).startswith(str(WEFT)) for p in g.predicates(n, None))
+    return any(str(p).startswith(str(WEFT)) and p not in (WEFT.kind,) for p in g.predicates(n, None))
 
 
 def undecided(g):
@@ -128,10 +131,23 @@ def _digit(text):
     return any(ch.isdigit() for ch in str(text))
 
 
-def _closest(text, candidates):
+def _words(text):
+    import re
+    return " ".join(re.findall(r"[^\W_]+", str(text).lower()))
+
+
+def _resembles(snap, highlight):
+    """The snapshot was probably taken from this highlight: nearly the same text, or the
+    highlight with something cut out of it (the snapshot's words, three or more, appear in it
+    in order, as when "from 2.5% to 2.1%" was cut from the end)."""
     from difflib import SequenceMatcher
-    scored = [(SequenceMatcher(None, str(text), str(c)).ratio(), c) for c in candidates]
-    return max(scored, key=lambda x: x[0], default=(0, None))
+    a, b = _words(snap), _words(highlight)
+    if SequenceMatcher(None, str(snap), str(highlight)).ratio() >= 0.8:
+        return True
+    if len(a.split()) < 3:
+        return False
+    matched = sum(m.size for m in SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks())
+    return matched >= 0.9 * len(a)
 
 
 def highlight_leaks(g, published=None):
@@ -147,11 +163,11 @@ def highlight_leaks(g, published=None):
             if exact and _digit(snap):
                 out.append(f"{o}: it is {vis}, but its highlight snapshot has a figure in it and the same text is published (a highlight on a role or project); take the figure out of that highlight (and update wfo:fromHighlight)")
             elif not any(str(h) == str(snap) for h in highlights):
-                ratio, near = _closest(snap, highlights)
+                near = sorted(str(h) for h in highlights if _digit(h) and _resembles(snap, h))
                 if _digit(snap):
                     out.append(f"{o}: it is {vis}, and its highlight snapshot (wfo:fromHighlight) has a figure in it but matches no highlight; update the snapshot to the highlight it came from, and take the figure out of that highlight")
-                elif ratio >= 0.8 and _digit(near):
-                    out.append(f"{o}: it is {vis}, and its highlight snapshot is close to, but not the same as, a highlight with a figure in it ({str(near)!r}); update the snapshot to the highlight it came from, and take the figure out of that highlight")
+                elif near:
+                    out.append(f"{o}: it is {vis}, and its highlight snapshot looks taken from a highlight that has a figure in it ({near[0]!r}); take the figure out of that highlight, and update the snapshot to match it")
     return out
 
 
@@ -211,6 +227,7 @@ def publish(private, allow_undecided=False, notes=None):
     figures = {(o, q) for o in confidential | internal for p in FIGURES for q in g.objects(o, p)
                if not isinstance(q, Literal)}
     confirmers = set(g.objects(None, WFO.confirmedBy))
+    confirmed = {k: set(g.objects(k, WFO.confirmedBy)) for k in g.subjects(WFO.confirmedBy, None)}
     links = {t for n in nodes for t in g.triples((n, None, None))}
     links |= {t for n in nodes for t in g.triples((None, None, n))}
     links |= {t for o in internal for p in (*FIGURES, WFO.fromHighlight) for t in g.triples((o, p, None))}
@@ -221,8 +238,10 @@ def publish(private, allow_undecided=False, notes=None):
     # data, the person and vocabulary terms: those stay whatever pointed to them.
     def stop(n):
         return isinstance(n, Literal) or n in keep or n in terms or (_weft_data(g, n) and n not in nodes)
-    # kept-back figures always go (or are refused below), whatever they hold
-    candidates, todo = set(), [o for _, _, o in links if not stop(o)] + [q for _, q in figures]
+    # kept-back figures and confirmers always go (or are refused below), whatever they hold;
+    # what they point to follows the usual rule
+    candidates = set()
+    todo = [o for _, _, o in links if not stop(o)] + [q for _, q in figures] + [c for c in confirmers if c not in keep and c not in terms]
     while todo:
         n = todo.pop()
         if n in candidates:
@@ -230,6 +249,11 @@ def publish(private, allow_undecided=False, notes=None):
         candidates.add(n)
         todo.extend(o for o in g.objects(n, None) if not stop(o) and o not in candidates)
     inside = {q: _reach(g, [q]) & candidates for _, q in figures}   # a figure and what's in it
+    # Weft data that only removed parts referred to stays, but is listed
+    orphans = {o for s_, _, o in links if not isinstance(o, Literal) and o not in nodes and o not in keep
+               and o not in terms and o not in candidates and _weft_data(g, o)}
+    # what pointed into a removed confidential part keeps its own text: list it
+    pointers = {s_ for s_, _, o in links if o in nodes and s_ not in nodes}
     for t in links:
         g.remove(t)
     for n in nodes:
@@ -247,16 +271,33 @@ def publish(private, allow_undecided=False, notes=None):
         if left:
             refs = sorted({str(s) for n in inside[q] | {q} for s in g.subjects(None, n)}) or ["its own triples"]
             problems.append(f"{o}: one of its figures is kept back, but {', '.join(refs)} still refers to it, so it would be published; take that link out, or decide on the figure")
-    # a confirmer still linked from a confirmation is still named as its confirmer
+    # a confirmation that still leads to its own confirmer (directly, or through anything that
+    # isn't the person, Weft data or a term: a qualified attribution, a letter) still names them
+    for k, cs in confirmed.items():
+        if (k, None, None) not in g:
+            continue
+        seen, todo = set(), [k]
+        while todo:
+            n = todo.pop()
+            for o in g.objects(n, None):
+                if o in seen or isinstance(o, Literal) or o in keep or o in terms or (_weft_data(g, o) and o not in cs):
+                    continue
+                seen.add(o)
+                todo.append(o)
+        for c in sorted(cs & seen, key=str):
+            problems.append(f"{c}: confirmed {k}, and that confirmation still leads to them in another way; take that link out")
     for c in sorted(confirmers, key=str):
         if (c, None, None) in g or (None, None, c) in g:
-            via = sorted({str(s) for s in g.subjects(None, c) if (s, RDF.type, WFO.Confirmation) in g})
-            if via:
-                problems.append(f"{c}: a confirmer, but the confirmation {', '.join(via)} still points to it in another way; take that link out")
-            elif c not in terms:
+            if c not in terms and not any(p.startswith(f"{c}: confirmed") for p in problems):
                 refs = sorted({str(s) for s in g.subjects(None, c)})
-                why = ", ".join(refs[:3]) + (f" and {len(refs) - 3} more" if len(refs) > 3 else "") if refs else "its own Weft data"
+                why = ", ".join(refs[:3]) + (f" and {len(refs) - 3} more" if len(refs) > 3 else "")
                 notes.append(f"{c} confirmed something; it stays, no longer as a confirmer, because {why} refers to it")
+    for n in sorted(orphans, key=str):
+        if (n, None, None) in g and (None, None, n) not in g:
+            notes.append(f"{n}: only removed parts referred to it; it stays because it is Weft data (a role, a project, a person): check it should be published")
+    for n in sorted(pointers, key=str):
+        if (n, None, None) in g:
+            notes.append(f"{n}: it referred to a confidential outcome, contribution or confirmation; the link is gone, but check its own text")
     problems += highlight_leaks(private, g)
     return g, problems
 

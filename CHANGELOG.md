@@ -48,14 +48,15 @@ by ChatGPT), and the same two reviews of this release before it was published. P
   (in 0.2, converting a change of 15 percentage points to P1 read as a 15% relative change).
 - **`tools/publish.py`** makes the published copy from the private one. It was tested on
   graphs that aren't trees (shared figures, reference cycles, links in either direction), after
-  two reviews found leaks and over-deletion in earlier drafts:
+  three reviews found leaks and over-deletion in earlier drafts:
   - it checks the private copy first (checker, core shapes, Outcomes and private shapes) and
     stops if it fails, since taking things out can hide a mistake such as a self-confirmation;
   - it refuses outcomes with no visibility decision that have a figure nobody published or a
     baseline in an absolute unit (unless told otherwise), in every outcome of the graph;
   - it refuses an internal or confidential outcome whose highlight snapshot has a figure and
     would still be published word for word (on any role or project, or anywhere else), or
-    matches no highlight while having a figure or closely matching one that has; and it lists,
+    matches no highlight while having a figure or looking taken from one that has (nearly the
+    same, or the same with the figure cut out); and it lists,
     without refusing, ones whose role or project has a highlight with a digit;
   - it takes out confidential outcomes with their contributions and confirmations, internal
     outcomes' figures (inferred `wfo:figure` links too) and snapshots, and every confirmer link;
@@ -64,8 +65,9 @@ by ChatGPT), and the same two reviews of this release before it was published. P
     never cascades into Weft data (other outcomes, a role, a project, anyone's CV) or
     vocabulary terms, whichever way the links point;
   - it refuses a kept-back figure, or anything inside one, that something else still points
-    to, and a confirmer that a remaining confirmation still points to in another way; it lists
-    confirmers that stay because other data refers to them;
+    to, and a remaining confirmation that still leads to its own confirmer another way; it
+    lists confirmers that stay because other data refers to them, Weft data only removed parts
+    referred to, and nodes that pointed into a confidential part;
   - then it checks the result. The tests use it.
 - **Shapes:** a relative fall of more than 100 percent is a violation; times on a level or a
   baseline is a warning; an internal outcome's highlight snapshot with a digit in it is a
@@ -98,7 +100,7 @@ by ChatGPT), and the same two reviews of this release before it was published. P
   should move it to `wfo:change`. 0.3 records this with `owl:incompatibleWith` 0.1.
 - **Shapes, published copy:** the internal-figures check also covers `wfo:figure`. The current
   shapes files carry `owl:versionIRI` (for example `/weft/outcomes/0.3/shapes`).
-- **Tests:** 67 cases (12 new), and 18 cases for `tools/publish.py` in `tests/publish/` (shared
+- **Tests:** 67 cases (12 new), and 23 cases for `tools/publish.py` in `tests/publish/` (shared
   figures, reference cycles, stale snapshots, an invalid private copy, IRI figures, links into
   Weft data in either direction), plus
   inferred figure links and the difference from question 5; every question is also run without
