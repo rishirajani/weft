@@ -1,0 +1,7 @@
+# ... a letter by the confirmer that points at the confirmation (the other direction): refused.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:letter a schema:DigitalDocument ; schema:author ex:x-manager ; schema:about ex:k-delays-manager .

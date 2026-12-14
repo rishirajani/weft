@@ -1,0 +1,10 @@
+# ... an internal outcome's figure used as a property: refused.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-damage a wfo:Outcome ; schema:description "Parcel damage fell" ; wfo:statedBy ex:me ;
+  wfo:visibility wfo:visibility-internal ; wfo:change ex:q-damage .
+ex:q-damage a schema:QuantitativeValue ; schema:value -37 ; schema:unitCode "P1" .
+ex:me ex:q-damage "-37%" .

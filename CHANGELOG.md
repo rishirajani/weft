@@ -48,7 +48,7 @@ by ChatGPT), and the same two reviews of this release before it was published. P
   (in 0.2, converting a change of 15 percentage points to P1 read as a 15% relative change).
 - **`tools/publish.py`** makes the published copy from the private one. It was tested on
   graphs that aren't trees (shared figures, reference cycles, links in either direction), after
-  three reviews found leaks and over-deletion in earlier drafts:
+  four reviews found leaks and over-deletion in earlier drafts:
   - it checks the private copy first (checker, core shapes, Outcomes and private shapes) and
     stops if it fails, since taking things out can hide a mistake such as a self-confirmation;
   - it refuses outcomes with no visibility decision that have a figure nobody published or a
@@ -68,6 +68,10 @@ by ChatGPT), and the same two reviews of this release before it was published. P
     to, and a remaining confirmation that still leads to its own confirmer another way; it
     lists confirmers that stay because other data refers to them, Weft data only removed parts
     referred to, and nodes that pointed into a confidential part;
+  - it refuses a kept-back part used as a property or a class, and looks for a confirmation
+    leading back to its confirmer in both directions;
+  - its documentation states what it guarantees and what it can't decide (whether something
+    only kept-back parts referred to is public on its own: it goes, and is listed);
   - then it checks the result. The tests use it.
 - **Shapes:** a relative fall of more than 100 percent is a violation; times on a level or a
   baseline is a warning; an internal outcome's highlight snapshot with a digit in it is a
@@ -100,7 +104,7 @@ by ChatGPT), and the same two reviews of this release before it was published. P
   should move it to `wfo:change`. 0.3 records this with `owl:incompatibleWith` 0.1.
 - **Shapes, published copy:** the internal-figures check also covers `wfo:figure`. The current
   shapes files carry `owl:versionIRI` (for example `/weft/outcomes/0.3/shapes`).
-- **Tests:** 67 cases (12 new), and 23 cases for `tools/publish.py` in `tests/publish/` (shared
+- **Tests:** 67 cases (12 new), and 28 cases for `tools/publish.py` in `tests/publish/` (shared
   figures, reference cycles, stale snapshots, an invalid private copy, IRI figures, links into
   Weft data in either direction), plus
   inferred figure links and the difference from question 5; every question is also run without

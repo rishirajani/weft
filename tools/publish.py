@@ -44,6 +44,14 @@ to; and nodes that pointed into a confidential part, whose own text stays: read 
 The result is then checked: the Weft checker, Weft core's shapes and Weft Outcomes' shapes for
 every copy and for the published copy. The output is written only if it passes.
 
+What it guarantees, for a copy it writes: no confidential outcome, contribution or
+confirmation, no kept-back figure (or anything inside one), and no confirmer link is left, in
+any position of a triple; no remaining confirmation leads to its own confirmer by any path that
+doesn't go through the person, Weft data or a vocabulary term; and the result passes the
+published-copy checks. What it can't decide, because the graph doesn't say: whether something
+that only kept-back parts referred to is public on its own (it goes, and is listed); and what
+plain text says (a description, a highlight without a snapshot, a figure written in words).
+
 This is a redaction tool, not anonymisation: a standing, an employer and a date can still
 point to one person, and a description or a core highlight can still give a figure away. Read
 what it writes before publishing it. Exits 1 if anything is refused or fails a check.
@@ -228,8 +236,16 @@ def publish(private, allow_undecided=False, notes=None):
                if not isinstance(q, Literal)}
     confirmers = set(g.objects(None, WFO.confirmedBy))
     confirmed = {k: set(g.objects(k, WFO.confirmedBy)) for k in g.subjects(WFO.confirmedBy, None)}
+    # a kept-back part used as a property or a class: Weft can't tell what that use reveals,
+    # and it would look like a vocabulary term, so the copy isn't published. Privacy comes first.
+    protected = (nodes | {q for _, q in figures} | confirmers) - keep
+    for n in sorted(protected, key=str):
+        if (None, n, None) in g or (None, RDF.type, n) in g:
+            problems.append(f"{n}: it is kept back (a confidential part, a kept-back figure or a confirmer), but the graph also uses it as a property or a class; take that use out")
+    terms -= protected
     links = {t for n in nodes for t in g.triples((n, None, None))}
     links |= {t for n in nodes for t in g.triples((None, None, n))}
+    links |= {t for n in nodes for t in g.triples((None, n, None))}
     links |= {t for o in internal for p in (*FIGURES, WFO.fromHighlight) for t in g.triples((o, p, None))}
     links |= set(g.triples((None, WFO.confirmedBy, None)))
 
@@ -261,25 +277,31 @@ def publish(private, allow_undecided=False, notes=None):
         g.remove((None, None, n))
     roots = {n for n in set(g.subjects()) | set(g.objects()) if not isinstance(n, Literal) and n not in candidates}
     reachable = _reach(g, roots)
-    for n in candidates - reachable:
+    for n in sorted(candidates - reachable, key=str):
+        # a named thing that goes only because removed parts alone referred to it may be public
+        # on its own (a published report): the graph can't say, so it goes, and is listed
+        name = g.value(n, SCHEMA.name)
+        if isinstance(n, URIRef) and name is not None and n not in confirmers and n not in dict(figures).values():
+            notes.append(f"{n} ({name}): taken out because only kept-back parts referred to it; if it is public on its own, link it from something that stays")
         g.remove((n, None, None))
         g.remove((None, None, n))
 
     # a kept-back figure (or a node inside it) that something else still refers to would be published
     for o, q in sorted(figures, key=str):
-        left = sorted(str(n) for n in inside[q] | {q} if (n, None, None) in g or (None, None, n) in g)
+        left = sorted(str(n) for n in inside[q] | {q} if (n, None, None) in g or (None, None, n) in g or (None, n, None) in g)
         if left:
             refs = sorted({str(s) for n in inside[q] | {q} for s in g.subjects(None, n)}) or ["its own triples"]
             problems.append(f"{o}: one of its figures is kept back, but {', '.join(refs)} still refers to it, so it would be published; take that link out, or decide on the figure")
-    # a confirmation that still leads to its own confirmer (directly, or through anything that
-    # isn't the person, Weft data or a term: a qualified attribution, a letter) still names them
+    # a confirmation that still leads to its own confirmer, in either direction, directly or
+    # through anything that isn't the person, Weft data or a term (a qualified attribution, a
+    # letter they wrote, a letter about the confirmation) still names them
     for k, cs in confirmed.items():
         if (k, None, None) not in g:
             continue
         seen, todo = set(), [k]
         while todo:
             n = todo.pop()
-            for o in g.objects(n, None):
+            for o in list(g.objects(n, None)) + list(g.subjects(None, n)):
                 if o in seen or isinstance(o, Literal) or o in keep or o in terms or (_weft_data(g, o) and o not in cs):
                     continue
                 seen.add(o)
@@ -288,7 +310,7 @@ def publish(private, allow_undecided=False, notes=None):
             problems.append(f"{c}: confirmed {k}, and that confirmation still leads to them in another way; take that link out")
     for c in sorted(confirmers, key=str):
         if (c, None, None) in g or (None, None, c) in g:
-            if c not in terms and not any(p.startswith(f"{c}: confirmed") for p in problems):
+            if not any(p.startswith(f"{c}: confirmed") for p in problems):
                 refs = sorted({str(s) for s in g.subjects(None, c)})
                 why = ", ".join(refs[:3]) + (f" and {len(refs) - 3} more" if len(refs) > 3 else "")
                 notes.append(f"{c} confirmed something; it stays, no longer as a confirmer, because {why} refers to it")

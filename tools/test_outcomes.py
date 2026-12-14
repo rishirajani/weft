@@ -272,6 +272,11 @@ PUBLISH_CASES = {
     "confirmer-qualified-attribution.ttl": ("still leads to them", [], [], []),
     "confirmer-via-letter.ttl": ("still leads to them", [], [], []),
     "confirmer-with-kind.ttl": (None, ["x-auditor", "x-manager"], ["Alice Auditor", "alice@example.org", "manager@example.org"], []),
+    "confidential-used-as-property.ttl": ("as a property or a class", [], [], []),
+    "figure-used-as-property.ttl": ("as a property or a class", [], [], []),
+    "confirmer-used-as-class.ttl": ("as a property or a class", [], [], []),
+    "letter-about-confirmation.ttl": ("still leads to them", [], [], []),
+    "report-only-on-confidential.ttl": (None, ["annual-report"], ["Public annual report"], []),
     "second-person-decided.ttl": (None, ["x-manager"], [], ["x-colleague", "p-rota", "c-col", "k-col"]),
     # over-deletion: what a removed part pointed to stays when it is Weft data
     "confidential-through-own-project.ttl": (None, ["o-thesis", "c-thesis"], [], ["p-thesis", "e-bsc"]),
@@ -313,6 +318,11 @@ def publish_cases(example):
             fails += [f"the published copy fails: {e}" for e in errors]
         failures += [f"publish {name}: {f}" for f in fails]
         print(f"  ok  publish {name}" if not fails else f"  FAIL publish {name}")
+    # a named thing taken out only because kept-back parts referred to it is listed
+    notes = []
+    publish(graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "report-only-on-confidential.ttl"), allow_undecided=True, notes=notes)
+    if not any("annual-report" in n and "taken out" in n for n in notes):
+        failures.append(f"publish: the removed report isn't listed: {notes}")
     # a highlight with a digit on an internal outcome's role, with no snapshot, is listed to read
     data = graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "numeric-highlight-no-snapshot.ttl")
     if not any("o-ontime" in n for n in highlight_notes(data)):

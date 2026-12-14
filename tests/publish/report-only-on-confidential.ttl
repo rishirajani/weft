@@ -1,0 +1,10 @@
+# ... a report only the confidential outcome refers to. The graph can't say it is public on its
+# own, so it goes with the outcome and is listed in the notes; linking it from something that
+# stays keeps it.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-penalties schema:subjectOf ex:annual-report .
+ex:annual-report a schema:CreativeWork ; schema:name "Public annual report" .
