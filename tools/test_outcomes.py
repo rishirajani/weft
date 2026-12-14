@@ -278,6 +278,9 @@ PUBLISH_CASES = {
     "confirmer-used-as-class.ttl": ("as a property or a class", [], [], []),
     "letter-about-confirmation.ttl": ("still leads to them", [], [], []),
     "report-only-on-confidential.ttl": (None, ["annual-report"], ["Public annual report"], []),
+    "letter-and-manager-bio.ttl": ("still leads to them", [], [], []),
+    "figure-reference-on-a-page.ttl": ("still refers to it", [], [], []),
+    "unnamed-report-only-on-confidential.ttl": (None, ["report"], [], []),
     "second-person-decided.ttl": (None, ["x-manager"], [], ["x-colleague", "p-rota", "c-col", "k-col"]),
     # over-deletion: what a removed part pointed to stays when it is Weft data
     "confidential-through-own-project.ttl": (None, ["o-thesis", "c-thesis"], [], ["p-thesis", "e-bsc"]),
@@ -332,6 +335,29 @@ def publish_cases(example):
     _, refused = publish(data, allow_undecided=True, keep=[str(EX["x-manager"]), str(EX["o-penalties"])])
     if sum("can't be" in r for r in refused) != 2:
         failures.append(f"publish: --keep let a kept-back part through: {refused}")
+    # keeping something never turns a privacy check off: a kept letter about the confirmation,
+    # a kept earlier value inside an internal figure
+    data = graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "letter-about-confirmation.ttl")
+    _, refused = publish(data, allow_undecided=True, keep=[str(EX["letter"])])
+    if not any("still leads to them" in r for r in refused):
+        failures.append(f"publish: --keep on the letter let the confirmer through: {refused}")
+    data = graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "figure-reference-on-a-page.ttl")
+    data.remove((EX["chart"], None, None))
+    _, refused = publish(data, allow_undecided=True, keep=[str(EX["prior"])])
+    if not any("still refers to it" in r or "kept with --keep" in r for r in refused):
+        failures.append(f"publish: --keep on a figure's earlier value let it through: {refused}")
+    # an unnamed report is listed by its IRI; a confirmer's contact details are named in the note
+    notes = []
+    publish(graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "unnamed-report-only-on-confidential.ttl"), allow_undecided=True, notes=notes)
+    if not any(n.startswith(str(EX["report"]) + ": taken out") for n in notes):
+        failures.append(f"publish: the unnamed report isn't listed: {notes}")
+    data = graph(CORE_EXAMPLE, EXAMPLE)
+    data.parse(data="""@prefix schema: <https://schema.org/> . @prefix ex: <https://example.org/jordan#> .
+ex:project-x a schema:CreativeWork ; schema:author ex:x-manager . ex:x-manager schema:email "manager@example.org" .""", format="turtle")
+    notes = []
+    publish(data, allow_undecided=True, notes=notes)
+    if not any("x-manager" in n and "email" in n for n in notes):
+        failures.append(f"publish: a kept confirmer's email isn't pointed out: {notes}")
     # a highlight with a digit on an internal outcome's role, with no snapshot, is listed to read
     data = graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "numeric-highlight-no-snapshot.ttl")
     if not any("o-ontime" in n for n in highlight_notes(data)):

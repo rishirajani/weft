@@ -104,7 +104,7 @@ by ChatGPT), and the same two reviews of this release before it was published. P
   should move it to `wfo:change`. 0.3 records this with `owl:incompatibleWith` 0.1.
 - **Shapes, published copy:** the internal-figures check also covers `wfo:figure`. The current
   shapes files carry `owl:versionIRI` (for example `/weft/outcomes/0.3/shapes`).
-- **Tests:** 67 cases (12 new), and 28 cases for `tools/publish.py` (and a `--keep` option for a node that is public on its own) in `tests/publish/` (shared
+- **Tests:** 67 cases (12 new), and 31 cases for `tools/publish.py` (and a `--keep` option for a node that is public on its own) in `tests/publish/` (shared
   figures, reference cycles, stale snapshots, an invalid private copy, IRI figures, links into
   Weft data in either direction), plus
   inferred figure links and the difference from question 5; every question is also run without

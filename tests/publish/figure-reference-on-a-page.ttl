@@ -1,0 +1,12 @@
+# ... an internal figure's earlier value, which a page also points to: it would stay published
+# with the page, so the tool refuses (as for any kept-back figure something else refers to).
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:orders a wfo:Outcome ; schema:description "Orders rose" ; wfo:statedBy ex:me ;
+  wfo:visibility wfo:visibility-internal ;
+  wfo:measure [ a schema:QuantitativeValue ; schema:value 250 ; schema:unitCode "C62" ; schema:valueReference ex:prior ] .
+ex:prior a schema:QuantitativeValue ; schema:value 193 ; schema:unitCode "C62" .
+ex:chart a schema:WebPage ; schema:mainEntity ex:prior .

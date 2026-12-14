@@ -1,5 +1,13 @@
 """Make the copy of a Weft graph that can be published, from the private copy.
 
+Before publishing: this tool takes out what is marked confidential, the figures of internal
+outcomes and the links to whoever confirmed your work. It checks the private copy before it
+changes anything and checks the result after. Someone who confirmed your work can still appear
+as an author, a contributor or an employer's contact, with their contact details. What is
+written elsewhere, in descriptions, highlights, other documents or other properties, also
+stays. Read the notes and the file before sharing it. Use --keep for something public on its
+own that would otherwise be taken out; the privacy checks still apply to what you keep.
+
     python tools/publish.py private.ttl [more.ttl ...] --output public.ttl [--allow-undecided] [--keep IRI ...]
 
 First it checks the private copy as it is: the Weft checker, Weft core's shapes and Weft
@@ -80,8 +88,9 @@ RELATIVE_UNITS = {"P1", str(WFO["unit-percentage-point"]), str(WFO["unit-basis-p
 
 
 def _people(g):
-    """The graph's person (the main entity of its profile page): never removed."""
-    return set(g.objects(None, SCHEMA.mainEntity))
+    """The graph's person: the main entity of its profile page (as the shapes define it, not
+    of any page, such as someone else's biography). Never removed."""
+    return {p for page in g.subjects(RDF.type, SCHEMA.ProfilePage) for p in g.objects(page, SCHEMA.mainEntity)}
 
 
 def _reach(g, starts):
@@ -224,8 +233,10 @@ def publish(private, allow_undecided=False, notes=None, keep=()):
     if not allow_undecided:
         problems += [f"{o}: its figures have no visibility decision (wfo:visibility); decide public, internal or confidential, or pass --allow-undecided"
                      for o in undecided(g)]
+    # what --keep names is only kept from being taken out; every privacy check still applies to it
     asked = {URIRef(str(k)) for k in keep}
-    keep = _people(g) | asked
+    owner = _people(g)
+    keep = owner | asked
     terms = _terms(g, load_ontology(ONTOLOGY_FILE, OUTCOMES_FILE))
 
     # what goes: confidential outcomes with their parts and confirmations (whole nodes), and
@@ -270,7 +281,18 @@ def publish(private, allow_undecided=False, notes=None, keep=()):
             continue
         candidates.add(n)
         todo.extend(o for o in g.objects(n, None) if not stop(o) and o not in candidates)
-    inside = {q: _reach(g, [q]) & candidates for _, q in figures}   # a figure and what's in it
+    # a figure and everything in it, worked out apart from what gets removed or kept, so that
+    # nothing kept (by --keep, or because something else refers to it) escapes the check below
+    def inside_of(q):
+        seen, todo = {q}, [q]
+        while todo:
+            for o in g.objects(todo.pop(), None):
+                if o in seen or isinstance(o, Literal) or o in owner or o in terms or _weft_data(g, o):
+                    continue
+                seen.add(o)
+                todo.append(o)
+        return seen
+    inside = {q: inside_of(q) for _, q in figures}
     # Weft data that only removed parts referred to stays, but is listed
     orphans = {o for s_, _, o in links if not isinstance(o, Literal) and o not in nodes and o not in keep
                and o not in terms and o not in candidates and _weft_data(g, o)}
@@ -284,19 +306,21 @@ def publish(private, allow_undecided=False, notes=None, keep=()):
     roots = {n for n in set(g.subjects()) | set(g.objects()) if not isinstance(n, Literal) and n not in candidates}
     reachable = _reach(g, roots)
     for n in sorted(candidates - reachable, key=str):
-        # a named thing that goes only because removed parts alone referred to it may be public
-        # on its own (a published report): the graph can't say, so it goes, and is listed
+        # a thing with its own IRI that goes only because removed parts alone referred to it may
+        # be public on its own (a published report): the graph can't say, so it goes, and is listed
         name = g.value(n, SCHEMA.name)
-        if isinstance(n, URIRef) and name is not None and n not in confirmers and n not in dict(figures).values():
-            notes.append(f"{n} ({name}): taken out because only kept-back parts referred to it; if it is public on its own, keep it with --keep {n}")
+        withheld = confirmers | {m for q in inside.values() for m in q}
+        if isinstance(n, URIRef) and n not in withheld:
+            label = f" ({name})" if name is not None else ""
+            notes.append(f"{n}{label}: taken out because only kept-back parts referred to it; if it is public on its own, keep it with --keep {n}")
         g.remove((n, None, None))
         g.remove((None, None, n))
 
     # a kept-back figure (or a node inside it) that something else still refers to would be published
     for o, q in sorted(figures, key=str):
-        left = sorted(str(n) for n in inside[q] | {q} if (n, None, None) in g or (None, None, n) in g or (None, n, None) in g)
+        left = sorted(str(n) for n in inside[q] if (n, None, None) in g or (None, None, n) in g or (None, n, None) in g)
         if left:
-            refs = sorted({str(s) for n in inside[q] | {q} for s in g.subjects(None, n)}) or ["its own triples"]
+            refs = sorted({str(s) for n in inside[q] for s in g.subjects(None, n)} - {str(n) for n in inside[q]}) or ["its own triples (kept with --keep)"]
             problems.append(f"{o}: one of its figures is kept back, but {', '.join(refs)} still refers to it, so it would be published; take that link out, or decide on the figure")
     # a confirmation that still leads to its own confirmer, in either direction, directly or
     # through anything that isn't the person, Weft data or a term (a qualified attribution, a
@@ -308,7 +332,7 @@ def publish(private, allow_undecided=False, notes=None, keep=()):
         while todo:
             n = todo.pop()
             for o in list(g.objects(n, None)) + list(g.subjects(None, n)):
-                if o in seen or isinstance(o, Literal) or o in keep or o in terms or (_weft_data(g, o) and o not in cs):
+                if o in seen or isinstance(o, Literal) or o in owner or o in terms or (_weft_data(g, o) and o not in cs):
                     continue
                 seen.add(o)
                 todo.append(o)
@@ -319,13 +343,15 @@ def publish(private, allow_undecided=False, notes=None, keep=()):
             if not any(p.startswith(f"{c}: confirmed") for p in problems):
                 refs = sorted({str(s) for s in g.subjects(None, c)})
                 why = ", ".join(refs[:3]) + (f" and {len(refs) - 3} more" if len(refs) > 3 else "")
-                notes.append(f"{c} confirmed something; it stays, no longer as a confirmer, because {why} refers to it")
+                contact = [str(p).rsplit("/", 1)[-1] for p in (SCHEMA.email, SCHEMA.telephone, SCHEMA.address) if (c, p, None) in g]
+                extra = f"; its {', '.join(contact)} would be published too" if contact else ""
+                notes.append(f"{c} confirmed something; it stays, no longer as a confirmer, because {why} refers to it{extra}")
     for n in sorted(orphans, key=str):
         if (n, None, None) in g and (None, None, n) not in g:
             notes.append(f"{n}: only removed parts referred to it; it stays because it is Weft data (a role, a project, a person): check it should be published")
     for n in sorted(pointers, key=str):
         if (n, None, None) in g:
-            notes.append(f"{n}: it referred to a confidential outcome, contribution or confirmation; the link is gone, but check its own text")
+            notes.append(f"{n}: it referred to a confidential outcome, contribution or confirmation; the link is gone, but check its own text and any figures it holds")
     problems += highlight_leaks(private, g)
     return g, problems
 
