@@ -27,6 +27,7 @@ from check import OUTCOMES_FILE, ONTOLOGY_FILE, ROOT, check_data, check_ontology
 logging.getLogger("rdflib.term").setLevel(logging.ERROR)
 
 WFO = Namespace("https://w3id.org/weft/outcomes#")
+SCHEMA = Namespace("https://schema.org/")
 CORE_EXAMPLE = ROOT / "examples" / "jordan.ttl"
 EXAMPLE = ROOT / "examples" / "jordan-outcomes.ttl"
 SHAPES = [ROOT / "shapes" / "weft.shacl.ttl", ROOT / "shapes" / "outcomes.shacl.ttl"]
@@ -323,6 +324,14 @@ def publish_cases(example):
     publish(graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "report-only-on-confidential.ttl"), allow_undecided=True, notes=notes)
     if not any("annual-report" in n and "taken out" in n for n in notes):
         failures.append(f"publish: the removed report isn't listed: {notes}")
+    # ... and kept when asked; a kept-back part can't be kept that way
+    data = graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "report-only-on-confidential.ttl")
+    out, refused = publish(data, allow_undecided=True, keep=[str(EX["annual-report"])])
+    if refused or (EX["annual-report"], SCHEMA.name, None) not in out or (EX["o-penalties"], None, None) in out:
+        failures.append(f"publish: --keep didn't keep only the report: refused {refused}")
+    _, refused = publish(data, allow_undecided=True, keep=[str(EX["x-manager"]), str(EX["o-penalties"])])
+    if sum("can't be" in r for r in refused) != 2:
+        failures.append(f"publish: --keep let a kept-back part through: {refused}")
     # a highlight with a digit on an internal outcome's role, with no snapshot, is listed to read
     data = graph(CORE_EXAMPLE, EXAMPLE, PUBLISH / "numeric-highlight-no-snapshot.ttl")
     if not any("o-ontime" in n for n in highlight_notes(data)):

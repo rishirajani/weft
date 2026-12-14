@@ -1,6 +1,6 @@
 """Make the copy of a Weft graph that can be published, from the private copy.
 
-    python tools/publish.py private.ttl [more.ttl ...] --output public.ttl [--allow-undecided]
+    python tools/publish.py private.ttl [more.ttl ...] --output public.ttl [--allow-undecided] [--keep IRI ...]
 
 First it checks the private copy as it is: the Weft checker, Weft core's shapes and Weft
 Outcomes' shapes with the private ones. A copy that fails them isn't published: taking things
@@ -49,7 +49,8 @@ confirmation, no kept-back figure (or anything inside one), and no confirmer lin
 any position of a triple; no remaining confirmation leads to its own confirmer by any path that
 doesn't go through the person, Weft data or a vocabulary term; and the result passes the
 published-copy checks. What it can't decide, because the graph doesn't say: whether something
-that only kept-back parts referred to is public on its own (it goes, and is listed); and what
+that only kept-back parts referred to is public on its own (it goes, and is listed, unless you
+name it with --keep); and what
 plain text says (a description, a highlight without a snapshot, a figure written in words).
 
 This is a redaction tool, not anonymisation: a standing, an employer and a date can still
@@ -207,10 +208,11 @@ def check_private(g):
     return check_data(vocab, g, "private copy") + violations, warnings
 
 
-def publish(private, allow_undecided=False, notes=None):
+def publish(private, allow_undecided=False, notes=None, keep=()):
     """Return (published graph, problems). The private graph is left as it is. Anything in
     problems means the copy mustn't be published. If notes is a list, things worth reading that
-    don't stop publishing are added to it."""
+    don't stop publishing are added to it. keep lists IRIs to keep even if only kept-back parts
+    referred to them (a public report); a kept-back part itself can't be kept."""
     notes = [] if notes is None else notes
     g = Graph()
     for prefix, ns in private.namespaces():
@@ -222,7 +224,8 @@ def publish(private, allow_undecided=False, notes=None):
     if not allow_undecided:
         problems += [f"{o}: its figures have no visibility decision (wfo:visibility); decide public, internal or confidential, or pass --allow-undecided"
                      for o in undecided(g)]
-    keep = _people(g)
+    asked = {URIRef(str(k)) for k in keep}
+    keep = _people(g) | asked
     terms = _terms(g, load_ontology(ONTOLOGY_FILE, OUTCOMES_FILE))
 
     # what goes: confidential outcomes with their parts and confirmations (whole nodes), and
@@ -238,7 +241,10 @@ def publish(private, allow_undecided=False, notes=None):
     confirmed = {k: set(g.objects(k, WFO.confirmedBy)) for k in g.subjects(WFO.confirmedBy, None)}
     # a kept-back part used as a property or a class: Weft can't tell what that use reveals,
     # and it would look like a vocabulary term, so the copy isn't published. Privacy comes first.
-    protected = (nodes | {q for _, q in figures} | confirmers) - keep
+    protected = (nodes | {q for _, q in figures} | confirmers) - _people(g)
+    for n in sorted(asked & protected, key=str):
+        problems.append(f"{n}: asked to keep it, but it is kept back (a confidential part, a kept-back figure or a confirmer), so it can't be")
+    keep -= protected
     for n in sorted(protected, key=str):
         if (None, n, None) in g or (None, RDF.type, n) in g:
             problems.append(f"{n}: it is kept back (a confidential part, a kept-back figure or a confirmer), but the graph also uses it as a property or a class; take that use out")
@@ -282,7 +288,7 @@ def publish(private, allow_undecided=False, notes=None):
         # on its own (a published report): the graph can't say, so it goes, and is listed
         name = g.value(n, SCHEMA.name)
         if isinstance(n, URIRef) and name is not None and n not in confirmers and n not in dict(figures).values():
-            notes.append(f"{n} ({name}): taken out because only kept-back parts referred to it; if it is public on its own, link it from something that stays")
+            notes.append(f"{n} ({name}): taken out because only kept-back parts referred to it; if it is public on its own, keep it with --keep {n}")
         g.remove((n, None, None))
         g.remove((None, None, n))
 
@@ -335,6 +341,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("inputs", nargs="+", type=Path, help="the private copy (Turtle), in one or more files")
     ap.add_argument("--output", "-o", type=Path, required=True, help="where to write the published copy")
+    ap.add_argument("--keep", action="append", default=[], metavar="IRI",
+                    help="keep this node even if only kept-back parts referred to it (say, a public report); repeat for more")
     ap.add_argument("--allow-undecided", action="store_true",
                     help="publish figures that have no visibility decision")
     args = ap.parse_args(argv)
@@ -342,7 +350,7 @@ def main(argv=None):
     for f in args.inputs:
         private.parse(f, format="turtle")
     notes = []
-    out, problems = publish(private, args.allow_undecided, notes)
+    out, problems = publish(private, args.allow_undecided, notes, keep=args.keep)
     # a private copy that fails its own checks is reported once, not again for the output
     failures, warnings = ([], []) if any("its own checks" in p for p in problems) else check(out)
     for w in warnings:
