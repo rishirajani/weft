@@ -1,0 +1,13 @@
+# A colleague who contributed to Lumen's published delivery figure co-states it with Lumen.
+# Valid; question 4 still credits the annual report to Lumen, its outside author, and doesn't
+# add a row saying the colleague published it.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:x-colleague weft:built ex:p-delay-study .
+ex:p-delay-study a schema:CreativeWork ; schema:name "Delay study" ; weft:kind "Project" .
+ex:o-delays-lumen wfo:statedBy ex:x-colleague .
+ex:c-col-lumen a wfo:Contribution ; wfo:towards ex:o-delays-lumen ; wfo:by ex:x-colleague ;
+  wfo:as wfo:role-contributed ; wfo:through ex:p-delay-study ; wfo:statedBy ex:x-colleague .

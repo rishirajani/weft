@@ -21,8 +21,9 @@ schema.org doesn't have. Skills can be matched to [ESCO](https://esco.ec.europa.
 - **Namespace:** `https://w3id.org/weft#`, prefix `weft:`
 - **DOI:** [10.5281/zenodo.25082986](https://doi.org/10.5281/zenodo.25082986) for Weft in general
   (always the latest version)
-- **Version:** 1.1 (`https://w3id.org/weft/1.1`, DOI [10.5281/zenodo.25082987](https://doi.org/10.5281/zenodo.25082987)), see the [changelog](CHANGELOG.md); 1.0
-  stays available at `https://w3id.org/weft/1.0`
+- **Version:** 1.2 (`https://w3id.org/weft/1.2`), see the [changelog](CHANGELOG.md); 1.1 (DOI
+  [10.5281/zenodo.25082987](https://doi.org/10.5281/zenodo.25082987)) and 1.0 stay available at
+  `https://w3id.org/weft/1.1` and `https://w3id.org/weft/1.0`
 - **Licence:** [CC BY 4.0](LICENSE). Data you describe with Weft is yours.
 
 The name comes from weaving: the warp is the timeline of roles, studies and projects, and the
@@ -77,8 +78,7 @@ The full [example](examples/jordan.ttl) is a made-up person that uses every term
 
 ## Weft Outcomes (draft module)
 
-[Weft Outcomes](https://w3id.org/weft/outcomes) (prefix `wfo:`, version 0.2, draft, DOI
-[10.5281/zenodo.25088928](https://doi.org/10.5281/zenodo.25088928)) adds the
+[Weft Outcomes](https://w3id.org/weft/outcomes) (prefix `wfo:`, version 0.3, draft) adds the
 results work led to: who says the result happened, the person's part in it (led, contributed
 or supported, through one of their Weft roles or projects), and who confirms or disputes that.
 Status (disputed, confirmed, corroborated, stated) is worked out by query, never stored, and a
@@ -102,15 +102,18 @@ outcome can record who may see it (public, internal, confidential). A graph usin
 | [`ontology/outcomes.ttl`](ontology/outcomes.ttl), [`shapes/outcomes.shacl.ttl`](shapes/outcomes.shacl.ttl), [`shapes/outcomes-private.shacl.ttl`](shapes/outcomes-private.shacl.ttl), [`shapes/outcomes-public.shacl.ttl`](shapes/outcomes-public.shacl.ttl), [`examples/jordan-outcomes.ttl`](examples/jordan-outcomes.ttl), [`competency-questions-outcomes.md`](competency-questions-outcomes.md) | Weft Outcomes: the module, its shapes (for every copy, plus extra ones for the private copy, which require every confirmer to be named, and for the published copy, which require that none is and that the person's visibility decisions are kept), its example (load it with `jordan.ttl`) and its questions. |
 | [`tests/core/`](tests/core/), [`tools/test_core.py`](tools/test_core.py) | Cases Weft core must catch (and realistic data it must accept), and the test that runs them and checks every competency question's answer exactly. |
 | [`tests/outcomes/`](tests/outcomes/), [`tools/test_outcomes.py`](tools/test_outcomes.py) | The same for Weft Outcomes. |
+| [`tests/publish/`](tests/publish/) | Graphs `tools/publish.py` must refuse or clean fully (shared figures, reference cycles, stale highlight snapshots, an invalid private copy), run by `tools/test_outcomes.py`. |
 | [`tools/check.py`](tools/check.py) | Checks that data uses Weft's terms with the right domains and ranges. |
 | [`tools/build.py`](tools/build.py) | Runs all checks and builds the website (documentation, Turtle, JSON-LD, RDF/XML, N-Triples, JSON-LD context). |
+| [`tools/publish.py`](tools/publish.py) | Makes the copy of a graph with Weft Outcomes that can be published: checks the private copy, takes out confirmers, confidential outcomes and internal figures (and anything only they led to), refuses figures nobody has decided on or that would still be reachable, and checks the result. |
+| [`requirements.txt`](requirements.txt) | The exact library versions the build and tests are checked with. |
 | [`releases/`](releases/) | Earlier versions, each kept whole (ontology, shapes, example, competency questions and its page), so their version IRIs keep resolving. |
 | [`w3id/`](w3id/) | The redirect rules for w3id.org and how to register them. |
 
 ## Checking your own data
 
 ```sh
-pip install rdflib pyshacl
+pip install -r requirements.txt
 python tools/check.py my-career.ttl
 python -m pyshacl -s shapes/weft.shacl.ttl my-career.ttl
 
@@ -120,17 +123,28 @@ cat my-career.ttl my-outcomes.ttl > both.ttl    # the shapes check outcomes agai
 cat shapes/weft.shacl.ttl shapes/outcomes.shacl.ttl > every.ttl
 cat every.ttl shapes/outcomes-private.shacl.ttl > private.ttl
 python -m pyshacl -s private.ttl both.ttl                                     # private copy
-cat every.ttl shapes/outcomes-public.shacl.ttl > public.ttl
-python -m pyshacl -s public.ttl published-both.ttl                            # what you publish
+python tools/publish.py both.ttl --output published.ttl                       # what you publish
+# (it runs the published-copy shapes itself; by hand:
+#  cat every.ttl shapes/outcomes-public.shacl.ttl > public.ttl
+#  python -m pyshacl -s public.ttl published.ttl)
 ```
 
 The SHACL shapes are the portable rules: any SHACL engine that supports SHACL-SPARQL can check
 Weft Outcomes data with them. Validate the data as it is, without inference or the ontology
 mixed in (no `-i` or `-e` in pyshacl): those add statements about Weft's own terms, which the
-shapes reject because data must not make them. `tools/check.py` adds readable diagnostics on top. The
+shapes reject because data must not make them. (The tests also check that the example and
+every competency question still hold when the data is first expanded with RDFS inference over
+both vocabularies.) `tools/check.py` adds readable diagnostics on top. The
 competency questions' answers are defined for data that passes both; statuses need the
-private copy's shapes too. Before publishing, take out confirmers, confidential outcomes and the
-figures of internal ones, and check what's left with the published-copy shapes.
+private copy's shapes too. To publish, let `tools/publish.py` make the published copy. It
+checks the private copy first and stops if that fails; refuses figures nobody has decided on
+(in any outcome in the graph, which is stricter than competency question 5), kept-back
+outcomes whose source highlight still has a figure in it, and kept-back figures something else
+still points to; takes out confirmers, confidential outcomes and the figures and highlight
+snapshots of internal ones, with what only those led to (cycles included, Weft data never);
+and checks
+what's left with the published-copy shapes. Read the result before publishing it: a
+description or a core highlight can still give a figure away.
 
 ## Building the site
 

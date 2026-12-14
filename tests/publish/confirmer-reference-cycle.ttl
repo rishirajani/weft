@@ -1,0 +1,11 @@
+# The manager who confirmed Jordan's part and a friend who know each other: once the confirmer
+# link is gone, nothing untouched leads to either, so both go, cycle and all.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:x-manager schema:knows ex:x-friend .
+ex:x-friend a schema:Person ; schema:name "A friend of the manager" ; schema:knows ex:x-manager .

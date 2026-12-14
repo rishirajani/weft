@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install rdflib==7.* pyshacl==0.*
+      - run: pip install -r requirements.txt
       # Checks the ontology and the example (domains, ranges, SHACL), then writes the site.
       # A failed check stops here, so nothing broken is published.
       - run: python tools/build.py site

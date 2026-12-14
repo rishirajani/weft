@@ -1,0 +1,15 @@
+# Jordan and a colleague, who also has a part, state a result together: it is still Jordan's own
+# figure, so the confidentiality question lists it (0.2 left it out).
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:x-colleague weft:heldRole ex:r-col .
+ex:r-col a schema:OrganizationRole ; schema:name "Operations Analyst" ; weft:kind "Role" ; schema:startDate "2021-01" ; weft:at ex:o-lumen .
+ex:o-co a wfo:Outcome ; schema:description "Returns processing time fell" ; wfo:statedBy ex:me , ex:x-colleague ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -25 ; schema:unitCode "P1" ] .
+ex:c-co1 a wfo:Contribution ; wfo:towards ex:o-co ; wfo:by ex:me ; wfo:as wfo:role-led ; wfo:through ex:r-senior ; wfo:statedBy ex:me .
+ex:c-co2 a wfo:Contribution ; wfo:towards ex:o-co ; wfo:by ex:x-colleague ; wfo:as wfo:role-contributed ; wfo:through ex:r-col ; wfo:statedBy ex:x-colleague .

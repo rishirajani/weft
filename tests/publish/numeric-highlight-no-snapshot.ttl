@@ -1,0 +1,10 @@
+# An internal outcome with no snapshot, on a role whose highlight has a digit in it: not
+# refused (the highlight may be about something else), but listed for the person to read.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:r-senior weft:highlight "Raised on-time deliveries by 3-4 points with delay alerts." .

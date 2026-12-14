@@ -14,8 +14,9 @@
 <https://w3id.org/weft/outcomes/shapes-public> a owl:Ontology ;
   rdfs:label "Weft Outcomes shapes for the published copy"@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-  owl:versionInfo "0.2" ;
-  owl:imports <https://w3id.org/weft/outcomes/shapes> .
+  owl:versionInfo "0.3" ;
+  owl:versionIRI <https://w3id.org/weft/outcomes/0.3/shapes-public> ;
+  owl:imports <https://w3id.org/weft/outcomes/0.3/shapes> .
 
 # Confirmers are personal data about someone else: never published.
 wfos:PublicConfirmation a sh:NodeShape ;
@@ -31,10 +32,10 @@ wfos:PublicVisibility a sh:NodeShape ;
       sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
       sh:select """SELECT $this WHERE { $this wfo:visibility wfo:visibility-confidential }""" ] ,
     [ a sh:SPARQLConstraint ;
-      sh:message "This outcome is internal (wfo:visibility-internal): it may be published, but not its figures. Leave out its measure, change and baseline." ;
+      sh:message "This outcome is internal (wfo:visibility-internal): it may be published, but not its figures. Leave out its measure, change and baseline (and any wfo:figure a reasoner added)." ;
       sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
       sh:select """SELECT $this ?value WHERE {
-        $this wfo:visibility wfo:visibility-internal ; wfo:measure|wfo:change|wfo:baseline ?value .
+        $this wfo:visibility wfo:visibility-internal ; wfo:measure|wfo:change|wfo:baseline|wfo:figure ?value .
       }""" ] ;
   sh:property [ sh:path <https://schema.org/description> ; sh:severity sh:Warning ;
       sh:sparql [ a sh:SPARQLConstraint ;
@@ -45,6 +46,18 @@ wfos:PublicVisibility a sh:NodeShape ;
             FILTER (REGEX(STR(?value), "[0-9]"))
           }""" ] ] .
 
+# An internal outcome's highlight snapshot can give the figure away too.
+wfos:PublicInternalHighlight a sh:NodeShape ;
+  sh:targetClass wfo:Outcome ;
+  sh:severity sh:Warning ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "This outcome is internal, but the highlight it was taken from (wfo:fromHighlight) has a digit in it, and that highlight is published with the person's role or project: check that it doesn't give the figure away." ;
+      sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+        $this wfo:visibility wfo:visibility-internal ; wfo:fromHighlight ?value .
+        FILTER (REGEX(STR(?value), "[0-9]"))
+      }""" ] .
+
 # Figures nobody has decided on yet: published only if the person means to.
 wfos:PublicUndecided a sh:NodeShape ;
   sh:targetClass wfo:Outcome ;
@@ -53,7 +66,11 @@ wfos:PublicUndecided a sh:NodeShape ;
       sh:message "This outcome's figures are being published without a visibility decision (wfo:visibility). Most employment contracts cover business figures that aren't public: decide public, internal or confidential first." ;
       sh:prefixes <https://w3id.org/weft/outcomes/shapes> ;
       sh:select """SELECT $this WHERE {
-        $this wfo:measure|wfo:change|wfo:baseline ?q .
         FILTER NOT EXISTS { $this wfo:visibility ?v }
-        FILTER NOT EXISTS { $this wfo:publishedIn ?source }
+        # the figures competency question 5 lists: a measure or change nobody else published,
+        # or a baseline in an absolute unit
+        { $this wfo:measure|wfo:change ?q . FILTER NOT EXISTS { $this wfo:publishedIn ?source } }
+        UNION
+        { $this wfo:baseline/schema:unitCode ?u .
+          FILTER (STR(?u) NOT IN ("P1", STR(wfo:unit-percentage-point), STR(wfo:unit-basis-point), STR(wfo:unit-times))) }
       }""" ] .

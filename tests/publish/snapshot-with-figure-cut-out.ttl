@@ -1,0 +1,11 @@
+# The person cut the figure out of the snapshot but not out of the highlight it came from,
+# on a role the outcome's contribution doesn't go through: still refused.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:r-analyst weft:highlight "Cut late-delivery penalties from 2.5% to 2.1%." .
+ex:o-penalties wfo:fromHighlight "Cut late-delivery penalties." .

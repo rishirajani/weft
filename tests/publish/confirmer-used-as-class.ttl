@@ -1,0 +1,7 @@
+# ... a confirmer used as a class, which made them look like a vocabulary term: refused.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:me a ex:x-manager .

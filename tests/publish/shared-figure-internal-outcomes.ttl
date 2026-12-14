@@ -1,0 +1,13 @@
+# One figure shared by two internal outcomes: both links go, and the figure with them.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-damage a wfo:Outcome ; schema:description "Parcel damage fell" ; wfo:statedBy ex:me ;
+  wfo:visibility wfo:visibility-internal ; wfo:change ex:q-shared .
+ex:o-damage-2 a wfo:Outcome ; schema:description "Parcel damage fell, second depot" ; wfo:statedBy ex:me ;
+  wfo:visibility wfo:visibility-internal ; wfo:change ex:q-shared .
+ex:q-shared a schema:QuantitativeValue ; schema:value -37 ; schema:unitCode "P1" .

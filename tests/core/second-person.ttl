@@ -8,7 +8,7 @@
 ex:sam a schema:Person ; schema:name "Sam Colleague" ; weft:kind "Person" ;
   weft:worksAs ex:r-sam ; weft:workedAs ex:r-sam-old ; weft:speaks ex:l-sam-english ; weft:focusOn ex:g-data ; weft:received ex:a-sam .
 ex:r-sam a schema:OrganizationRole ; schema:name "Operations Lead" ; weft:kind "Role" ; schema:startDate "2019-01" ;
-  weft:at ex:o-lumen ; weft:promotedFrom ex:r-sam-old ; weft:used ex:s-sql , ex:s-sheets .
+  weft:at ex:o-lumen ; weft:promotedFrom ex:r-sam-old ; weft:used ex:s-sql , ex:s-sheets , ex:s-python , ex:s-dbt .
 ex:r-sam-old a schema:OrganizationRole ; schema:name "Operations Analyst" ; weft:kind "Role" ;
   schema:startDate "2016-01" ; schema:endDate "2018-12" ; weft:at ex:o-lumen .
 ex:l-sam-english a schema:Language ; schema:name "English" ; weft:kind "Language" ; weft:proficiency "C1" .

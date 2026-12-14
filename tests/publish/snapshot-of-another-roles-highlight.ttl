@@ -1,0 +1,16 @@
+# A confidential outcome whose snapshot, with its figure, is the highlight of a different role
+# from the one its contribution goes through: still refused.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:r-analyst weft:highlight "Cut late-delivery penalties from 2.5% to 2.1%." .
+ex:o-x a wfo:Outcome ; schema:description "Penalties fell" ; wfo:statedBy ex:me ;
+  wfo:visibility wfo:visibility-confidential ;
+  wfo:fromHighlight "Cut late-delivery penalties from 2.5% to 2.1%." ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -40 ; schema:unitCode wfo:unit-basis-point ] .
+ex:c-x a wfo:Contribution ; wfo:towards ex:o-x ; wfo:by ex:me ; wfo:as wfo:role-led ;
+  wfo:through ex:p-dashboard ; wfo:statedBy ex:me .

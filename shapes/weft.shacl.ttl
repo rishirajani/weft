@@ -15,11 +15,13 @@
 
 <https://w3id.org/weft/shapes> a owl:Ontology ;
   rdfs:label "Weft shapes"@en ;
-  owl:versionInfo "1.1" ;
+  owl:versionInfo "1.2" ;
+  owl:versionIRI <https://w3id.org/weft/1.2/shapes> ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-  owl:imports <https://w3id.org/weft> ;
+  owl:imports <https://w3id.org/weft/1.2> ;
   sh:declare [ sh:prefix "weft" ; sh:namespace "https://w3id.org/weft#"^^xsd:anyURI ] ,
-             [ sh:prefix "schema" ; sh:namespace "https://schema.org/"^^xsd:anyURI ] .
+             [ sh:prefix "schema" ; sh:namespace "https://schema.org/"^^xsd:anyURI ] ,
+             [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
 
 # A role is at exactly one organisation.
 wefts:Role a sh:NodeShape ;
@@ -54,7 +56,19 @@ wefts:Dates a sh:NodeShape ;
   sh:property [ sh:path schema:startDate ; sh:maxCount 1 ; sh:pattern "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$" ;
                 sh:message "Dates are written as YYYY, YYYY-MM or YYYY-MM-DD." ] ;
   sh:property [ sh:path schema:endDate ; sh:maxCount 1 ; sh:pattern "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$" ;
-                sh:message "Dates are written as YYYY, YYYY-MM or YYYY-MM-DD." ] .
+                sh:message "Dates are written as YYYY, YYYY-MM or YYYY-MM-DD." ] ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+      sh:message "This date doesn't exist in the calendar (for example 2026-02-31, or 29 February outside a leap year)." ;
+      sh:prefixes <https://w3id.org/weft/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+          $this <https://schema.org/startDate>|<https://schema.org/endDate> ?value .
+          FILTER (REGEX(STR(?value), "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"))
+          BIND (xsd:integer(SUBSTR(STR(?value), 1, 4)) AS ?y)
+          BIND (xsd:integer(SUBSTR(STR(?value), 6, 2)) AS ?m)
+          BIND (xsd:integer(SUBSTR(STR(?value), 9, 2)) AS ?d)
+          BIND (((?y - FLOOR(?y / 4) * 4) = 0 && (?y - FLOOR(?y / 100) * 100) != 0) || (?y - FLOOR(?y / 400) * 400) = 0 AS ?leap)
+          FILTER (?d > IF(?m = 2, IF(?leap, 29, 28), IF(?m IN (4, 6, 9, 11), 30, 31)))
+        }""" ] .
 
 # Promotions and parts never go round in a circle (a role promoted, step by step, from
 # itself; a project part of itself).
@@ -116,9 +130,21 @@ wefts:BackedSkill a sh:NodeShape ;
   sh:targetSubjectsOf weft:inGroup ;
   sh:severity sh:Warning ;
   sh:sparql [ a sh:SPARQLConstraint ;
-      sh:message "None of the person's roles, studies, certifications, projects, breaks or awards points to this skill (weft:used, weft:trainedIn or weft:shows)." ;
+      sh:message "This skill is in one of this person's skill areas (weft:focusOn), but none of their own roles, studies, certifications, projects, breaks or awards points to it (weft:used, weft:trainedIn or weft:shows). The value is the person." ;
+      sh:prefixes <https://w3id.org/weft/shapes> ;
+      sh:select """SELECT $this ?value WHERE {
+          # checked for each person whose skill areas include it, like competency question 12:
+          # in a graph with several people, one person's experience doesn't back another's skill
+          ?value weft:focusOn ?area . $this weft:inGroup ?area .
+          FILTER NOT EXISTS {
+            ?value (weft:heldRole|weft:workedAs|weft:worksAs|weft:studied|weft:holds|weft:built|weft:wrote|weft:received|weft:took)/(weft:included|^weft:partOf)* ?x .
+            ?x weft:used|weft:trainedIn|weft:shows $this } }""" ] ,
+    [ a sh:SPARQLConstraint ;
+      sh:message "No one's roles, studies, certifications, projects, breaks or awards point to this skill (weft:used, weft:trainedIn or weft:shows)." ;
       sh:prefixes <https://w3id.org/weft/shapes> ;
       sh:select """SELECT $this WHERE {
+          # a skill in no one's skill area: backed by anyone's experience
+          FILTER NOT EXISTS { ?anyone weft:focusOn ?area . $this weft:inGroup ?area }
           FILTER NOT EXISTS {
             ?p a schema:Person ;
                (weft:heldRole|weft:workedAs|weft:worksAs|weft:studied|weft:holds|weft:built|weft:wrote|weft:received|weft:took)/(weft:included|^weft:partOf)* ?x .

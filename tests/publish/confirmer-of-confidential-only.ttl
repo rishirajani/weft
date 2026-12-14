@@ -1,0 +1,12 @@
+# Someone who only confirmed the confidential penalty rate: they go with it, node and all.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:x-auditor a schema:Person ; schema:name "Alice Auditor" .
+ex:k-penalties a wfo:Confirmation ; wfo:about ex:o-penalties ; wfo:standing wfo:standing-assessor ;
+  wfo:stance wfo:stance-confirms ; wfo:statedBy ex:me ; wfo:confirmedBy ex:x-auditor ;
+  prov:generatedAtTime "2024-05-01T10:00:00Z"^^xsd:dateTime .

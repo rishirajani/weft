@@ -1,0 +1,9 @@
+# ... a report with no name that only the confidential outcome refers to: it goes, and is still
+# listed by its IRI so the person can keep it.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-penalties schema:subjectOf ex:report .
+ex:report a schema:Report ; schema:url <https://example.org/report.pdf> .

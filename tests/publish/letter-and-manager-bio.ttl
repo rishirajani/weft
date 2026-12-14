@@ -1,0 +1,10 @@
+# From ChatGPT's third review: the manager's biography page (its main entity is the manager)
+# made them look like the graph's person, which the confirmation check skips. Only the profile
+# page names the graph's person, so the letter about the confirmation is still refused.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:bio a schema:WebPage ; schema:mainEntity ex:x-manager .
+ex:letter a schema:DigitalDocument ; schema:author ex:x-manager ; schema:about ex:k-delays-manager .

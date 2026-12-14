@@ -79,9 +79,17 @@ CASES = {
     "end-before-start.ttl": ("shapes", "end date is before the start date", {}),
     "promotion-other-org.ttl": ("shapes", "links roles at different organisations", {}),
     "current-role-ended.ttl": ("shapes", "weft:worksAs is for a current role", {}),
-    "unbacked-skill.ttl": ("warning", "None of the person's", {}),
+    "impossible-date.ttl": ("shapes", "doesn't exist in the calendar", {}),
+    "unbacked-skill.ttl": ("warning", "No one's roles", {}),
     # evidence that isn't the person's own doesn't count (Weft 1.0's shape accepted this)
-    "skill-on-orphan-role.ttl": ("warning", "None of the person's", {}),
+    "skill-on-orphan-role.ttl": ("warning", "No one's roles", {}),
+    # one person's experience doesn't back another's skill (Weft 1.1's shape accepted this)
+    "second-person-unbacked.ttl": ("warning", "one of this person's skill areas", {}),
+    # a skill in two of the person's areas is listed once by question 12
+    "multi-area-unbacked-skill.ttl": ("warning", "one of this person's skill areas", {
+        12: [("https://example.org/jordan#s-r", "R")],
+        13: {"+": [("Data engineering", "5", "Python, R, SQL, Spreadsheets, dbt"), ("Statistics", "2", "R, Statistical modelling")],
+             "-": [("Data engineering", "4", "Python, SQL, Spreadsheets, dbt"), ("Statistics", "1", "Statistical modelling")]}}),
     # everything below must pass, and shows the questions answering for the right person
     "second-person.ttl": ("valid", None, {}),
     "studied-and-holds.ttl": ("valid", None, {}),
@@ -93,6 +101,11 @@ CASES = {
     "nested-parts.ttl": ("valid", None, {8: [("Chapter 3: seasonal effects", "B.Sc. Statistics")]}),
     "publication-date.ttl": ("valid", None, {18: [("Delay patterns in regional parcel networks", "wrote", "2024-06")]}),
     "highlight-with-language.ttl": ("valid", None, {}),
+    # a certification still being studied isn't certification evidence (question 11, Weft 1.2)
+    # (it still counts as something the person is working on: questions 6 and 14 list it)
+    "studied-certificate-not-evidence.ttl": ("valid", None, {
+        6: [("Python Data Associate", "None", "studied")],
+        14: {"+": [("Python", "2016-10", "4")], "-": [("Python", "2016-10", "3")]}}),
 }
 
 
@@ -183,7 +196,9 @@ def main():
                 failures.append(f"{name}: expected only a warning, also got {errs + found['Violation']}")
         conforming = kind in ("valid", "warning")
         for n in (qs if conforming else added):
-            expected = norm(n, ANSWERS[n] + added.get(n, []))
+            change = added.get(n, [])
+            plus, minus = (change.get("+", []), change.get("-", [])) if isinstance(change, dict) else (change, [])
+            expected = norm(n, [r for r in ANSWERS[n] if norm(n, [r])[0] not in norm(n, minus)] + plus)
             got = norm(n, answer(data, prefixes, qs[n]))
             if got != expected:
                 failures.append(f"{name}: question {n}: unexpected {sorted(set(got) - set(expected))}, "

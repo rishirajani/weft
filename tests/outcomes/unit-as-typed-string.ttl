@@ -1,0 +1,17 @@
+# Lumen's unit code written with an explicit string type: the same as a plain one in RDF 1.1,
+# so the figures still compare (question 4 lists the delay pair as before; 0.2 skipped it).
+# remove: <https://example.org/jordan#o-delays-lumen>
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:o-delays-lumen a wfo:Outcome ;
+  schema:description "Average delivery delay fell" ;
+  wfo:change [ a schema:QuantitativeValue ; schema:value -12.0 ; schema:unitCode "P1"^^xsd:string ] ;
+  schema:startDate "2023-10" ; schema:endDate "2023-12" ;
+  wfo:statedBy ex:o-lumen ;
+  wfo:publishedIn ex:lumen-report-2024 ;
+  wfo:sameResultAs ex:o-delays .

@@ -1,0 +1,7 @@
+# From ChatGPT's second review: the confidential penalty rate used as a property: refused.
+@prefix wfo:    <https://w3id.org/weft/outcomes#> .
+@prefix weft:   <https://w3id.org/weft#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex:     <https://example.org/jordan#> .
+
+ex:me ex:o-penalties "Penalty rate was 2.5%" .
