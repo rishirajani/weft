@@ -21,7 +21,8 @@ schema.org doesn't have. Skills can be matched to [ESCO](https://esco.ec.europa.
 - **Namespace:** `https://w3id.org/weft#`, prefix `weft:`
 - **DOI:** [10.5281/zenodo.25082986](https://doi.org/10.5281/zenodo.25082986) for Weft in general
   (always the latest version)
-- **Version:** 1.2 (`https://w3id.org/weft/1.2`), see the [changelog](CHANGELOG.md); 1.1 (DOI
+- **Version:** 1.2 (`https://w3id.org/weft/1.2`, DOI [10.5281/zenodo.25241786](https://doi.org/10.5281/zenodo.25241786)), see the
+  [changelog](CHANGELOG.md); 1.1 (DOI
   [10.5281/zenodo.25082987](https://doi.org/10.5281/zenodo.25082987)) and 1.0 stay available at
   `https://w3id.org/weft/1.1` and `https://w3id.org/weft/1.0`
 - **Licence:** [CC BY 4.0](LICENSE). Data you describe with Weft is yours.
@@ -164,8 +165,8 @@ Using Weft? Open an issue to be listed, or to suggest a change to the vocabulary
 
 ## Citing
 
-Rishi Rajani (2026). *Weft: a vocabulary for evidence-backed career graphs*, version 1.1.
-https://w3id.org/weft/1.1. [doi:10.5281/zenodo.25082987](https://doi.org/10.5281/zenodo.25082987)
+Rishi Rajani (2026). *Weft: a vocabulary for evidence-backed career graphs*, version 1.2.
+https://w3id.org/weft/1.2. [doi:10.5281/zenodo.25241786](https://doi.org/10.5281/zenodo.25241786)
 
 To cite Weft without a particular version, use
 [doi:10.5281/zenodo.25082986](https://doi.org/10.5281/zenodo.25082986), which always opens the
@@ -173,6 +174,7 @@ latest version. From 1.1 on, each GitHub release is archived on [Zenodo](https:/
 with a DOI of its own;
 [`CITATION.cff`](CITATION.cff) has the details GitHub shows under "Cite this repository".
 
-To cite Weft Outcomes: Rishi Rajani (2026). *Weft Outcomes*, version 0.2.
-https://w3id.org/weft/outcomes/0.2. [doi:10.5281/zenodo.25088928](https://doi.org/10.5281/zenodo.25088928)
-(the archived release covers the whole repository, Weft core 1.1 included).
+To cite Weft Outcomes: Rishi Rajani (2026). *Weft Outcomes*, version 0.3.
+https://w3id.org/weft/outcomes/0.3. [doi:10.5281/zenodo.25241786](https://doi.org/10.5281/zenodo.25241786)
+(the archived release covers the whole repository, Weft core 1.2 included; Weft Outcomes 0.2 is
+[doi:10.5281/zenodo.25088928](https://doi.org/10.5281/zenodo.25088928)).

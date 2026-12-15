@@ -54,8 +54,8 @@ USED_BY = [
      "https://rishirajani.github.io/Graph-Resume/resume.ttl"),
 ]
 # The DOI Zenodo gave each GitHub release (from 1.1 on), shown on that version's page.
-DOIS = {"1.1": "10.5281/zenodo.25082987"}
-OUTCOMES_DOIS = {"0.2": "10.5281/zenodo.25088928"}  # Weft Outcomes, per version
+DOIS = {"1.1": "10.5281/zenodo.25082987", "1.2": "10.5281/zenodo.25241786"}
+OUTCOMES_DOIS = {"0.2": "10.5281/zenodo.25088928", "0.3": "10.5281/zenodo.25241786"}  # Weft Outcomes, per version
 CONTEXT_PREFIXES = {"weft": str(WEFT), "schema": str(SCHEMA), "skos": str(SKOS), "xsd": str(XSD)}
 
 

@@ -5,13 +5,16 @@ type: dataset
 authors:
   - family-names: Rajani
     given-names: Rishi
-version: "1.1"
-date-released: "2026-12-11"
+version: "1.2"
+date-released: "2026-12-15"
 doi: "10.5281/zenodo.25082986"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25082986"
     description: "Weft, all versions (resolves to the latest)"
+  - type: doi
+    value: "10.5281/zenodo.25241786"
+    description: "Weft 1.2 and Weft Outcomes 0.3"
   - type: doi
     value: "10.5281/zenodo.25082987"
     description: "Weft 1.1"

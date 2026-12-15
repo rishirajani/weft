@@ -9,6 +9,7 @@ Every version stays available at `https://w3id.org/weft/<version>`.
 One release for both, after two reviews of 1.1 and 0.2 (an independent agent review and one
 by ChatGPT), and the same two reviews of this release before it was published. Published at `https://w3id.org/weft/1.2` and `https://w3id.org/weft/outcomes/0.3`;
 1.1 and Outcomes 0.2 are kept whole in `releases/1.1/` and `releases/outcomes/0.2/`.
+Archived on Zenodo as release `v1.2`: DOI [10.5281/zenodo.25241786](https://doi.org/10.5281/zenodo.25241786).
 
 ### Weft 1.2
 
